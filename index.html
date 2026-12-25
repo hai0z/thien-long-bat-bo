@@ -212,7 +212,7 @@
     <div id="announcer-banner">
       <div class="px-6 py-2.5 bg-gradient-to-r from-transparent via-[#0d1017]/92 to-transparent border-y border-[#f0c766]/75">
         <div id="ann-sub" class="text-[11px] tracking-[0.28em] text-[#f0c766] uppercase font-bold">TUYỆT HỌC TRẤN THẾ</div>
-        <div id="ann-title" class="text-xl sm:text-3xl font-bold tracking-[0.12em] text-[#fff6e2]" style="text-shadow:0 2px 22px rgba(235,84,42,0.9);">GIÁNG LONG THẬP BÁT CHƯỞNG</div>
+        <div id="ann-title" class="text-lg sm:text-2xl font-bold tracking-[0.1em] text-[#fff6e2] whitespace-nowrap" style="text-shadow:0 2px 22px rgba(235,84,42,0.9);">GIÁNG LONG THẬP BÁT CHƯỞNG</div>
         <div id="ann-quote" class="text-xs italic text-[#dfd2b8] mt-0.5"></div>
       </div>
     </div>
@@ -320,7 +320,7 @@
         <!-- Top-Left: Stage, Wave, Kill Score & Controls -->
         <div class="moba-panel px-3 py-2 flex items-center gap-3 pointer-events-auto">
           <div>
-            <div id="hud-arena-title" class="text-xs font-bold tracking-wider text-[#ffeaad] uppercase">THIẾU LÂM TỰ</div>
+            <div id="hud-arena-title" class="text-xs font-bold tracking-wider text-[#ffeaad] uppercase whitespace-nowrap">THIẾU LÂM TỰ</div>
             <div id="hud-wave-txt" class="text-[11px] text-[#9eb4cc]">Đợt 1 / 2 • Hạ gục: 0</div>
           </div>
           <div class="flex items-center gap-1 border-l border-white/15 pl-2">
@@ -330,18 +330,23 @@
           </div>
         </div>
 
-        <!-- Top-Center: Giant Boss Health Bar (Baron Nashor Style) -->
-        <div id="hud-boss-box" class="moba-panel px-4 py-2 w-[44%] max-w-[480px] opacity-0 transition-opacity duration-300">
+        <!-- Top-Center: Giant Boss Health Bar (Baron Nashor Style + 3-Phase Ticks & Shield) -->
+        <div id="hud-boss-box" class="moba-panel px-4 py-2 w-[48%] max-w-[580px] opacity-0 transition-opacity duration-300">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0 shrink-0">
               <span id="boss-seal" class="seal px-1.5 py-0.5 text-xs shrink-0">智</span>
-              <span id="boss-name" class="font-bold text-xs sm:text-sm text-[#fff1d4] truncate">Cưu Ma Trí</span>
+              <span id="boss-name" class="font-bold text-xs sm:text-sm text-[#fff1d4] whitespace-nowrap">Cưu Ma Trí</span>
+              <span id="boss-phase-tag" class="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#331a14] border border-[#ff8a5c]/60 text-[#ffd28a] shrink-0">P1</span>
             </div>
             <span id="boss-art-tag" class="text-[11px] font-bold text-[#ffad66] truncate">72 Tuyệt Kỹ • Niêm Hoa Chỉ</span>
-            <span id="boss-hp-num" class="text-xs font-mono font-bold text-[#ff8674] shrink-0">3000/3000</span>
+            <span id="boss-hp-num" class="text-xs font-mono font-bold text-[#ff8674] shrink-0">7600/7600</span>
           </div>
           <div class="moba-bar !h-3.5">
             <div id="boss-hp-fill" class="moba-bar-fill" style="width:100%; background:linear-gradient(90deg,#941a10,#d93c28,#ff724f);"></div>
+            <div id="boss-shield-fill" class="absolute top-0 bottom-0 right-0 bg-white/80 transition-all duration-100" style="width:0%"></div>
+            <!-- Phase 2 (70%) & Phase 3 (35%) Breakpoint Markers -->
+            <div class="absolute top-0 bottom-0 w-[1.5px] bg-black/75 pointer-events-none" style="left:35%"></div>
+            <div class="absolute top-0 bottom-0 w-[1.5px] bg-black/75 pointer-events-none" style="left:70%"></div>
           </div>
         </div>
 
@@ -535,23 +540,29 @@
       yanmen:   { id: 'yanmen',   name: 'Nhạn Môn Quan • Tuyết Lạc Trường Thành', w: 1840, h: 1120, bg: '#0e141c', tileA: '#1b232e', tileB: '#151c26', rim: '#c7d9ed', accent: '#a8d8ff', weather: 'snow',   emblem: '雁門' }
     };
 
+    const DIFFICULTIES = {
+      giang_ho: { id: 'giang_ho', name: 'Giang Hồ', tag: 'Vừa Phải', desc: 'Boss vừa sức, thư giãn tập combo.', hpMult: 0.72, atkMult: 0.78, cdMult: 1.18, teleMult: 1.14, rewardMult: 0.85 },
+      cao_thu:  { id: 'cao_thu',  name: 'Cao Thủ',  tag: 'Giằng Co (Chuẩn)', desc: 'Boss 3 Giai Đoạn + Khiên Hộ Thể + liên chiêu mãn nhãn!', hpMult: 1.0,  atkMult: 1.0,  cdMult: 1.0,  teleMult: 1.0,  rewardMult: 1.0 },
+      tong_su:  { id: 'tong_su',  name: 'Tông Sư',  tag: 'Cực Khó', desc: 'Boss cực trâu, chiêu nhanh & đau — thử thách kỹ năng LoL đỉnh cao!', hpMult: 1.45, atkMult: 1.32, cdMult: 0.82, teleMult: 0.88, rewardMult: 1.5 }
+    };
+
     const CHAMPIONS = {
       tieu_phong: {
         id: 'tieu_phong', name: 'Tiêu Phong', seal: '蕭', playable: true,
         role: 'Đấu Sĩ Rồng Vàng • Cận Chiến Cương Mãnh',
-        summary: 'Dễ chơi, cực trâu, hút gom địch & triệu hồi 5 Kim Long Giáng Long Thập Bát Chưởng càn quét cả bản đồ!',
-        hp: 1950, atk: 128, speed: 345, range: 118, aaCd: 0.44, maxQi: 100,
+        summary: 'Đấu sĩ cực trâu, hút gom địch & triệu hồi 5 Kim Long Giáng Long Thập Bát Chưởng càn quét cả bản đồ!',
+        hp: 2050, atk: 124, speed: 345, range: 118, aaCd: 0.45, maxQi: 100,
         col: { robe: '#593520', inner: '#b32d1e', sash: '#f2c357', aura: '#ffb838', glow: '#ffe182', skin: '#ecc19b', hair: '#161311' },
         style: 'broad',
         passive: 'Long Hồn Tích Tụ: Mỗi 3 đòn đánh/chiêu lên cùng mục tiêu nổ Long Hồn Chấn gây sát thương chuẩn & hồi máu!',
         skills: [
-          { key: 'Q', name: 'Hàng Long Chưởng Kình', short: 'Hàng Long', icon: '🐉', qi: 12, cd: 2.4, aim: 'line', range: 430, kind: 'tp_q',
+          { key: 'Q', name: 'Hàng Long Chưởng Kình', short: 'Hàng Long', icon: '🐉', qi: 14, cd: 2.8, aim: 'line', range: 430, kind: 'tp_q',
             desc: 'Lướt nhẹ về hướng chuột và tung sóng chưởng Kim Long xuyên thẳng hàng, tích Long Ấn & gây sát thương lớn!' },
-          { key: 'W', name: 'Cầm Long Công', short: 'Cầm Long', icon: '🌀', qi: 18, cd: 5.5, aim: 'cone', range: 360, kind: 'tp_w',
-            desc: 'Tạo lưới kình lực hình nón kéo TOÀN BỘ địch trước mặt về sát người, làm choáng 1.1s & nhận Giáp Hào Khí 420!' },
-          { key: 'E', name: 'Phi Long Tại Thiên', short: 'Phi Long', icon: '💥', qi: 22, cd: 6.5, aim: 'aoe', range: 420, radius: 165, kind: 'tp_e',
+          { key: 'W', name: 'Cầm Long Công', short: 'Cầm Long', icon: '🌀', qi: 20, cd: 7.2, aim: 'cone', range: 360, kind: 'tp_w',
+            desc: 'Tạo lưới kình lực hình nón kéo TOÀN BỘ địch trước mặt về sát người, phá giáp choáng 1.1s & nhận Giáp Hào Khí 380!' },
+          { key: 'E', name: 'Phi Long Tại Thiên', short: 'Phi Long', icon: '💥', qi: 24, cd: 8.5, aim: 'aoe', range: 420, radius: 165, kind: 'tp_e',
             desc: 'Phi thân nhảy tới điểm trỏ chuột giáng địa chấn Kim Long hất tung toàn bộ địch trong vùng, nứt rực dung nham vàng!' },
-          { key: 'R', name: 'Giáng Long Thập Bát Chưởng', short: 'Giáng Long', icon: '🔥', qi: 0, cd: 14, aim: 'cone', range: 680, kind: 'tp_r',
+          { key: 'R', name: 'Giáng Long Thập Bát Chưởng', short: 'Giáng Long', icon: '🔥', qi: 0, cd: 21, aim: 'cone', range: 680, kind: 'tp_r',
             quote: '“Kháng Long Hữu Hối — THẬP BÁT KIM LONG XUẤT HẢI CHẤN SƠN HÀ!”',
             desc: '[CHIÊU CUỐI] Triệu hồi 5 CON KIM LONG KHỔNG LỒ phun lửa bay xoắn ốc quét nát nửa bản đồ, để lại rãnh lửa rồng rực cháy!' }
         ]
@@ -561,18 +572,18 @@
         id: 'doan_du', name: 'Đoàn Dự', seal: '段', playable: true,
         role: 'Xạ Thủ Kiếm Khí • Cơ Động Siêu Hạng',
         summary: 'Đánh xa cực mượt như Ezreal/Lucian: bắn kiếm khí liên thanh, Lăng Ba Vi Bộ lướt Bát Quái & mưa 36 đạo Lục Mạch Thần Kiếm!',
-        hp: 1620, atk: 124, speed: 375, range: 370, aaCd: 0.4, maxQi: 120,
+        hp: 1680, atk: 120, speed: 375, range: 370, aaCd: 0.42, maxQi: 120,
         col: { robe: '#edf3f8', inner: '#256096', sash: '#4ee8bc', aura: '#5cd8ff', glow: '#baf2ff', skin: '#f7ddc4', hair: '#151924' },
         style: 'scholar',
         passive: 'Lục Mạch Cộng Hưởng: Sau mỗi chiêu, đòn đánh thường kế tiếp bắn Song Kiếm Khí siêu nhanh & giảm 0.7s hồi chiêu Q!',
         skills: [
-          { key: 'Q', name: 'Thiếu Thương • Thương Dương Kiếm', short: 'Song Kiếm', icon: '⚔', qi: 10, cd: 1.7, aim: 'line', range: 580, kind: 'dd_q',
+          { key: 'Q', name: 'Thiếu Thương • Thương Dương Kiếm', short: 'Song Kiếm', icon: '⚔', qi: 12, cd: 2.1, aim: 'line', range: 580, kind: 'dd_q',
             desc: 'Bắn liên tiếp 2 đạo kiếm khí laser đỏ-xanh siêu tốc về phía chuột, xuyên địch và nổ tia chéo mãn nhãn!' },
-          { key: 'W', name: 'Lăng Ba Vi Bộ', short: 'Lăng Ba', icon: '☯', qi: 14, cd: 4.2, aim: 'dash', range: 340, kind: 'dd_w',
-            desc: 'Lướt né theo 64 quẻ Bát Quái về phía chuột, vẽ trận đồ Bát Quái phát sáng, bất tử 0.5s & tự bắn 4 kiếm khí truy đuổi!' },
-          { key: 'E', name: 'Bắc Minh Thần Công', short: 'Bắc Minh', icon: '🌌', qi: 20, cd: 7.0, aim: 'aoe', range: 440, radius: 175, kind: 'dd_e',
+          { key: 'W', name: 'Lăng Ba Vi Bộ', short: 'Lăng Ba', icon: '☯', qi: 16, cd: 6.2, aim: 'dash', range: 340, kind: 'dd_w',
+            desc: 'Lướt né theo 64 quẻ Bát Quái về phía chuột, vẽ trận đồ Bát Quái phát sáng, bất tử 0.45s & tự bắn 4 kiếm khí truy đuổi!' },
+          { key: 'E', name: 'Bắc Minh Thần Công', short: 'Bắc Minh', icon: '🌌', qi: 22, cd: 8.8, aim: 'aoe', range: 440, radius: 175, kind: 'dd_e',
             desc: 'Mở Hố Đen Âm Dương tại điểm chuột hút kéo mọi kẻ địch vào tâm và rút máu/nội lực chuyển thẳng về hồi phục cho Đoàn Dự!' },
-          { key: 'R', name: 'Lục Mạch Thần Kiếm • Vạn Kiếm Quy Tông', short: 'Lục Mạch', icon: '✨', qi: 0, cd: 13.5, aim: 'aoe', range: 540, radius: 260, kind: 'dd_r',
+          { key: 'R', name: 'Lục Mạch Thần Kiếm • Vạn Kiếm Quy Tông', short: 'Lục Mạch', icon: '✨', qi: 0, cd: 20, aim: 'aoe', range: 540, radius: 260, kind: 'dd_r',
             quote: '“Thiếu Thương, Thương Dương, Trung Xung, Quan Xung, Thiếu Xung, Thiếu Trạch — LỤC MẠCH TỀ PHÁT!”',
             desc: '[CHIÊU CUỐI] Khai mở Trận Pháp Lục Sắc khổng lồ giáng 36 ĐẠO LỤC MẠCH THẦN KIẾM cắt chéo liên thanh cực kỳ mãn nhãn!' }
         ]
@@ -582,18 +593,18 @@
         id: 'hu_truc', name: 'Hư Trúc', seal: '竹', playable: true,
         role: 'Pháp Sư Băng Hỏa • Phản Đòn & Hồi Phục',
         summary: '70 năm nội lực Tiêu Dao cực bền bỉ: rải băng Sinh Tử Phù làm chậm, Tiểu Vô Tướng phản ngược đạn Boss & nổ Thái Cực Bát Hoang!',
-        hp: 1850, atk: 120, speed: 355, range: 220, aaCd: 0.44, maxQi: 140,
+        hp: 1920, atk: 118, speed: 355, range: 220, aaCd: 0.45, maxQi: 140,
         col: { robe: '#266152', inner: '#d49a38', sash: '#f7db86', aura: '#64ebbf', glow: '#b8ffea', skin: '#ebd0b3', hair: 'bald' },
         style: 'monk',
         passive: 'Sinh Tử Phù Ấn: Đòn đánh & chiêu gắn băng ấn Sinh Tử Phù (tối đa 5 tầng), làm chậm 35% & phát nổ cực khủng khi dùng R!',
         skills: [
-          { key: 'Q', name: 'Sinh Tử Phù Loạn Vũ', short: 'Sinh Tử Phù', icon: '❄', qi: 12, cd: 2.3, aim: 'cone', range: 460, kind: 'ht_q',
+          { key: 'Q', name: 'Sinh Tử Phù Loạn Vũ', short: 'Sinh Tử Phù', icon: '❄', qi: 14, cd: 2.8, aim: 'cone', range: 460, kind: 'ht_q',
             desc: 'Phóng quạt 5 tinh thể băng Sinh Tử Phù xoay tròn cắm vào kẻ địch, gắn tầng Hàn Độc & làm chậm!' },
-          { key: 'W', name: 'Tiểu Vô Tướng Phản Kình', short: 'Vô Tướng', icon: '🛡', qi: 18, cd: 5.5, aim: 'self', range: 200, radius: 200, kind: 'ht_w',
-            desc: 'Bung vòng sóng Ngọc Bích đẩy lùi địch, hồi ngay 18% HP, nhận Giáp 360 & PHẢN NGƯỢC toàn bộ đạn Boss trong 2.4s!' },
-          { key: 'E', name: 'Thiên Sơn Chiết Mai Trận', short: 'Chiết Mai', icon: '🌀', qi: 22, cd: 6.8, aim: 'aoe', range: 430, radius: 175, kind: 'ht_e',
-            desc: 'Tạo vòng xoáy Băng Hỏa tại con trỏ chuột đóng băng kẻ địch 1.2s rồi nổ tung gắn thêm 2 tầng Sinh Tử Phù!' },
-          { key: 'R', name: 'Thiên Sơn Lục Dương Chưởng', short: 'Lục Dương', icon: '☯', qi: 0, cd: 14.5, aim: 'aoe', range: 480, radius: 270, kind: 'ht_r',
+          { key: 'W', name: 'Tiểu Vô Tướng Phản Kình', short: 'Vô Tướng', icon: '🛡', qi: 20, cd: 7.8, aim: 'self', range: 200, radius: 200, kind: 'ht_w',
+            desc: 'Bung vòng sóng Ngọc Bích đẩy lùi địch, hồi ngay 14% HP, nhận Giáp 320 & PHẢN NGƯỢC toàn bộ đạn Boss trong 2.2s!' },
+          { key: 'E', name: 'Thiên Sơn Chiết Mai Trận', short: 'Chiết Mai', icon: '🌀', qi: 24, cd: 8.6, aim: 'aoe', range: 430, radius: 175, kind: 'ht_e',
+            desc: 'Tạo vòng xoáy Băng Hỏa tại con trỏ chuột đóng băng phá giáp kẻ địch 1.2s rồi nổ tung gắn thêm 2 tầng Sinh Tử Phù!' },
+          { key: 'R', name: 'Thiên Sơn Lục Dương Chưởng', short: 'Lục Dương', icon: '☯', qi: 0, cd: 21.5, aim: 'aoe', range: 480, radius: 270, kind: 'ht_r',
             quote: '“Chí Dương rực lửa, Chí Âm hàn băng — THÁI CỰC BÁT HOANG KÍCH NỔ SINH TỬ PHÙ!”',
             desc: '[CHIÊU CUỐI] Nhật Đỏ và Nguyệt Xanh va chạm nổ tung thành Thái Cực Siêu Tân Tinh, KÍCH NỔ toàn bộ Sinh Tử Phù thành cột băng!' }
         ]
@@ -603,171 +614,171 @@
         id: 'cuu_ma_tri', name: 'Cưu Ma Trí', seal: '智', playable: true, isBoss: true,
         role: 'Pháp Sư Chiến Thần • 72 Tuyệt Kỹ Thiếu Lâm',
         summary: 'Điều khiển Quốc Sư Thổ Phồn xoay chuyển Pháp Luân 72 Tuyệt Kỹ Thiếu Lâm, chém Hỏa Diễm Đao rực lửa & giáng Bàn Tay Phật!',
-        hp: 1920, atk: 132, speed: 355, range: 270, aaCd: 0.44, maxQi: 130,
+        hp: 1960, atk: 126, bossHp: 7600, bossAtk: 98, speed: 355, bossSpeed: 280, range: 270, aaCd: 0.45, bossAaCd: 1.12, maxQi: 130,
         col: { robe: '#941e13', inner: '#e8b03c', sash: '#ff7033', aura: '#ff6e2b', glow: '#ffd97a', skin: '#e8bc94', hair: 'crown' },
         style: 'lama',
-        passive: '72 Tuyệt Kỹ Thiếu Lâm: Mỗi chiêu xoay Pháp Luân đổi tuyệt kỹ (Niêm Hoa, Đa La Diệp, Kim Cang, Bàn Nhược...). Chiêu thứ 3 cường hóa +45% uy lực!',
+        passive: '72 Tuyệt Kỹ Thiếu Lâm: Mỗi chiêu xoay Pháp Luân đổi tuyệt kỹ (Niêm Hoa, Đa La Diệp, Kim Cang, Bàn Nhược...). Chiêu thứ 3 cường hóa +40% uy lực!',
         skills: [
-          { key: 'Q', name: 'Niêm Hoa • Đa La Diệp Chỉ', short: 'Niêm Hoa', icon: '👆', qi: 10, cd: 1.9, aim: 'line', range: 520, kind: 'cmt_q',
+          { key: 'Q', name: 'Niêm Hoa • Đa La Diệp Chỉ', short: 'Niêm Hoa', icon: '👆', qi: 12, cd: 2.3, aim: 'line', range: 520, kind: 'cmt_q',
             desc: 'Phóng loạt 3 chỉ phong kim quang xuyên phá cực nhanh kèm ấn tự Thiếu Lâm phát sáng!' },
-          { key: 'W', name: 'Hỏa Diễm Đao • Phần Thiên', short: 'Hỏa Diễm', icon: '🔥', qi: 18, cd: 4.5, aim: 'cone', range: 480, kind: 'cmt_w',
+          { key: 'W', name: 'Hỏa Diễm Đao • Phần Thiên', short: 'Hỏa Diễm', icon: '🔥', qi: 20, cd: 6.2, aim: 'cone', range: 480, kind: 'cmt_w',
             desc: 'Chém ra 3 lưỡi Hỏa Diễm Đao hình bán nguyệt khổng lồ để lại thảm lửa thiêu đốt mặt sân!' },
-          { key: 'E', name: 'Đại Kim Cang • Bàn Nhược Chưởng', short: 'Bàn Nhược', icon: '☸', qi: 22, cd: 6.2, aim: 'aoe', range: 460, radius: 185, kind: 'cmt_e',
+          { key: 'E', name: 'Đại Kim Cang • Bàn Nhược Chưởng', short: 'Bàn Nhược', icon: '☸', qi: 24, cd: 8.2, aim: 'aoe', range: 460, radius: 185, kind: 'cmt_e',
             desc: 'Giáng BÀN TAY PHẬT KIM QUANG khổng lồ (如來神掌) từ trên trời đập xuống vị trí chuột làm choáng 1.2s & vỡ nát mặt đất!' },
-          { key: 'R', name: '72 Tuyệt Kỹ • Như Lai Hỏa Diễm Pháp Luân', short: '72 Tuyệt Kỹ', icon: '☸', qi: 0, cd: 14.5, aim: 'aoe', range: 500, radius: 290, kind: 'cmt_r',
+          { key: 'R', name: '72 Tuyệt Kỹ • Như Lai Hỏa Diễm Pháp Luân', short: '72 Tuyệt Kỹ', icon: '☸', qi: 0, cd: 22, aim: 'aoe', range: 500, radius: 290, kind: 'cmt_r',
             quote: '“Niêm Hoa! Đa La Diệp! Đại Kim Cang! Bàn Nhược! HỎA DIỄM PHÁP LUÂN TRẤN THIÊN HẠ!”',
             desc: '[CHIÊU CUỐI] Triệu hồi ĐẠI PHÁP LUÂN THIẾU LÂM khổng lồ xoay 6 ấn triện, đồng loạt giáng mưa Bàn Tay Phật & 12 Lưỡi Hỏa Diễm Đao!' }
         ]
       },
 
-      /* ---- EXTRA ICONIC BOSSES ---- */
+      /* ---- EXTRA ICONIC BOSSES (3-PHASE GIẰNG CO TUNING) ---- */
       mo_dung_phuc: {
         id: 'mo_dung_phuc', name: 'Mộ Dung Phục', seal: '慕', isBoss: true,
         role: 'Nam Mộ Dung • Đẩu Chuyển Tinh Di',
-        hp: 3600, atk: 98, speed: 270, range: 170, aaCd: 0.9, maxQi: 120,
+        hp: 8000, bossHp: 8000, atk: 102, bossAtk: 102, speed: 295, range: 195, aaCd: 1.08, maxQi: 120,
         col: { robe: '#213359', inner: '#cfe0fc', sash: '#7c9fe0', aura: '#9ab9f5', glow: '#dbe8ff', skin: '#f2d9be', hair: '#12151f' },
         style: 'noble', bossMoves: ['star_cones', 'mirror_shield', 'sword_rain']
       },
       dinh_xuan_thu: {
         id: 'dinh_xuan_thu', name: 'Đinh Xuân Thu', seal: '丁', isBoss: true,
         role: 'Tinh Túc Lão Quái • Hóa Công Đại Pháp',
-        hp: 3200, atk: 92, speed: 235, range: 260, aaCd: 0.95, maxQi: 120,
+        hp: 7000, bossHp: 7000, atk: 96, bossAtk: 96, speed: 265, range: 275, aaCd: 1.15, maxQi: 120,
         col: { robe: '#1c3d2b', inner: '#48e084', sash: '#9ef5bd', aura: '#49e083', glow: '#b8ffd2', skin: '#efcbb0', hair: '#e4ede8' },
         style: 'elder', bossMoves: ['poison_rings', 'vortex_drain', 'flame_fan']
       },
       doan_dien_khanh: {
         id: 'doan_dien_khanh', name: 'Đoàn Diên Khánh', seal: '延', isBoss: true,
         role: 'Ác Quán Mãn Doanh • Nhất Dương Chỉ',
-        hp: 2950, atk: 94, speed: 245, range: 230, aaCd: 0.9, maxQi: 120,
+        hp: 6600, bossHp: 6600, atk: 94, bossAtk: 94, speed: 270, range: 255, aaCd: 1.12, maxQi: 120,
         col: { robe: '#292422', inner: '#8f3324', sash: '#c9a664', aura: '#f0bc48', glow: '#ffea9e', skin: '#dbbda2', hair: '#302d2d' },
         style: 'gaunt', bossMoves: ['yiyang_lines', 'crutch_slam', 'flame_fan']
       },
       vo_danh_than_tang: {
         id: 'vo_danh_than_tang', name: 'Vô Danh Thần Tăng', seal: '禪', isBoss: true,
         role: 'Tảo Địa Tăng • Tàng Kinh Các Chí Tôn',
-        hp: 4400, atk: 112, speed: 265, range: 250, aaCd: 0.85, maxQi: 150,
+        hp: 10800, bossHp: 10800, atk: 114, bossAtk: 114, speed: 285, range: 270, aaCd: 1.02, maxQi: 150,
         col: { robe: '#59554e', inner: '#d4ae58', sash: '#fae08c', aura: '#ffe182', glow: '#fff8d4', skin: '#ebd0b3', hair: 'bald_white' },
         style: 'elder', bossMoves: ['buddha_palms', 'mirror_shield', 'dharma_storm']
       },
 
       /* ---- MINIONS & ELITE VANGUARDS ---- */
-      phien_tang:    { id: 'phien_tang', name: 'Phiên Tăng Thổ Phồn', seal: '番', isMob: true, hp: 460, atk: 42, speed: 195, range: 95,  aaCd: 1.15, col: { robe: '#751f16', inner: '#c48f35', sash: '#e0622d', aura: '#ff7033', glow: '#ffc48a', skin: '#d9aa82', hair: 'bald' }, style: 'monk' },
-      tuhien_kiem:   { id: 'tuhien_kiem', name: 'Cao Thủ Tụ Hiền', seal: '俠', isMob: true, hp: 520, atk: 46, speed: 215, range: 105, aaCd: 1.05, col: { robe: '#303642', inner: '#872f24', sash: '#d1a75a', aura: '#e0b868', glow: '#fff0c4', skin: '#e6be9a', hair: '#171615' }, style: 'scholar' },
-      tinhtuc_detu:  { id: 'tinhtuc_detu', name: 'Đệ Tử Tinh Túc', seal: '毒', isMob: true, hp: 440, atk: 44, speed: 205, range: 270, aaCd: 1.35, col: { robe: '#1a3829', inner: '#42b872', sash: '#82f0ac', aura: '#4ee888', glow: '#b8ffd2', skin: '#e2c2a2', hair: '#1c1b19' }, style: 'scholar' },
-      yen_kiemkhach: { id: 'yen_kiemkhach', name: 'Kiếm Khách Cô Tô', seal: '燕', isMob: true, hp: 560, atk: 50, speed: 230, range: 110, aaCd: 1.0,  col: { robe: '#1f2e4d', inner: '#a5bff0', sash: '#7598d6', aura: '#94b8f5', glow: '#dce9ff', skin: '#ebd0b5', hair: '#131620' }, style: 'noble' }
+      phien_tang:    { id: 'phien_tang', name: 'Phiên Tăng Thổ Phồn', seal: '番', isMob: true, hp: 720,  atk: 54, speed: 225, range: 100, aaCd: 1.12, col: { robe: '#751f16', inner: '#c48f35', sash: '#e0622d', aura: '#ff7033', glow: '#ffc48a', skin: '#d9aa82', hair: 'bald' }, style: 'monk' },
+      tuhien_kiem:   { id: 'tuhien_kiem', name: 'Cao Thủ Tụ Hiền', seal: '俠', isMob: true, hp: 800, atk: 58, speed: 242, range: 112, aaCd: 1.08, col: { robe: '#303642', inner: '#872f24', sash: '#d1a75a', aura: '#e0b868', glow: '#fff0c4', skin: '#e6be9a', hair: '#171615' }, style: 'scholar' },
+      tinhtuc_detu:  { id: 'tinhtuc_detu', name: 'Đệ Tử Tinh Túc', seal: '毒', isMob: true, hp: 680,  atk: 56, speed: 228, range: 280, aaCd: 1.25, col: { robe: '#1a3829', inner: '#42b872', sash: '#82f0ac', aura: '#4ee888', glow: '#b8ffd2', skin: '#e2c2a2', hair: '#1c1b19' }, style: 'scholar' },
+      yen_kiemkhach: { id: 'yen_kiemkhach', name: 'Kiếm Khách Cô Tô', seal: '燕', isMob: true, hp: 860, atk: 62, speed: 250, range: 116, aaCd: 1.06, col: { robe: '#1f2e4d', inner: '#a5bff0', sash: '#7598d6', aura: '#94b8f5', glow: '#dce9ff', skin: '#ebd0b5', hair: '#131620' }, style: 'noble' }
     };
 
     const MERIDIANS = [
-      { id: 'nham', name: 'Nhâm Mạch • Sinh Lực', hanzi: '任脈', desc: '+180 Máu tối đa & +2% Hút Máu Toàn Phần mỗi tầng.', maxLv: 6, base: 60, step: 45 },
-      { id: 'doc',  name: 'Đốc Mạch • Tuyệt Học', hanzi: '督脈', desc: '+14% Sát Thương mọi chiêu Q W E R & Đánh Thường mỗi tầng.', maxLv: 6, base: 65, step: 50 },
-      { id: 'xung', name: 'Xung Mạch • Điểm Hồi Kỹ Năng', hanzi: '衝脈', desc: 'Giảm 8% thời gian hồi chiêu (Ability Haste) & +18% hồi Nội Lực.', maxLv: 6, base: 60, step: 45 },
-      { id: 'ky',   name: 'Bát Mạch • Thần Hành', hanzi: '奇經', desc: '+15 Tốc Độ Di Chuyển & +6% Tỷ Lệ Chí Mạng mỗi tầng.', maxLv: 6, base: 70, step: 50 }
+      { id: 'nham', name: 'Nhâm Mạch • Sinh Lực', hanzi: '任脈', desc: '+180 Máu tối đa & +1.5% Hút Máu Toàn Phần mỗi tầng.', maxLv: 6, base: 60, step: 45 },
+      { id: 'doc',  name: 'Đốc Mạch • Tuyệt Học', hanzi: '督脈', desc: '+12% Sát Thương mọi chiêu Q W E R & Đánh Thường mỗi tầng.', maxLv: 6, base: 65, step: 50 },
+      { id: 'xung', name: 'Xung Mạch • Điểm Hồi Kỹ Năng', hanzi: '衝脈', desc: 'Giảm 7% thời gian hồi chiêu (Ability Haste) & +16% hồi Nội Lực.', maxLv: 6, base: 60, step: 45 },
+      { id: 'ky',   name: 'Bát Mạch • Thần Hành', hanzi: '奇經', desc: '+15 Tốc Độ Di Chuyển & +5% Tỷ Lệ Chí Mạng mỗi tầng.', maxLv: 6, base: 70, step: 50 }
     ];
 
     const STORY_CHAPTERS = [
       {
-        id: 1, num: 'HỒI I', title: 'Thiên Long Tự — Hỏa Diễm Kinh Thiên', arena: 'tianlong', party: ['doan_du'], reward: 120,
+        id: 1, num: 'HỒI I', title: 'Thiên Long Tự — Hỏa Diễm Kinh Thiên', arena: 'tianlong', party: ['doan_du'], reward: 150,
         waves: [
-          ['phien_tang', 'phien_tang', 'phien_tang'],
-          [{ id: 'cuu_ma_tri', name: 'Cưu Ma Trí (Thăm Dò)', hp: 2500, atk: 76 }]
+          ['phien_tang', 'phien_tang', 'phien_tang', 'phien_tang'],
+          [{ id: 'cuu_ma_tri', name: 'Cưu Ma Trí (Thăm Dò)', hp: 5400, atk: 86 }]
         ],
-        summary: 'Cưu Ma Trí mang Hỏa Diễm Đao đến Thiên Long Tự ép giao kiếm phổ. Điều khiển Đoàn Dự lướt Lăng Ba Vi Bộ (W) né vùng đỏ và xả 36 đạo Lục Mạch Thần Kiếm (R)!',
+        summary: 'Cưu Ma Trí mang Hỏa Diễm Đao đến Thiên Long Tự ép giao kiếm phổ. Giữ vị trí né vùng đỏ liên hoàn 3 giai đoạn và xả 36 đạo Lục Mạch Thần Kiếm (R)!',
         cutscene: [
           { speaker: 'Cưu Ma Trí', role: 'Đại Luân Minh Vương', text: '“A Di Đà Phật! Mau giao Lục Mạch Thần Kiếm Phổ, bằng không Thiên Long Tự hôm nay sẽ chìm trong Hỏa Diễm Đao!”' },
-          { speaker: 'Đoàn Dự', role: 'Thế Tử Đại Lý', text: '“Tại hạ tuy ghét đánh nhau nhưng tuyệt không để ngài làm loạn! (Mẹo: Chuột Phải di chuyển, Q bắn Song Kiếm, W lướt Lăng Ba Vi Bộ, R tung Vạn Kiếm Quy Tông!)”',
+          { speaker: 'Đoàn Dự', role: 'Thế Tử Đại Lý', text: '“Tại hạ tuy ghét đánh nhau nhưng tuyệt không để ngài làm loạn! (Mẹo: Giữ D Tốc Biến & W Lăng Ba né liên chiêu vùng đỏ Giai Đoạn 2–3 của Minh Vương!)”',
             choices: [
-              { label: 'Khai mở toàn bộ Lục Mạch (Bắt đầu trận có sẵn chiêu cuối R không hồi chiêu!)', bonus: { readyUlt: true } },
-              { label: 'Vận Bắc Minh hộ thể (+400 Giáp trắng & +15% Tốc chạy)', bonus: { shield: 400 } }
+              { label: 'Tụ sẵn 60% Sát Khí Lục Mạch (Giảm ngay hồi chiêu R đầu trận!)', bonus: { ultCharge: true } },
+              { label: 'Vận Bắc Minh hộ thể (+380 Giáp trắng hộ thân đầu trận)', bonus: { shield: 380 } }
             ]
           }
         ],
-        outro: 'Hỏa Diễm Đao bị 36 đạo Lục Mạch Thần Kiếm cắt nát! Cưu Ma Trí kinh hãi rút lui, thề sẽ lên Thiếu Lâm Tự đoạt 72 Tuyệt Kỹ để phục thù!'
+        outro: 'Hỏa Diễm Đao bị 36 đạo Lục Mạch Thần Kiếm cắt nát sau trận huyết chiến giằng co! Cưu Ma Trí kinh hãi rút lui, thề lên Thiếu Lâm Tự phục thù!'
       },
       {
-        id: 2, num: 'HỒI II', title: 'Tụ Hiền Trang — Huyết Chiến Anh Hùng Yến', arena: 'juxian', party: ['tieu_phong'], reward: 140,
+        id: 2, num: 'HỒI II', title: 'Tụ Hiền Trang — Huyết Chiến Anh Hùng Yến', arena: 'juxian', party: ['tieu_phong'], reward: 180,
         waves: [
-          ['tuhien_kiem', 'tuhien_kiem', 'tuhien_kiem', 'tuhien_kiem'],
-          [{ id: 'doan_dien_khanh', name: 'Đoàn Diên Khánh & Quần Hùng', hp: 3100, atk: 84 }]
+          ['tuhien_kiem', 'tuhien_kiem', 'tuhien_kiem', 'tuhien_kiem', 'tuhien_kiem'],
+          [{ id: 'doan_dien_khanh', name: 'Đoàn Diên Khánh & Quần Hùng', hp: 6600, atk: 94 }]
         ],
-        summary: 'Tiêu Phong uống rượu tuyệt giao quần hùng Trung Nguyên! Dùng W Cầm Long Công gom địch, E Phi Long Tại Thiên đập đất và R triệu hồi 5 Kim Long!',
+        summary: 'Tiêu Phong uống rượu tuyệt giao quần hùng Trung Nguyên! Dùng W phá giáp choáng Boss, E đập đất né laser Nhất Dương Chỉ 6 đạo và R triệu hồi 5 Kim Long!',
         cutscene: [
           { speaker: 'Tiêu Phong', role: 'Bắc Kiều Phong', text: '“Uống cạn bát rượu tuyệt giao này! Ai muốn cản ta cứu A Châu thì cứ xông lên một lượt!”' },
-          { speaker: 'Đoàn Diên Khánh', role: 'Ác Quán Mãn Doanh', text: '“Hãy xem Giáng Long Thập Bát Chưởng có đỡ nổi Nhất Dương Chỉ của lão phu không!”',
+          { speaker: 'Đoàn Diên Khánh', role: 'Ác Quán Mãn Doanh', text: '“Hãy xem Giáng Long Thập Bát Chưởng có đỡ nổi Nhất Dương Chỉ Lục Đạo của lão phu không!”',
             choices: [
-              { label: 'Hào Khí Long Hồn (Sẵn sàng tung R — 5 Kim Long ngay lập tức!)', bonus: { readyUlt: true } },
-              { label: 'Uống cạn 3 vò rượu (+500 Giáp Hào Khí đầu trận)', bonus: { shield: 500 } }
+              { label: 'Hào Khí Long Hồn (Tụ sẵn 60% chiêu cuối R đầu trận)', bonus: { ultCharge: true } },
+              { label: 'Uống cạn 3 vò rượu (+460 Giáp Hào Khí đầu trận)', bonus: { shield: 460 } }
             ]
           }
         ],
-        outro: 'Năm con Kim Long gầm vang rung chuyển Tụ Hiền Trang! Tiêu Phong hiên ngang phá vòng vây cứu A Châu khỏi biển lửa!'
+        outro: 'Năm con Kim Long gầm vang phá tan Nhất Dương Chỉ Lục Đạo! Tiêu Phong hiên ngang phá vòng vây cứu A Châu khỏi biển lửa!'
       },
       {
-        id: 3, num: 'HỒI III', title: 'Lôi Cổ Sơn — Trân Lung Kỳ Cuộc', arena: 'leigu', party: ['hu_truc'], reward: 160,
+        id: 3, num: 'HỒI III', title: 'Lôi Cổ Sơn — Trân Lung Kỳ Cuộc', arena: 'leigu', party: ['hu_truc'], reward: 210,
         waves: [
-          ['tinhtuc_detu', 'tinhtuc_detu', 'tinhtuc_detu', 'tinhtuc_detu'],
-          [{ id: 'dinh_xuan_thu', name: 'Đinh Xuân Thu (Tinh Túc Lão Quái)', hp: 3350, atk: 88 }]
+          ['tinhtuc_detu', 'tinhtuc_detu', 'tinhtuc_detu', 'tinhtuc_detu', 'phien_tang'],
+          [{ id: 'dinh_xuan_thu', name: 'Đinh Xuân Thu (Tinh Túc Lão Quái)', hp: 7000, atk: 96 }]
         ],
-        summary: 'Hư Trúc nhận 70 năm công lực Tiêu Dao Phái! Rải băng Sinh Tử Phù (Q), bật Tiểu Vô Tướng (W) phản ngược độc cầu và kích nổ Thái Cực Bát Hoang (R)!',
+        summary: 'Hư Trúc nhận 70 năm công lực Tiêu Dao Phái! Rải băng Sinh Tử Phù (Q), căn W Tiểu Vô Tướng phản độc cầu & né Tinh Túc Độc Hải!',
         cutscene: [
           { speaker: 'Đinh Xuân Thu', role: 'Tinh Túc Lão Quái', text: '“Tiểu hòa thượng ngốc nghếch! Mau nộp 70 năm công lực của Vô Nhai Tử cho Hóa Công Đại Pháp của ta!”' },
           { speaker: 'Hư Trúc', role: 'Tân Chưởng Môn Tiêu Dao', text: '“A Di Đà Phật! Xin đắc tội — tiểu tăng phải thay sư phụ thanh lý môn hộ!”',
             choices: [
-              { label: '70 năm nội lực bộc phát (Sẵn sàng tung R Thái Cực Bát Hoang ngay!)', bonus: { readyUlt: true } },
-              { label: 'Tiểu Vô Tướng hộ tâm (+480 Giáp Ngọc Bích)', bonus: { shield: 480 } }
+              { label: '70 năm nội lực bộc phát (Tụ sẵn 60% chiêu cuối R)', bonus: { ultCharge: true } },
+              { label: 'Tiểu Vô Tướng hộ tâm (+450 Giáp Ngọc Bích)', bonus: { shield: 450 } }
             ]
           }
         ],
-        outro: 'Thái Cực Bát Hoang kích nổ băng ấn Sinh Tử Phù khiến Tinh Túc Lão Quái kinh hoàng bỏ chạy!'
+        outro: 'Thái Cực Bát Hoang kích nổ băng ấn Sinh Tử Phù phá tan Tinh Túc Độc Hải khiến lão quái kinh hoàng bỏ chạy!'
       },
       {
-        id: 4, num: 'HỒI IV', title: 'Thiếu Lâm Tự — Đại Chiến 72 Tuyệt Kỹ', arena: 'shaolin', party: ['hu_truc', 'doan_du'], reward: 200,
+        id: 4, num: 'HỒI IV', title: 'Thiếu Lâm Tự — Đại Chiến 72 Tuyệt Kỹ', arena: 'shaolin', party: ['hu_truc', 'doan_du'], reward: 260,
         waves: [
-          ['phien_tang', 'phien_tang', 'tinhtuc_detu', 'phien_tang'],
-          [{ id: 'cuu_ma_tri', name: 'Cưu Ma Trí (72 Tuyệt Kỹ Thiếu Lâm)', hp: 3900, atk: 96 }]
+          ['phien_tang', 'phien_tang', 'tinhtuc_detu', 'phien_tang', 'tuhien_kiem'],
+          [{ id: 'cuu_ma_tri', name: 'Cưu Ma Trí (72 Tuyệt Kỹ Thiếu Lâm)', hp: 8800, atk: 104 }]
         ],
-        summary: 'Cưu Ma Trí mang Tiểu Vô Tướng Công mô phỏng 72 Tuyệt Kỹ Thiếu Lâm & Hỏa Diễm Đao đại náo Thiếu Lâm! Đổi nhanh Hư Trúc (1) & Đoàn Dự (2) hạ gục Minh Vương!',
+        summary: 'Đại chiến sinh tử tại Thiếu Lâm Tự! Luân phiên đổi Hư Trúc (1) & Đoàn Dự (2) hồi máu trên ghế dự bị để chống chịu 3 Giai Đoạn 72 Tuyệt Kỹ & Đại Pháp Luân!',
         cutscene: [
           { speaker: 'Cưu Ma Trí', role: 'Đại Luân Minh Vương', text: '“72 Tuyệt Kỹ Thiếu Lâm một mình bần tăng đã thông hiểu cả! Hôm nay hãy nếm Bàn Nhược Chưởng và Hỏa Diễm Pháp Luân!”' },
-          { speaker: 'Hư Trúc', role: 'Tiêu Dao Chưởng Môn (Bấm 1/2 đổi người)', text: '“Minh Vương đang dùng Tiểu Vô Tướng ngụy trang Phật môn! Tam đệ Đoàn Dự, cùng huynh phá Pháp Luân!”',
+          { speaker: 'Hư Trúc', role: 'Tiêu Dao Chưởng Môn (Bấm 1/2 đổi người)', text: '“Minh Vương đang dùng Tiểu Vô Tướng ngụy trang Phật môn! Tam đệ Đoàn Dự, cùng huynh phối hợp phá Pháp Luân!”',
             choices: [
-              { label: 'Hợp lực toàn lực (Sẵn sàng Chiêu Cuối R cho cả 2 huynh đệ!)', bonus: { readyUlt: true } },
-              { label: 'Bảo vệ Thiếu Lâm Tự (+550 Giáp Hộ Thể)', bonus: { shield: 550 } }
+              { label: 'Hợp lực toàn lực (Tụ sẵn 60% Chiêu Cuối R cho cả 2 huynh đệ)', bonus: { ultCharge: true } },
+              { label: 'Bảo vệ Thiếu Lâm Tự (+520 Giáp Hộ Thể)', bonus: { shield: 520 } }
             ]
           }
         ],
-        outro: 'Pháp Luân 72 Tuyệt Kỹ tan vỡ trước mắt quần hùng! Chân tướng Tiểu Vô Tướng Công bị vạch trần hoàn toàn!'
+        outro: 'Pháp Luân 72 Tuyệt Kỹ tan vỡ sau cuộc chiến nghẹt thở trước mắt quần hùng! Chân tướng Tiểu Vô Tướng Công bị vạch trần hoàn toàn!'
       },
       {
-        id: 5, num: 'HỒI V', title: 'Thiếu Thất Sơn — Tam Huynh Đệ Kết Nghĩa', arena: 'cangjing', party: ['tieu_phong', 'hu_truc', 'doan_du'], reward: 240,
+        id: 5, num: 'HỒI V', title: 'Thiếu Thất Sơn — Tam Huynh Đệ Kết Nghĩa', arena: 'cangjing', party: ['tieu_phong', 'hu_truc', 'doan_du'], reward: 320,
         waves: [
-          ['yen_kiemkhach', 'yen_kiemkhach', 'tuhien_kiem', 'yen_kiemkhach'],
-          [{ id: 'mo_dung_phuc', name: 'Mộ Dung Phục (Nam Mộ Dung)', hp: 4100, atk: 98 }]
+          ['yen_kiemkhach', 'yen_kiemkhach', 'tuhien_kiem', 'yen_kiemkhach', 'tuhien_kiem'],
+          [{ id: 'mo_dung_phuc', name: 'Mộ Dung Phục (Nam Mộ Dung)', hp: 9600, atk: 108 }]
         ],
-        summary: 'Tam Huynh Đệ Tiêu Phong (1) • Hư Trúc (2) • Đoàn Dự (3) kết nghĩa kim lan! Tự do xoay vòng đổi cả 3 anh em xả combo liên hoàn đánh bại Nam Mộ Dung!',
+        summary: 'Tam Huynh Đệ Tiêu Phong (1) • Hư Trúc (2) • Đoàn Dự (3) kết nghĩa kim lan! Xoay vòng cả 3 anh em phá Khiên Đẩu Chuyển Tinh Di và Thất Tinh Kiếm Trận!',
         cutscene: [
           { speaker: 'Tiêu Phong', role: 'Đại Ca Tam Huynh Đệ', text: '“Nhị đệ Hư Trúc, Tam đệ Đoàn Dự — hôm nay ba anh em ta hãy cho Nam Mộ Dung thấy uy lực của Thiên Long Tam Tuyệt!”' },
-          { speaker: 'Mộ Dung Phục', role: 'Nam Mộ Dung', text: '“Bắc Kiều Phong, Nam Mộ Dung — hãy nếm Đẩu Chuyển Tinh Di của Cô Tô Mộ Dung gia!”',
+          { speaker: 'Mộ Dung Phục', role: 'Nam Mộ Dung', text: '“Bắc Kiều Phong, Nam Mộ Dung — hãy nếm Đẩu Chuyển Tinh Di và Thất Tinh Kiếm Trận của Cô Tô Mộ Dung gia!”',
             choices: [
-              { label: 'Tam Huynh Đệ đồng tâm (Chiêu Cuối R sẵn sàng cho cả 3 anh em!)', bonus: { readyUlt: true } },
-              { label: 'Kết nghĩa bất bại (+600 Giáp Kim Lan)', bonus: { shield: 600 } }
+              { label: 'Tam Huynh Đệ đồng tâm (Tụ sẵn 60% Chiêu Cuối R cho cả 3)', bonus: { ultCharge: true } },
+              { label: 'Kết nghĩa bất bại (+560 Giáp Kim Lan)', bonus: { shield: 560 } }
             ]
           }
         ],
-        outro: 'Tam Huynh Đệ đại thắng Nam Mộ Dung trước ngàn anh hùng võ lâm, danh chấn thiên hạ!'
+        outro: 'Tam Huynh Đệ đại thắng Nam Mộ Dung trong trận đại chiến long trời lở đất, danh chấn thiên hạ!'
       },
       {
-        id: 6, num: 'HỒI VI', title: 'Nhạn Môn Quan — Vô Danh Thần Tăng Thí Luyện', arena: 'yanmen', party: ['tieu_phong', 'hu_truc', 'doan_du'], reward: 360,
+        id: 6, num: 'HỒI VI', title: 'Nhạn Môn Quan — Vô Danh Thần Tăng Thí Luyện', arena: 'yanmen', party: ['tieu_phong', 'hu_truc', 'doan_du'], reward: 480,
         waves: [
-          ['phien_tang', 'yen_kiemkhach', 'tuhien_kiem', 'tinhtuc_detu'],
-          [{ id: 'vo_danh_than_tang', name: 'Vô Danh Thần Tăng (Tàng Kinh Các)', hp: 4800, atk: 108 }]
+          ['phien_tang', 'yen_kiemkhach', 'tuhien_kiem', 'tinhtuc_detu', 'yen_kiemkhach'],
+          [{ id: 'vo_danh_than_tang', name: 'Vô Danh Thần Tăng (Tàng Kinh Các)', hp: 12200, atk: 118 }]
         ],
-        summary: 'Hồi kết đỉnh cao giữa tuyết trắng Nhạn Môn Quan! Tam Huynh Đệ đối quyết Vô Danh Thần Tăng để lĩnh hội Tam Xích Khí Tường và lập hòa bình Tống - Liêu!',
+        summary: 'Hồi kết đỉnh cao giữa tuyết trắng Nhạn Môn Quan! Thử thách tối thượng 3 Giai Đoạn Tam Xích Khí Tường & Như Lai Bát Chưởng của Vô Danh Thần Tăng!',
         cutscene: [
           { speaker: 'Vô Danh Thần Tăng', role: 'Tảo Địa Tăng • Tàng Kinh Các', text: '“A Di Đà Phật. Trước khi ra cản binh đao Tống - Liêu, hãy dốc toàn lực phá Tam Xích Khí Tường của lão nạp!”' },
           { speaker: 'Tiêu Phong', role: 'Đại Ca Tam Huynh Đệ', text: '“Đa tạ Thần Tăng điểm hóa! Huynh đệ ta xin lĩnh giáo đỉnh cao võ học Thiếu Lâm!”',
             choices: [
-              { label: 'Dốc toàn bộ tuyệt học (Chiêu cuối R sẵn sàng & +400 Giáp!)', bonus: { readyUlt: true, shield: 400 } },
-              { label: 'Lấy từ bi hộ thân (+800 Giáp Phật Quang)', bonus: { shield: 800 } }
+              { label: 'Dốc toàn bộ tuyệt học (Tụ sẵn 60% R & +350 Giáp!)', bonus: { ultCharge: true, shield: 350 } },
+              { label: 'Lấy từ bi hộ thân (+700 Giáp Phật Quang)', bonus: { shield: 700 } }
             ]
           }
         ],
@@ -1502,6 +1513,41 @@
             ctx.arc(0, 0, tg.radius, a1, a2);
             ctx.closePath();
             ctx.stroke();
+          } else if (tg.shape === 'ring') {
+            // Donut danger zone (innerR safe, innerR..radius lethal!)
+            const rIn = tg.innerR || 155;
+            const rOut = tg.radius || 360;
+            const curR = rIn + (rOut - rIn) * p;
+            ctx.fillStyle = fillBg;
+            ctx.beginPath();
+            ctx.arc(0, 0, rOut, 0, Math.PI * 2);
+            ctx.arc(0, 0, rIn, 0, Math.PI * 2, true);
+            ctx.fill();
+
+            ctx.fillStyle = fillProg;
+            ctx.beginPath();
+            ctx.arc(0, 0, curR, 0, Math.PI * 2);
+            ctx.arc(0, 0, rIn, 0, Math.PI * 2, true);
+            ctx.fill();
+
+            ctx.strokeStyle = border;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, rOut, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#6cf7c2';
+            ctx.lineWidth = 2.6;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath(); ctx.arc(0, 0, rIn, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (tg.label) {
+              ctx.font = 'bold 12px system-ui, sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#a4ffdc';
+              ctx.strokeStyle = 'rgba(0,0,0,0.88)';
+              ctx.lineWidth = 3;
+              ctx.strokeText('✓ VÙNG AN TOÀN • ' + tg.label, 0, -rIn + 24);
+              ctx.fillText('✓ VÙNG AN TOÀN • ' + tg.label, 0, -rIn + 24);
+            }
           }
           ctx.restore();
         }
@@ -1668,10 +1714,33 @@
           ctx.fill();
           ctx.restore();
         } else if (u.isBoss) {
-          // Boss Imperial Threat Halo
+          // Boss Imperial Threat Halo (escalates dramatically in Phase 2 & Phase 3 Cuồng Nộ!)
           ctx.save();
+          if (u.phase3) {
+            ctx.globalCompositeOperation = 'lighter';
+            const pulse = 1 + Math.sin(world.time * 10) * 0.1;
+            const g = ctx.createRadialGradient(0, 2, 16 * scale, 0, 2, 56 * scale * pulse);
+            g.addColorStop(0, 'rgba(255,60,30,0.45)');
+            g.addColorStop(0.65, 'rgba(255,140,30,0.22)');
+            g.addColorStop(1, 'transparent');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(0, 2, 56 * scale * pulse, 0, Math.PI * 2); ctx.fill();
+            ctx.rotate(-world.time * 2.6);
+            ctx.strokeStyle = '#ff4b36';
+            ctx.lineWidth = 3.6;
+            ctx.setLineDash([16, 8]);
+            ctx.beginPath(); ctx.arc(0, 2, 44 * scale, 0, Math.PI * 2); ctx.stroke();
+            ctx.rotate(world.time * 4.4);
+          } else if (u.phase2) {
+            ctx.rotate(-world.time * 1.6);
+            ctx.strokeStyle = '#ff9d3b';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([14, 8]);
+            ctx.beginPath(); ctx.arc(0, 2, 42 * scale, 0, Math.PI * 2); ctx.stroke();
+            ctx.rotate(world.time * 2.5);
+          }
           ctx.rotate(world.time * 0.9);
-          ctx.strokeStyle = col.aura + 'aa';
+          ctx.strokeStyle = (u.phase3 ? '#ffcf54' : col.aura) + 'cc';
           ctx.lineWidth = 2.6;
           ctx.setLineDash([12, 8]);
           ctx.beginPath();
@@ -2672,15 +2741,16 @@
       const dist2D = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
       const angleTo = (ax, ay, bx, by) => Math.atan2(by - ay, bx - ax);
 
-      /* ---- PERSISTENT SAVE DATA (KINH MẠCH & STORY PROGRESS) ---- */
+      /* ---- PERSISTENT SAVE DATA (KINH MẠCH, ĐỘ KHÓ & STORY PROGRESS) ---- */
       const SAVE_KEY = 'tlbb_moba_v3_save';
-      let save = { qi: 180, cleared: [], meridians: { nham: 0, doc: 0, xung: 0, ky: 0 }, bestKills: 0 };
+      let save = { qi: 180, cleared: [], meridians: { nham: 0, doc: 0, xung: 0, ky: 0 }, bestKills: 0, difficulty: 'cao_thu' };
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           save = Object.assign(save, parsed);
           save.meridians = Object.assign({ nham: 0, doc: 0, xung: 0, ky: 0 }, parsed.meridians || {});
+          if (!DIFFICULTIES[save.difficulty]) save.difficulty = 'cao_thu';
         }
       } catch (e) {}
       function persistSave() {
@@ -2692,6 +2762,7 @@
         if ($('title-qi')) $('title-qi').textContent = txt;
         if ($('modal-qi')) $('modal-qi').textContent = txt;
       }
+      function getDiff() { return DIFFICULTIES[save.difficulty] || DIFFICULTIES.cao_thu; }
 
       /* ---- MASTER WORLD STATE ---- */
       const world = {
@@ -2772,29 +2843,36 @@
         world.annTimer = dur;
       }
 
-      /* ---- MERIDIAN BONUSES ---- */
+      /* ---- MERIDIAN BONUSES (BALANCED FOR GIẰNG CO) ---- */
       function getMeridianStats() {
         const m = save.meridians;
         return {
           hpBonus: (m.nham || 0) * 180,
-          omnivamp: 0.14 + (m.nham || 0) * 0.02,
-          dmgMult: 1 + (m.doc || 0) * 0.14,
-          cdMult: Math.pow(0.92, m.xung || 0),
-          qiRegenMult: 1 + (m.xung || 0) * 0.18,
+          omnivamp: 0.08 + (m.nham || 0) * 0.015,
+          dmgMult: 1 + (m.doc || 0) * 0.12,
+          cdMult: Math.pow(0.93, m.xung || 0),
+          qiRegenMult: 1 + (m.xung || 0) * 0.16,
           speedBonus: (m.ky || 0) * 15,
-          critChance: 0.16 + (m.ky || 0) * 0.06
+          critChance: 0.12 + (m.ky || 0) * 0.05
         };
       }
 
       /* ---- UNIT FACTORY ---- */
       function createUnit(defId, team, x, y, overrides = {}) {
         const def = CHAMPIONS[defId] || CHAMPIONS.tieu_phong;
-        const ms = team === 'player' ? getMeridianStats() : null;
-        const maxHp = Math.round((overrides.hp || def.hp) + (ms ? ms.hpBonus : 0));
-        const atk = Math.round((overrides.atk || def.atk) * (ms ? ms.dmgMult : 1));
-        const speed = (overrides.speed || def.speed) + (ms ? ms.speedBonus : 0);
         const isBoss = !!(overrides.isBoss !== undefined ? overrides.isBoss : (team === 'enemy' && def.isBoss));
-        const scale = isBoss ? 1.24 : (team === 'player' ? 1.06 : 0.92);
+        const ms = team === 'player' ? getMeridianStats() : null;
+        const diff = (team === 'enemy' && world.mode !== 'demo') ? getDiff() : { hpMult: 1, atkMult: 1 };
+
+        const baseHp = overrides.hp || (isBoss && def.bossHp ? def.bossHp : def.hp);
+        const baseAtk = overrides.atk || (isBoss && def.bossAtk ? def.bossAtk : def.atk);
+        const baseSpd = overrides.speed || (isBoss && def.bossSpeed ? def.bossSpeed : def.speed);
+        const baseAaCd = overrides.aaCd || (isBoss && def.bossAaCd ? def.bossAaCd : (def.aaCd || 0.45));
+
+        const maxHp = Math.round(baseHp * diff.hpMult + (ms ? ms.hpBonus : 0));
+        const atk = Math.round(baseAtk * diff.atkMult * (ms ? ms.dmgMult : 1));
+        const speed = baseSpd + (ms ? ms.speedBonus : 0);
+        const scale = isBoss ? 1.26 : (team === 'player' ? 1.06 : 0.94);
         const ribbon = [];
         for (let i = 0; i < 6; i++) ribbon.push({ x: x - i * 6, y });
 
@@ -2815,7 +2893,7 @@
           hp: maxHp, maxHp,
           shield: 0, shieldTimer: 0,
           qi: def.maxQi || 100, maxQi: def.maxQi || 100,
-          atk, speed, range: def.range || 120, aaCd: def.aaCd || 0.45,
+          atk, speed, range: def.range || 120, aaCd: baseAaCd,
           aaTimer: 0,
           cds: [0, 0, 0, 0],
           flashCd: 0,
@@ -2838,10 +2916,13 @@
           dead: false,
           seed: Math.random() * 100,
           ribbon,
-          // AI State
+          volleyHits: {},
+          // AI State (3-Phase Giằng Co)
           aiTimer: isBoss ? 1.4 : (0.5 + Math.random() * 0.6), // 1.4s grace delay for new Bosses!
+          dashCd: isBoss ? 4.2 : 99,
           aiMoveIdx: 0,
           phase2: false,
+          phase3: false,
           strafeDir: Math.random() < 0.5 ? 1 : -1
         };
       }
@@ -2937,7 +3018,20 @@
         if (attacker && attacker.team === 'player' && !crit && !opts.noCrit) {
           if (Math.random() < getMeridianStats().critChance) crit = true;
         }
-        let dmg = Math.round(rawDmg * (crit ? 1.55 : 1));
+        let mult = crit ? 1.48 : 1;
+
+        // Boss Inner-Force Armor (15% dmg reduction normally; BROKEN to 0% while Stunned/Frozen!)
+        if (target.isBoss && target.team === 'enemy' && target.stunTimer <= 0 && target.freezeTimer <= 0) {
+          mult *= 0.85;
+        }
+        // Anti-One-Shot Multi-Hit Volley Falloff on Bosses (1st hit = 100%, repeat hits of same cast = 45%)
+        if (target.isBoss && opts.volleyId) {
+          const prevHits = target.volleyHits[opts.volleyId] || 0;
+          target.volleyHits[opts.volleyId] = prevHits + 1;
+          if (prevHits >= 1) mult *= 0.45;
+        }
+
+        let dmg = Math.round(rawDmg * mult);
         if (target.team === 'player' && world.mode === 'demo') dmg = Math.round(dmg * 0.4);
         dmg = Math.max(1, dmg);
 
@@ -2962,7 +3056,6 @@
         // Player stats, Omnivamp & Passives!
         if (attacker && attacker.team === 'player') {
           world.dmgDealt += dmg;
-          // Built-in generous Omnivamp
           const vamp = Math.round(dmg * getMeridianStats().omnivamp);
           if (vamp > 0 && attacker.hp < attacker.maxHp) {
             attacker.hp = Math.min(attacker.maxHp, attacker.hp + vamp);
@@ -2972,9 +3065,9 @@
             target.dragonStacks = (target.dragonStacks || 0) + (opts.dragonCount || 1);
             if (target.dragonStacks >= 3) {
               target.dragonStacks = 0;
-              const burst = Math.round(attacker.atk * 2.15 + target.maxHp * 0.05);
+              const burst = Math.round(attacker.atk * 1.9 + Math.min(340, target.maxHp * 0.035));
               target.hp = Math.max(0, target.hp - burst);
-              const healAmt = Math.round(attacker.maxHp * 0.08);
+              const healAmt = Math.round(attacker.maxHp * 0.055);
               attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
               AudioFX.play('crit');
               spawnEffect({ kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 115, color: '#ffcf48', width: 14, dur: 0.36 });
@@ -2991,9 +3084,9 @@
           }
         }
 
-        // Apply CC
-        if (opts.stun && !target.dead) target.stunTimer = Math.max(target.stunTimer, target.isBoss ? opts.stun * 0.65 : opts.stun);
-        if (opts.freeze && !target.dead) target.freezeTimer = Math.max(target.freezeTimer, target.isBoss ? opts.freeze * 0.65 : opts.freeze);
+        // Apply CC (Bosses have tenacity: 55% duration)
+        if (opts.stun && !target.dead) target.stunTimer = Math.max(target.stunTimer, target.isBoss ? opts.stun * 0.55 : opts.stun);
+        if (opts.freeze && !target.dead) target.freezeTimer = Math.max(target.freezeTimer, target.isBoss ? opts.freeze * 0.55 : opts.freeze);
 
         // Hit sound & micro-shake
         if (crit) AudioFX.play('crit');
@@ -3093,8 +3186,8 @@
 
         const isPlayer = u.team === 'player';
         if (isPlayer) {
-          // Basic attacks reduce R (Ultimate) cooldown by 0.7s!
-          u.cds[3] = Math.max(0, u.cds[3] - 0.7);
+          // Basic attacks reduce R (Ultimate) cooldown by 0.45s!
+          u.cds[3] = Math.max(0, u.cds[3] - 0.45);
           u.qi = Math.min(u.maxQi, u.qi + 6);
         }
 
@@ -3152,7 +3245,7 @@
       }
 
       /* ---- ARTICULATED GOLDEN DRAGON SPAWNER ---- */
-      function spawnDragonProjectile(owner, x, y, angle, isUlt = false) {
+      function spawnDragonProjectile(owner, x, y, angle, isUlt = false, volleyId = null) {
         const segCount = isUlt ? 26 : 15;
         const segs = [];
         for (let i = 0; i < segCount; i++) {
@@ -3161,14 +3254,14 @@
         const spd = isUlt ? 640 : 690;
         world.projectiles.push({
           kind: isUlt ? 'dragon_ult' : 'dragon_q',
-          team: owner.team, owner,
+          team: owner.team, owner, isUlt, volleyId,
           x, y,
           baseAngle: angle,
           vx: Math.cos(angle) * spd,
           vy: Math.sin(angle) * spd,
           speed: spd,
           radius: isUlt ? 48 : 34,
-          dmg: Math.round(owner.atk * (isUlt ? 2.55 : 1.75)),
+          dmg: Math.round(owner.atk * (isUlt ? 2.4 : 1.7)),
           color: '#ffb838',
           lightR: isUlt ? 115 : 80,
           life: isUlt ? 1.25 : 0.72,
@@ -3221,6 +3314,7 @@
         const aim = getAimPoint(hero, sk, fromHudClick);
         hero.facing = aim.angle;
         const foes = hero.team === 'player' ? world.enemies : (world.player ? [world.player] : []);
+        const volleyId = sk.kind + '_' + Math.random().toString(36).slice(2, 7);
 
         // Ultimate Announcement Banner
         if (idx === 3 && hero.team === 'player') {
@@ -3243,12 +3337,12 @@
             break;
           }
           case 'tp_w': {
-            // Cầm Long Công: Pull ALL enemies in wide cone right in front + 1.1s Stun + 420 Shield!
+            // Cầm Long Công: Pull ALL enemies in wide cone right in front + 1.1s Stun + 380 Shield!
             AudioFX.play('vortex');
-            hero.shield = Math.min(hero.maxHp * 0.65, hero.shield + 420);
-            hero.shieldTimer = 4.5;
+            hero.shield = Math.min(hero.maxHp * 0.55, hero.shield + 380);
+            hero.shieldTimer = 4.2;
             spawnEffect({ kind: 'shockwave', x: hero.x, y: hero.y, r0: 20, r1: 350, color: '#ffcf54', width: 10, dur: 0.35 });
-            spawnFloater(hero.x, hero.y - 25, '+420 GIÁP HÀO KHÍ', '#fff6cc', 15);
+            spawnFloater(hero.x, hero.y - 25, '+380 GIÁP HÀO KHÍ', '#fff6cc', 15);
             const pullX = clamp(hero.x + Math.cos(aim.angle) * 78, 100, world.arena.w - 100);
             const pullY = clamp(hero.y + Math.sin(aim.angle) * 78, 100, world.arena.h - 100);
             foes.forEach(e => {
@@ -3259,7 +3353,7 @@
                 spawnEffect({ kind: 'pull_tether', x1: hero.x, y1: hero.y, x2: e.x, y2: e.y, color: '#ffe16b', dur: 0.38 });
                 e.x = pullX + (Math.random() - 0.5) * 32;
                 e.y = pullY + (Math.random() - 0.5) * 32;
-                dealDamage(hero, e, hero.atk * 1.35, { stun: 1.1, applyDragon: true, color: '#ffda5e' });
+                dealDamage(hero, e, hero.atk * 1.3, { stun: 1.1, applyDragon: true, color: '#ffda5e' });
               }
             });
             addScreenJuice(0.3);
@@ -3282,7 +3376,7 @@
               spawnParticles(hero.x, hero.y, 44, { color: ['#fff5bd', '#ffbe38', '#ff641c'], speedMin: 90, speedMax: 360, sizeMax: 7 });
               foes.forEach(e => {
                 if (!e.dead && dist2D(hero.x, hero.y, e.x, e.y) <= 185 + e.radius) {
-                  dealDamage(hero, e, hero.atk * 2.15, { stun: 1.0, applyDragon: true, dragonCount: 2, crit: true, color: '#ffcf48' });
+                  dealDamage(hero, e, hero.atk * 2.05, { stun: 1.0, applyDragon: true, dragonCount: 2, crit: true, color: '#ffcf48' });
                 }
               });
             };
@@ -3300,7 +3394,7 @@
                 fn: () => {
                   if (hero.dead) return;
                   AudioFX.play('flame');
-                  spawnDragonProjectile(hero, hero.x + Math.cos(aim.angle + off) * 34, hero.y + Math.sin(aim.angle + off) * 34, aim.angle + off, true);
+                  spawnDragonProjectile(hero, hero.x + Math.cos(aim.angle + off) * 34, hero.y + Math.sin(aim.angle + off) * 34, aim.angle + off, true, volleyId);
                   addScreenJuice(0.32);
                 }
               });
@@ -3322,7 +3416,7 @@
                     kind: 'meridian_laser', team: hero.team, owner: hero,
                     x: hero.x + Math.cos(aim.angle) * 28, y: hero.y + Math.sin(aim.angle) * 28,
                     vx: Math.cos(aim.angle) * 1120, vy: Math.sin(aim.angle) * 1120,
-                    radius: 22, dmg: Math.round(hero.atk * 1.18),
+                    radius: 22, dmg: Math.round(hero.atk * 1.1),
                     color: col, len: 92, width: 14, life: 0.62, t: 0,
                     pierce: true, hitSet: new Set(), trail: []
                   });
@@ -3334,7 +3428,7 @@
             break;
           }
           case 'dd_w': {
-            // Lăng Ba Vi Bộ: Silky 64-Hexagram Dash + 0.5s Invuln + 4 Homing Meridian Swords!
+            // Lăng Ba Vi Bộ: Silky 64-Hexagram Dash + 0.45s Invuln + 4 Homing Meridian Swords!
             AudioFX.play('flash');
             const ox = hero.x, oy = hero.y;
             spawnDecal({ kind: 'bagua', x: ox, y: oy, radius: 72, dur: 2.2 });
@@ -3343,7 +3437,7 @@
               spawnEffect({ kind: 'afterimage', x: lerp(ox, aim.x, f), y: lerp(oy, aim.y, f), color: '#64ebff', dur: 0.42 });
             }
             hero.x = aim.x; hero.y = aim.y;
-            hero.invulnTimer = Math.max(hero.invulnTimer, 0.52);
+            hero.invulnTimer = Math.max(hero.invulnTimer, 0.45);
             hero.moveTarget = null;
             spawnDecal({ kind: 'bagua', x: hero.x, y: hero.y, radius: 68, dur: 2.0 });
             spawnParticles(hero.x, hero.y, 24, { color: ['#64ebff', '#ffffff', '#6ef5c8'], speedMin: 70, speedMax: 240 });
@@ -3355,9 +3449,9 @@
               const tgt = alive.length > 0 ? alive[i % alive.length] : null;
               const a = tgt ? angleTo(hero.x, hero.y, tgt.x, tgt.y) + (Math.random() - 0.5) * 0.18 : aim.angle + (i - 1.5) * 0.35;
               world.projectiles.push({
-                kind: 'meridian_laser', team: hero.team, owner: hero,
+                kind: 'meridian_laser', team: hero.team, owner: hero, volleyId,
                 x: hero.x, y: hero.y, vx: Math.cos(a) * 950, vy: Math.sin(a) * 950,
-                radius: 16, dmg: Math.round(hero.atk * 0.72), color: cols[i],
+                radius: 16, dmg: Math.round(hero.atk * 0.68), color: cols[i],
                 len: 60, width: 10, life: 0.75, t: 0, pierce: false, homing: tgt, hitSet: new Set(), trail: []
               });
             }
@@ -3368,7 +3462,7 @@
             AudioFX.play('vortex');
             spawnDecal({
               kind: 'blackhole', team: hero.team, owner: hero,
-              x: aim.x, y: aim.y, radius: 185, dur: 2.8, tickRate: 0.32
+              x: aim.x, y: aim.y, radius: 185, dur: 2.8, tickRate: 0.35
             });
             spawnEffect({ kind: 'shockwave', x: aim.x, y: aim.y, r0: 185, r1: 20, color: '#64e3ff', width: 10, dur: 0.4 });
             break;
@@ -3397,7 +3491,7 @@
                     spawnParticles(cx + (Math.random() - 0.5) * rad, cy + (Math.random() - 0.5) * rad, 10, { color: [col, '#ffffff'], shape: 'spark', speedMax: 290 });
                     foes.forEach(e => {
                       if (!e.dead && dist2D(cx, cy, e.x, e.y) <= rad + e.radius) {
-                        dealDamage(hero, e, hero.atk * 0.58, { color: col, sparkColor: col, silent: true });
+                        dealDamage(hero, e, hero.atk * 0.42, { color: col, sparkColor: col, silent: true });
                       }
                     });
                   }
@@ -3414,7 +3508,7 @@
                 spawnEffect({ kind: 'seal_stamp', x: cx, y: cy, text: '六脈', color: '#baf6ff', dur: 0.9 });
                 foes.forEach(e => {
                   if (!e.dead && dist2D(cx, cy, e.x, e.y) <= rad + e.radius) {
-                    dealDamage(hero, e, hero.atk * 2.2, { crit: true, color: '#78e8ff' });
+                    dealDamage(hero, e, hero.atk * 1.95, { crit: true, color: '#78e8ff' });
                   }
                 });
               }
@@ -3430,10 +3524,10 @@
             spread.forEach(off => {
               const a = aim.angle + off;
               world.projectiles.push({
-                kind: 'ice_talisman', team: hero.team, owner: hero,
+                kind: 'ice_talisman', team: hero.team, owner: hero, volleyId,
                 x: hero.x + Math.cos(a) * 24, y: hero.y + Math.sin(a) * 24,
                 vx: Math.cos(a) * 780, vy: Math.sin(a) * 780,
-                radius: 20, dmg: Math.round(hero.atk * 0.92),
+                radius: 20, dmg: Math.round(hero.atk * 0.9),
                 color: '#7ef4ff', life: 0.72, t: 0, pierce: true, hitSet: new Set(),
                 applyIce: true, iceCount: 2, seed: Math.random() * 10
               });
@@ -3441,13 +3535,13 @@
             break;
           }
           case 'ht_w': {
-            // Tiểu Vô Tướng Phản Kình: Knockback + Heal 18% + 360 Shield + 2.4s Projectile Reflect!
+            // Tiểu Vô Tướng Phản Kình: Knockback + Heal 14% + 320 Shield + 2.2s Projectile Reflect!
             AudioFX.play('bell');
-            const healAmt = Math.round(hero.maxHp * 0.18);
+            const healAmt = Math.round(hero.maxHp * 0.14);
             hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
-            hero.shield = Math.min(hero.maxHp * 0.65, hero.shield + 360);
-            hero.shieldTimer = 4.5;
-            hero.reflectTimer = 2.4;
+            hero.shield = Math.min(hero.maxHp * 0.55, hero.shield + 320);
+            hero.shieldTimer = 4.2;
+            hero.reflectTimer = 2.2;
             spawnEffect({ kind: 'shockwave', x: hero.x, y: hero.y, r0: 15, r1: 210, color: '#68f2c8', width: 16, fill: true, dur: 0.42 });
             spawnFloater(hero.x, hero.y - 24, `+${healAmt} HP • PHẢN ĐÒN!`, '#7df7ce', 17, true);
             foes.forEach(e => {
@@ -3455,7 +3549,7 @@
                 const a = angleTo(hero.x, hero.y, e.x, e.y);
                 e.x = clamp(e.x + Math.cos(a) * 110, 95, world.arena.w - 95);
                 e.y = clamp(e.y + Math.sin(a) * 110, 95, world.arena.h - 95);
-                dealDamage(hero, e, hero.atk * 1.15, { applyIce: true, color: '#78f5cf' });
+                dealDamage(hero, e, hero.atk * 1.1, { applyIce: true, color: '#78f5cf' });
               }
             });
             break;
@@ -3469,7 +3563,7 @@
             spawnParticles(cx, cy, 34, { color: ['#9ef8ff', '#ffffff', '#68f2c8'], speedMin: 60, speedMax: 280 });
             foes.forEach(e => {
               if (!e.dead && dist2D(cx, cy, e.x, e.y) <= rad + e.radius) {
-                dealDamage(hero, e, hero.atk * 1.65, { freeze: 1.25, applyIce: true, iceCount: 2, color: '#9cf8ff' });
+                dealDamage(hero, e, hero.atk * 1.6, { freeze: 1.25, applyIce: true, iceCount: 2, color: '#9cf8ff' });
               }
             });
             addScreenJuice(0.28);
@@ -3495,13 +3589,13 @@
                   const inArea = dist2D(cx, cy, e.x, e.y) <= rad + e.radius;
                   const stacks = e.iceStacks || 0;
                   if (inArea) {
-                    dealDamage(hero, e, hero.atk * 2.55, { freeze: 1.1, crit: true, color: '#ff9457' });
+                    dealDamage(hero, e, hero.atk * 2.4, { freeze: 1.1, crit: true, color: '#ff9457' });
                   }
                   // Detonate Sinh Tử Phù anywhere nearby into Towering Ice Pillars!
                   if (stacks > 0 && (inArea || dist2D(cx, cy, e.x, e.y) <= rad * 1.7)) {
                     e.iceStacks = 0;
                     spawnEffect({ kind: 'ice_pillar', layer: 'sorted', x: e.x, y: e.y, dur: 1.05 });
-                    const shatter = Math.round(hero.atk * (0.72 * stacks));
+                    const shatter = Math.round(hero.atk * (0.62 * stacks));
                     dealDamage(hero, e, shatter, { crit: true, color: '#9cfaff' });
                     spawnFloater(e.x, e.y - 42, `KÍCH NỔ ${stacks} SINH TỬ PHÙ!`, '#9cfaff', 17, true);
                   }
@@ -3523,10 +3617,10 @@
                   if (hero.dead) return;
                   const a = aim.angle + off;
                   world.projectiles.push({
-                    kind: 'shaolin_finger', team: hero.team, owner: hero,
+                    kind: 'shaolin_finger', team: hero.team, owner: hero, volleyId,
                     x: hero.x + Math.cos(a) * 28, y: hero.y + Math.sin(a) * 28,
                     vx: Math.cos(a) * 1020, vy: Math.sin(a) * 1020,
-                    radius: 20, dmg: Math.round(hero.atk * 0.98 * empMult),
+                    radius: 20, dmg: Math.round(hero.atk * 0.95 * empMult),
                     color: art.color, hanzi: art.short, life: 0.65, t: 0,
                     pierce: true, hitSet: new Set()
                   });
@@ -3541,10 +3635,10 @@
             [-0.28, 0, 0.28].forEach(off => {
               const a = aim.angle + off;
               world.projectiles.push({
-                kind: 'flame_blade', team: hero.team, owner: hero,
+                kind: 'flame_blade', team: hero.team, owner: hero, volleyId,
                 x: hero.x + Math.cos(a) * 32, y: hero.y + Math.sin(a) * 32,
                 vx: Math.cos(a) * 740, vy: Math.sin(a) * 740,
-                radius: 42, bladeR: 54, dmg: Math.round(hero.atk * 1.48 * empMult),
+                radius: 42, bladeR: 54, dmg: Math.round(hero.atk * 1.42 * empMult),
                 color: '#ff6e24', lightR: 95, life: 0.72, t: 0,
                 pierce: true, hitSet: new Set(), fireTimer: 0
               });
@@ -3567,7 +3661,7 @@
                 spawnParticles(cx, cy, 48, { color: ['#fff5bd', '#ffbe38', '#ff641c'], speedMin: 100, speedMax: 380, sizeMax: 7 });
                 foes.forEach(e => {
                   if (!e.dead && dist2D(cx, cy, e.x, e.y) <= rad + e.radius) {
-                    dealDamage(hero, e, hero.atk * 2.25 * empMult, { stun: 1.2, crit: true, color: '#ffd966' });
+                    dealDamage(hero, e, hero.atk * 2.15 * empMult, { stun: 1.2, crit: true, color: '#ffd966' });
                   }
                 });
               }
@@ -3578,6 +3672,7 @@
             // 72 TUYỆT KỸ • NHƯ LAI HỎA DIỄM PHÁP LUÂN: Giant Mandala + 3 Falling Buddha Palms + 12 Hỏa Diễm Đao!
             AudioFX.play('bell');
             const cx = aim.x, cy = aim.y, rad = 290;
+            const palmVolley = volleyId + '_p';
             spawnDecal({ kind: 'dharma_mandala', x: cx, y: cy, radius: rad, dur: 3.0 });
             spawnEffect({ kind: 'seal_stamp', x: cx, y: cy - 30, text: '七十二', color: '#ffe578', dur: 1.1 });
 
@@ -3585,10 +3680,10 @@
             for (let k = 0; k < 12; k++) {
               const a = (k / 12) * Math.PI * 2;
               world.projectiles.push({
-                kind: 'flame_blade', team: hero.team, owner: hero, isUlt: true,
+                kind: 'flame_blade', team: hero.team, owner: hero, isUlt: true, volleyId,
                 x: cx + Math.cos(a) * 35, y: cy + Math.sin(a) * 35,
                 vx: Math.cos(a) * 620, vy: Math.sin(a) * 620,
-                radius: 36, bladeR: 46, dmg: Math.round(hero.atk * 1.35 * empMult),
+                radius: 36, bladeR: 46, dmg: Math.round(hero.atk * 1.25 * empMult),
                 color: '#ff6e24', lightR: 85, life: 0.78, t: 0, pierce: true, hitSet: new Set(), fireTimer: 0
               });
             }
@@ -3611,7 +3706,7 @@
                       spawnEffect({ kind: 'shockwave', x: pt.x, y: pt.y, r0: 15, r1: 195, color: '#ffcf54', width: 18, dur: 0.42 });
                       foes.forEach(e => {
                         if (!e.dead && dist2D(pt.x, pt.y, e.x, e.y) <= 195 + e.radius) {
-                          dealDamage(hero, e, hero.atk * 1.75 * empMult, { stun: 0.8, crit: true, color: '#ffcf54' });
+                          dealDamage(hero, e, hero.atk * 1.6 * empMult, { stun: 0.8, crit: true, color: '#ffcf54', volleyId: palmVolley });
                         }
                       });
                     }
@@ -3642,8 +3737,8 @@
         }
         hero.x = nx; hero.y = ny;
         hero.facing = ang;
-        hero.flashCd = 3.2 * getMeridianStats().cdMult;
-        hero.invulnTimer = Math.max(hero.invulnTimer, 0.38);
+        hero.flashCd = 4.5 * getMeridianStats().cdMult;
+        hero.invulnTimer = Math.max(hero.invulnTimer, 0.35);
         hero.stunTimer = 0; hero.freezeTimer = 0; hero.slowTimer = 0;
         hero.moveTarget = null;
         spawnEffect({ kind: 'shockwave', x: nx, y: ny, r0: 12, r1: 88, color: '#fff099', width: 10, dur: 0.35 });
@@ -3654,14 +3749,14 @@
       function castHeal(hero) {
         if (!hero || hero.dead || hero.healCd > 0) return;
         AudioFX.play('heal');
-        const healAmt = Math.round(hero.maxHp * 0.38);
+        const healAmt = Math.round(hero.maxHp * 0.30);
         hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
-        hero.qi = Math.min(hero.maxQi, hero.qi + 40);
-        hero.speedBoostTimer = 2.6;
-        hero.healCd = 9.0 * getMeridianStats().cdMult;
+        hero.qi = Math.min(hero.maxQi, hero.qi + 35);
+        hero.speedBoostTimer = 2.4;
+        hero.healCd = 13.5 * getMeridianStats().cdMult;
         spawnEffect({ kind: 'shockwave', x: hero.x, y: hero.y, r0: 14, r1: 125, color: '#5ef5b8', width: 12, fill: true, dur: 0.45 });
         spawnParticles(hero.x, hero.y, 28, { color: ['#7efad0', '#ffffff', '#ffe88a'], speedMin: 50, speedMax: 210 });
-        spawnFloater(hero.x, hero.y - 24, `+${healAmt} HP • +40 NỘI LỰC`, '#7cf7c9', 17, true);
+        spawnFloater(hero.x, hero.y - 24, `+${healAmt} HP • +35 NỘI LỰC`, '#7cf7c9', 17, true);
       }
 
       /* ---- TAG-TEAM PARTY SWITCH (KEYS 1 / 2 / 3) ---- */
@@ -3696,59 +3791,126 @@
         rebuildHeroSkillButtons();
       }
 
-      /* ---- FAIR BOSS AI WITH CRYSTAL-CLEAR RED TELEGRAPHS ---- */
+      /* ---- 3-PHASE GIẰNG CO BOSS AI WITH DYNAMIC TELEGRAPHS & SHIELDS ---- */
+      function spawnBossReinforcements(b) {
+        if (world.mode !== 'play') return;
+        const guardMap = {
+          cuu_ma_tri: 'phien_tang',
+          mo_dung_phuc: 'yen_kiemkhach',
+          dinh_xuan_thu: 'tinhtuc_detu',
+          doan_dien_khanh: 'tuhien_kiem',
+          vo_danh_than_tang: 'phien_tang'
+        };
+        const gId = guardMap[b.def.id] || 'phien_tang';
+        const curMobs = world.enemies.filter(e => !e.dead && !e.isBoss).length;
+        if (curMobs >= 3) return;
+        for (let k = 0; k < 2; k++) {
+          const a = Math.random() * Math.PI * 2;
+          const gx = clamp(b.x + Math.cos(a) * 190, 130, world.arena.w - 130);
+          const gy = clamp(b.y + Math.sin(a) * 190, 130, world.arena.h - 130);
+          const m = createUnit(gId, 'enemy', gx, gy);
+          world.enemies.push(m);
+          spawnEffect({ kind: 'shockwave', x: gx, y: gy, r0: 8, r1: 85, color: m.def.col.aura, dur: 0.38 });
+        }
+      }
+
       function updateBossAI(b, dt) {
         const target = world.player;
         if (!target || target.dead) return;
         if (b.stunTimer > 0 || b.freezeTimer > 0) return;
 
-        // Phase 2 Enrage at 50% HP!
-        if (!b.phase2 && b.hp <= b.maxHp * 0.5) {
+        const diff = world.mode === 'play' ? getDiff() : { cdMult: 1, teleMult: 1 };
+
+        // Phase 2 at 70% HP: Hộ Thể Shield + Reinforcements + Faster Combos!
+        if (!b.phase2 && b.hp <= b.maxHp * 0.70) {
           b.phase2 = true;
           AudioFX.play('bell');
-          b.shield = Math.round(b.maxHp * 0.08);
-          spawnEffect({ kind: 'shockwave', x: b.x, y: b.y, r0: 15, r1: 260, color: b.def.col.aura, width: 20, dur: 0.55 });
-          showAnnouncer('BỘC PHÁT CÔNG LỰC • GIAI ĐOẠN 2', `${b.name.toUpperCase()} TOÀN LỰC TUNG TUYỆT HỌC!`, 'Hãy né vùng đỏ bằng Chuột Phải hoặc Tốc Biến [D]!', 2.0);
+          b.shield = Math.round(b.maxHp * 0.15);
+          b.shieldTimer = 14;
+          b.aiTimer = Math.min(b.aiTimer, 0.95);
+          spawnEffect({ kind: 'shockwave', x: b.x, y: b.y, r0: 15, r1: 280, color: b.def.col.aura, width: 22, dur: 0.55 });
+          addScreenJuice(0.45, 0.04, b.def.col.aura, 0.18);
+          showAnnouncer('BỘC PHÁT CÔNG LỰC • GIAI ĐOẠN 2 (70%)', `${b.name.toUpperCase()} BẬT KHIÊN HỘ THỂ!`, 'Phá khiên trắng & cẩn thận liên chiêu vùng đỏ!', 2.2);
+          spawnBossReinforcements(b);
+          // Knock player gently back if standing on top of Boss
+          if (dist2D(b.x, b.y, target.x, target.y) < 175) {
+            const ka = angleTo(b.x, b.y, target.x, target.y);
+            target.x = clamp(target.x + Math.cos(ka) * 110, 95, world.arena.w - 95);
+            target.y = clamp(target.y + Math.sin(ka) * 110, 95, world.arena.h - 95);
+          }
+        }
+
+        // Phase 3 at 35% HP: TUYỆT MỆNH BẠO PHÁT (Enraged Raid-Boss Climax!)
+        if (!b.phase3 && b.hp <= b.maxHp * 0.35) {
+          b.phase3 = true;
+          AudioFX.play('dragon');
+          AudioFX.play('bell');
+          b.shield = Math.round(b.maxHp * 0.18);
+          b.shieldTimer = 16;
+          b.aiTimer = 0.75;
+          spawnEffect({ kind: 'shockwave', x: b.x, y: b.y, r0: 20, r1: 340, color: '#ff4b36', width: 26, fill: true, dur: 0.6 });
+          spawnEffect({ kind: 'seal_stamp', x: b.x, y: b.y - 30, text: '狂怒', color: '#ff7048', dur: 1.1 });
+          addScreenJuice(0.65, 0.06, '#ff4b36', 0.25);
+          showAnnouncer('TUYỆT MỆNH BẠO PHÁT • GIAI ĐOẠN 3 (35%)', `${b.name.toUpperCase()} CUỒNG NỘ TUYỆT HỌC!`, 'Liên chiêu tốc độ cao + Vòng Pháp Luân — giữ D Tốc Biến!', 2.4);
+          spawnBossReinforcements(b);
         }
 
         const d = dist2D(b.x, b.y, target.x, target.y);
         const ang = angleTo(b.x, b.y, target.x, target.y);
         b.facing = ang;
 
-        // Smooth positioning / kiting
-        const desired = b.range * 0.85;
-        if (d > desired + 45) {
-          b.vx = Math.cos(ang) * b.speed;
-          b.vy = Math.sin(ang) * b.speed;
+        // Dynamic Martial Flanking Dash so Boss actively maneuvers!
+        b.dashCd -= dt * (b.phase3 ? 1.45 : (b.phase2 ? 1.2 : 1.0));
+        if (b.dashCd <= 0 && world.mode === 'play') {
+          b.dashCd = (4.6 + Math.random() * 1.6) * diff.cdMult;
+          const dashAng = ang + (Math.random() < 0.5 ? 1.05 : -1.05);
+          const ox = b.x, oy = b.y;
+          const nx = clamp(b.x + Math.cos(dashAng) * 190, 120, world.arena.w - 120);
+          const ny = clamp(b.y + Math.sin(dashAng) * 190, 120, world.arena.h - 120);
+          for (let i = 1; i <= 3; i++) {
+            spawnEffect({ kind: 'afterimage', x: lerp(ox, nx, i / 4), y: lerp(oy, ny, i / 4), color: b.def.col.aura, dur: 0.34 });
+          }
+          b.x = nx; b.y = ny;
+          AudioFX.play('flash');
+        }
+
+        // Agile Positioning & Pressuring
+        const moveMult = b.phase3 ? 1.22 : (b.phase2 ? 1.12 : 1.0);
+        const desired = b.range * 0.82;
+        if (d > desired + 40) {
+          b.vx = Math.cos(ang) * b.speed * moveMult;
+          b.vy = Math.sin(ang) * b.speed * moveMult;
           b.moving = true;
-        } else if (d < desired - 70) {
-          b.vx = -Math.cos(ang) * b.speed * 0.6;
-          b.vy = -Math.sin(ang) * b.speed * 0.6;
+        } else if (d < desired - 75) {
+          b.vx = -Math.cos(ang) * b.speed * 0.68 * moveMult;
+          b.vy = -Math.sin(ang) * b.speed * 0.68 * moveMult;
           b.moving = true;
         } else {
-          // Gentle circling strafe
-          b.vx = Math.cos(ang + Math.PI * 0.5 * b.strafeDir) * b.speed * 0.45;
-          b.vy = Math.sin(ang + Math.PI * 0.5 * b.strafeDir) * b.speed * 0.45;
+          b.vx = Math.cos(ang + Math.PI * 0.5 * b.strafeDir) * b.speed * 0.65 * moveMult;
+          b.vy = Math.sin(ang + Math.PI * 0.5 * b.strafeDir) * b.speed * 0.65 * moveMult;
           b.moving = true;
         }
 
-        // Regular Boss Attack
-        if (b.aaTimer <= 0 && d <= b.range + 65) {
+        // Punchy Regular Boss Attacks
+        if (b.aaTimer <= 0 && d <= b.range + 75) {
           performBasicAttack(b, target);
         }
 
-        // Telegraphed Signature Boss Skills!
-        b.aiTimer -= dt * (b.phase2 ? 1.24 : 1.0);
+        // Telegraphed Signature Boss Skills (Accelerates across P1 -> P2 -> P3!)
+        const speedRate = b.phase3 ? 1.55 : (b.phase2 ? 1.28 : 1.0);
+        b.aiTimer -= dt * speedRate;
         if (b.aiTimer <= 0) {
-          b.aiTimer = 2.6 + Math.random() * 0.9;
+          b.aiTimer = (2.15 + Math.random() * 0.65) * diff.cdMult;
           b.strafeDir *= -1;
-          triggerBossTelegraphSkill(b, target);
+          triggerBossTelegraphSkill(b, target, diff);
         }
       }
 
-      function triggerBossTelegraphSkill(b, target) {
+      function triggerBossTelegraphSkill(b, target, diff = { teleMult: 1 }) {
         const id = b.def.id;
         const ang = angleTo(b.x, b.y, target.x, target.y);
+        const tMult = (b.phase3 ? 0.88 : (b.phase2 ? 0.94 : 1.0)) * (diff.teleMult || 1);
+        const dmgScale = b.phase3 ? 1.2 : (b.phase2 ? 1.1 : 1.0);
 
         // Rotate Cưu Ma Trí 72 Shaolin Technique Tag!
         if (id === 'cuu_ma_tri') {
@@ -3758,154 +3920,262 @@
           spawnFloater(b.x, b.y - 38, `${art.hanzi} • ${art.name}`, art.color, 14);
         }
 
-        const move = b.aiMoveIdx % 3;
+        const move = b.aiMoveIdx % (b.phase2 ? 4 : 3);
         b.aiMoveIdx++;
 
         if (id === 'cuu_ma_tri' || id === 'vo_danh_than_tang') {
           if (move === 0) {
-            // Telegraphed Cone: Hỏa Diễm Đao / 72 Tuyệt Kỹ Wave!
+            // Telegraphed Wide Fan: 5-Blade Hỏa Diễm Đao / 72 Tuyệt Kỹ Wave!
+            const blades = b.phase2 ? [-0.46, -0.23, 0, 0.23, 0.46] : [-0.32, 0, 0.32];
             world.telegraphs.push({
               shape: 'cone', team: 'enemy', x: b.x, y: b.y, angle: ang,
-              radius: 430, spread: 0.95, t: 0, dur: 1.2,
+              radius: 490, spread: b.phase2 ? 1.18 : 0.92, t: 0, dur: 1.08 * tMult,
               onTrigger: () => {
                 if (b.dead) return;
                 AudioFX.play('flame');
-                [-0.32, 0, 0.32].forEach(off => {
+                blades.forEach(off => {
                   const a = ang + off;
                   world.projectiles.push({
                     kind: id === 'cuu_ma_tri' ? 'flame_blade' : 'shaolin_finger',
                     team: 'enemy', owner: b, x: b.x, y: b.y,
-                    vx: Math.cos(a) * 560, vy: Math.sin(a) * 560,
-                    radius: 30, bladeR: 42, dmg: Math.round(b.atk * 1.45),
-                    color: '#ff6e24', hanzi: '佛', life: 0.95, t: 0, pierce: true, hitSet: new Set(), fireTimer: 0
+                    vx: Math.cos(a) * 640, vy: Math.sin(a) * 640,
+                    radius: 30, bladeR: 44, dmg: Math.round(b.atk * 1.75 * dmgScale),
+                    color: '#ff6e24', hanzi: '佛', life: 0.98, t: 0, pierce: true, hitSet: new Set(), fireTimer: 0
                   });
                 });
               }
             });
           } else if (move === 1) {
-            // Telegraphed Falling Giant Golden Buddha Palms (2 or 3 circles!)
-            const count = b.phase2 ? 3 : 2;
+            // Sequential Tracking Falling Golden Buddha Palms (2 -> 3 -> 4 staggered slams!)
+            const count = b.phase3 ? 4 : (b.phase2 ? 3 : 2);
             for (let k = 0; k < count; k++) {
-              const px = clamp(target.x + (k === 0 ? 0 : (Math.random() - 0.5) * 260), 120, world.arena.w - 120);
-              const py = clamp(target.y + (k === 0 ? 0 : (Math.random() - 0.5) * 220), 120, world.arena.h - 120);
-              world.telegraphs.push({
-                shape: 'circle', team: 'enemy', x: px, y: py, radius: 135, t: 0, dur: 1.28,
-                label: 'Như Lai Chưởng',
-                onTrigger: () => {
-                  if (b.dead) return;
-                  spawnEffect({ kind: 'buddha_palm', x: px, y: py, radius: 140, dur: 0.95 });
-                  world.delayedActions.push({
-                    t: 0.45,
-                    fn: () => {
-                      AudioFX.play('bell');
-                      addScreenJuice(0.35);
-                      spawnEffect({ kind: 'shockwave', x: px, y: py, r0: 15, r1: 145, color: '#ffcf54', width: 14, dur: 0.4 });
-                      if (world.player && !world.player.dead && dist2D(px, py, world.player.x, world.player.y) <= 138) {
-                        dealDamage(b, world.player, b.atk * 1.7, { stun: 0.6 });
-                      }
+              world.delayedActions.push({
+                t: k * 0.28,
+                fn: () => {
+                  if (b.dead || !world.player || world.player.dead) return;
+                  const px = clamp(world.player.x + (k === 0 ? 0 : (Math.random() - 0.5) * 140), 120, world.arena.w - 120);
+                  const py = clamp(world.player.y + (k === 0 ? 0 : (Math.random() - 0.5) * 140), 120, world.arena.h - 120);
+                  world.telegraphs.push({
+                    shape: 'circle', team: 'enemy', x: px, y: py, radius: 142, t: 0, dur: 1.08 * tMult,
+                    label: 'Như Lai Chưởng',
+                    onTrigger: () => {
+                      if (b.dead) return;
+                      spawnEffect({ kind: 'buddha_palm', x: px, y: py, radius: 148, dur: 0.95 });
+                      world.delayedActions.push({
+                        t: 0.42,
+                        fn: () => {
+                          AudioFX.play('bell');
+                          addScreenJuice(0.38);
+                          spawnEffect({ kind: 'shockwave', x: px, y: py, r0: 15, r1: 150, color: '#ffcf54', width: 14, dur: 0.4 });
+                          if (world.player && !world.player.dead && dist2D(px, py, world.player.x, world.player.y) <= 145) {
+                            dealDamage(b, world.player, b.atk * 2.15 * dmgScale, { stun: 0.65 });
+                          }
+                        }
+                      });
                     }
                   });
                 }
               });
             }
-          } else {
-            // Đại Pháp Luân Radial 72-Technique Ring!
+          } else if (move === 2) {
+            // Đại Pháp Luân Inner Blast -> Chained Phase 2/3 Donut Outer Ring (Get Out -> Get In!)
             const cx = b.x, cy = b.y;
             world.telegraphs.push({
-              shape: 'circle', team: 'enemy', x: cx, y: cy, radius: 225, t: 0, dur: 1.32,
+              shape: 'circle', team: 'enemy', x: cx, y: cy, radius: 220, t: 0, dur: 1.15 * tMult,
               label: id === 'cuu_ma_tri' ? '72 Tuyệt Kỹ Pháp Luân' : 'Tam Xích Khí Tường',
               onTrigger: () => {
                 if (b.dead) return;
                 AudioFX.play('bell');
-                spawnDecal({ kind: 'dharma_mandala', x: cx, y: cy, radius: 230, dur: 2.0 });
-                for (let k = 0; k < 8; k++) {
-                  const a = (k / 8) * Math.PI * 2;
+                spawnDecal({ kind: 'dharma_mandala', x: cx, y: cy, radius: 235, dur: 2.2 });
+                const projCount = b.phase3 ? 12 : 8;
+                for (let k = 0; k < projCount; k++) {
+                  const a = (k / projCount) * Math.PI * 2;
                   world.projectiles.push({
                     kind: 'shaolin_finger', team: 'enemy', owner: b, x: cx, y: cy,
-                    vx: Math.cos(a) * 440, vy: Math.sin(a) * 440,
-                    radius: 18, dmg: Math.round(b.atk * 1.2), color: '#ffbd42',
-                    hanzi: SHAOLIN_72[k % SHAOLIN_72.length].short, life: 1.15, t: 0, pierce: false, hitSet: new Set()
+                    vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
+                    radius: 18, dmg: Math.round(b.atk * 1.45 * dmgScale), color: '#ffbd42',
+                    hanzi: SHAOLIN_72[k % SHAOLIN_72.length].short, life: 1.25, t: 0, pierce: false, hitSet: new Set()
                   });
                 }
-                if (world.player && !world.player.dead && dist2D(cx, cy, world.player.x, world.player.y) <= 225) {
-                  dealDamage(b, world.player, b.atk * 1.65);
+                if (world.player && !world.player.dead && dist2D(cx, cy, world.player.x, world.player.y) <= 222) {
+                  dealDamage(b, world.player, b.atk * 2.05 * dmgScale);
+                }
+                // Phase 2/3 Follow-Up: Outer Donut Ring — player must rush INSIDE safe zone!
+                if (b.phase2) {
+                  world.telegraphs.push({
+                    shape: 'ring', team: 'enemy', x: cx, y: cy, innerR: 165, radius: 420, t: 0, dur: 1.22 * tMult,
+                    label: 'Vào Tâm Né Ngoại Vòng!',
+                    onTrigger: () => {
+                      if (b.dead) return;
+                      AudioFX.play('flame');
+                      addScreenJuice(0.42);
+                      spawnEffect({ kind: 'shockwave', x: cx, y: cy, r0: 165, r1: 425, color: '#ff6e24', width: 22, dur: 0.45 });
+                      if (world.player && !world.player.dead) {
+                        const pd = dist2D(cx, cy, world.player.x, world.player.y);
+                        if (pd >= 160 && pd <= 425) {
+                          dealDamage(b, world.player, b.atk * 2.2 * dmgScale, { stun: 0.55 });
+                        }
+                      }
+                    }
+                  });
                 }
               }
             });
+          } else {
+            // Phase 2/3 Cross-Lane Shaolin Finger Barrage!
+            const lanes = b.phase3 ? 6 : 4;
+            for (let k = 0; k < lanes; k++) {
+              const a = ang + (k / lanes) * Math.PI * 2;
+              world.telegraphs.push({
+                shape: 'line', team: 'enemy', x: b.x, y: b.y, angle: a, length: 620, width: 62, t: 0, dur: 1.05 * tMult,
+                onTrigger: () => {
+                  if (b.dead) return;
+                  AudioFX.play('sword');
+                  const x2 = b.x + Math.cos(a) * 620, y2 = b.y + Math.sin(a) * 620;
+                  spawnEffect({ kind: 'beam_laser', x1: b.x, y1: b.y, x2, y2, color: '#ffcf48', width: 24, dur: 0.35 });
+                  if (world.player && !world.player.dead && pointToSegDist(world.player.x, world.player.y, b.x, b.y, x2, y2) <= 40) {
+                    dealDamage(b, world.player, b.atk * 1.95 * dmgScale);
+                  }
+                }
+              });
+            }
           }
         } else if (id === 'mo_dung_phuc') {
           if (move === 0) {
-            // Đẩu Chuyển Tinh Di Silver Mirror Shield + Counter Pulse
-            b.shield = Math.min(b.maxHp * 0.2, b.shield + 320);
+            // Đẩu Chuyển Tinh Di Silver Mirror Shield + 7-Sword Fan
+            b.shield = Math.min(b.maxHp * 0.22, b.shield + Math.round(b.maxHp * 0.05));
+            b.shieldTimer = 6;
             b.reflectTimer = 1.6;
             spawnFloater(b.x, b.y - 34, '☯ ĐẨU CHUYỂN TINH DI!', '#bcd4ff', 15);
+            const fan = b.phase2 ? [-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45] : [-0.3, -0.15, 0, 0.15, 0.3];
             world.telegraphs.push({
-              shape: 'cone', team: 'enemy', x: b.x, y: b.y, angle: ang, radius: 400, spread: 0.85, t: 0, dur: 1.18,
+              shape: 'cone', team: 'enemy', x: b.x, y: b.y, angle: ang, radius: 460, spread: b.phase2 ? 1.15 : 0.85, t: 0, dur: 1.05 * tMult,
               onTrigger: () => {
                 if (b.dead) return;
                 AudioFX.play('sword');
-                [-0.3, -0.15, 0, 0.15, 0.3].forEach(off => {
+                fan.forEach(off => {
                   const a = ang + off;
                   world.projectiles.push({
                     kind: 'meridian_laser', team: 'enemy', owner: b, x: b.x, y: b.y,
-                    vx: Math.cos(a) * 620, vy: Math.sin(a) * 620,
-                    radius: 16, dmg: Math.round(b.atk * 1.25), color: '#a8c8ff', len: 68, width: 11, life: 0.9, t: 0, pierce: false, hitSet: new Set()
+                    vx: Math.cos(a) * 690, vy: Math.sin(a) * 690,
+                    radius: 17, dmg: Math.round(b.atk * 1.5 * dmgScale), color: '#a8c8ff', len: 74, width: 12, life: 0.95, t: 0, pierce: false, hitSet: new Set()
                   });
                 });
               }
             });
-          } else {
-            // Cô Tô Kiếm Vũ Circles
-            for (let k = 0; k < (b.phase2 ? 4 : 3); k++) {
-              const px = clamp(target.x + (k === 0 ? 0 : (Math.random() - 0.5) * 280), 110, world.arena.w - 110);
-              const py = clamp(target.y + (k === 0 ? 0 : (Math.random() - 0.5) * 240), 110, world.arena.h - 110);
+          } else if (move === 1 || move === 3) {
+            // Thất Tinh Kiếm Trận (4 -> 6 -> 7 Star Sword Circles!)
+            const cnt = b.phase3 ? 7 : (b.phase2 ? 5 : 4);
+            for (let k = 0; k < cnt; k++) {
+              const px = clamp(target.x + (k === 0 ? 0 : Math.cos((k / cnt) * Math.PI * 2) * 210), 110, world.arena.w - 110);
+              const py = clamp(target.y + (k === 0 ? 0 : Math.sin((k / cnt) * Math.PI * 2) * 210), 110, world.arena.h - 110);
               world.telegraphs.push({
-                shape: 'circle', team: 'enemy', x: px, y: py, radius: 120, t: 0, dur: 1.25, label: 'Cô Tô Kiếm Vũ',
+                shape: 'circle', team: 'enemy', x: px, y: py, radius: 122, t: 0, dur: (1.1 + k * 0.05) * tMult, label: 'Thất Tinh Kiếm',
                 onTrigger: () => {
                   if (b.dead) return;
                   AudioFX.play('sword');
-                  spawnEffect({ kind: 'shockwave', x: px, y: py, r0: 10, r1: 125, color: '#9ab9f5', width: 12, dur: 0.35 });
-                  if (world.player && !world.player.dead && dist2D(px, py, world.player.x, world.player.y) <= 122) {
-                    dealDamage(b, world.player, b.atk * 1.55);
+                  spawnEffect({ kind: 'shockwave', x: px, y: py, r0: 10, r1: 126, color: '#9ab9f5', width: 13, dur: 0.35 });
+                  if (world.player && !world.player.dead && dist2D(px, py, world.player.x, world.player.y) <= 125) {
+                    dealDamage(b, world.player, b.atk * 1.9 * dmgScale);
+                  }
+                }
+              });
+            }
+          } else {
+            // Criss-Crossing Silver Sword Laser Lanes!
+            const lanes = b.phase3 ? 6 : 4;
+            for (let k = 0; k < lanes; k++) {
+              const a = ang + (k / lanes) * Math.PI * 2;
+              world.telegraphs.push({
+                shape: 'line', team: 'enemy', x: b.x, y: b.y, angle: a, length: 580, width: 56, t: 0, dur: 1.05 * tMult,
+                onTrigger: () => {
+                  if (b.dead) return;
+                  AudioFX.play('sword');
+                  const x2 = b.x + Math.cos(a) * 580, y2 = b.y + Math.sin(a) * 580;
+                  spawnEffect({ kind: 'beam_laser', x1: b.x, y1: b.y, x2, y2, color: '#9ec4ff', width: 22, dur: 0.35 });
+                  if (world.player && !world.player.dead && pointToSegDist(world.player.x, world.player.y, b.x, b.y, x2, y2) <= 38) {
+                    dealDamage(b, world.player, b.atk * 1.95 * dmgScale, { stun: 0.45 });
                   }
                 }
               });
             }
           }
         } else if (id === 'doan_dien_khanh') {
-          // Nhất Dương Chỉ Red Laser Lanes!
-          [-0.24, 0, 0.24].forEach(off => {
-            const a = ang + off;
+          if (move === 0 || move === 2) {
+            // Nhất Dương Chỉ Lục Đạo (3 -> 5 -> 6 Laser Lanes!)
+            const offs = b.phase3 ? [-0.5, -0.3, -0.1, 0.1, 0.3, 0.5] : (b.phase2 ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.26, 0, 0.26]);
+            offs.forEach(off => {
+              const a = ang + off;
+              world.telegraphs.push({
+                shape: 'line', team: 'enemy', x: b.x, y: b.y, angle: a, length: 620, width: 60, t: 0, dur: 1.08 * tMult,
+                onTrigger: () => {
+                  if (b.dead) return;
+                  AudioFX.play('sword');
+                  const x2 = b.x + Math.cos(a) * 620, y2 = b.y + Math.sin(a) * 620;
+                  spawnEffect({ kind: 'beam_laser', x1: b.x, y1: b.y, x2, y2, color: '#ffcf48', width: 24, dur: 0.35 });
+                  if (world.player && !world.player.dead && pointToSegDist(world.player.x, world.player.y, b.x, b.y, x2, y2) <= 40) {
+                    dealDamage(b, world.player, b.atk * 2.0 * dmgScale, { stun: 0.55 });
+                  }
+                }
+              });
+            });
+          } else {
+            // Thiết Trượng Địa Chấn + Outer Ring!
+            const tx = clamp(target.x, 120, world.arena.w - 120), ty = clamp(target.y, 120, world.arena.h - 120);
             world.telegraphs.push({
-              shape: 'line', team: 'enemy', x: b.x, y: b.y, angle: a, length: 560, width: 58, t: 0, dur: 1.22,
+              shape: 'circle', team: 'enemy', x: tx, y: ty, radius: 165, t: 0, dur: 1.05 * tMult, label: 'Thiết Trượng Chấn',
               onTrigger: () => {
                 if (b.dead) return;
-                AudioFX.play('sword');
-                const x2 = b.x + Math.cos(a) * 560, y2 = b.y + Math.sin(a) * 560;
-                spawnEffect({ kind: 'beam_laser', x1: b.x, y1: b.y, x2, y2, color: '#ffcf48', width: 22, dur: 0.35 });
-                if (world.player && !world.player.dead && pointToSegDist(world.player.x, world.player.y, b.x, b.y, x2, y2) <= 38) {
-                  dealDamage(b, world.player, b.atk * 1.65, { stun: 0.5 });
+                b.x = tx; b.y = ty;
+                AudioFX.play('dragon');
+                addScreenJuice(0.4);
+                spawnDecal({ kind: 'crater', x: tx, y: ty, radius: 160, dur: 3.5 });
+                spawnEffect({ kind: 'shockwave', x: tx, y: ty, r0: 15, r1: 175, color: '#ffbd42', width: 16, dur: 0.4 });
+                if (world.player && !world.player.dead && dist2D(tx, ty, world.player.x, world.player.y) <= 168) {
+                  dealDamage(b, world.player, b.atk * 2.15 * dmgScale, { stun: 0.7 });
                 }
               }
             });
-          });
+          }
         } else {
-          // Đinh Xuân Thu: Hóa Công Độc Trận Green Poison Circles + Orb Fan!
-          for (let k = 0; k < (b.phase2 ? 4 : 3); k++) {
-            const px = clamp(target.x + (k === 0 ? 0 : (Math.random() - 0.5) * 280), 110, world.arena.w - 110);
-            const py = clamp(target.y + (k === 0 ? 0 : (Math.random() - 0.5) * 240), 110, world.arena.h - 110);
+          // Đinh Xuân Thu: Tinh Túc Độc Hải + Hóa Công Drain Ring!
+          if (move === 1 && b.phase2) {
+            const cx = b.x, cy = b.y;
             world.telegraphs.push({
-              shape: 'circle', team: 'enemy', x: px, y: py, radius: 125, t: 0, dur: 1.25, label: 'Hóa Công Độc Trận',
+              shape: 'ring', team: 'enemy', x: cx, y: cy, innerR: 155, radius: 410, t: 0, dur: 1.18 * tMult,
+              label: 'Tinh Túc Độc Hải!',
               onTrigger: () => {
                 if (b.dead) return;
                 AudioFX.play('vortex');
-                spawnDecal({ kind: 'poison_pool', team: 'enemy', owner: b, x: px, y: py, radius: 125, dur: 3.2, tickRate: 0.65 });
-                spawnEffect({ kind: 'shockwave', x: px, y: py, r0: 12, r1: 128, color: '#4ee888', width: 12, dur: 0.38 });
-                if (world.player && !world.player.dead && dist2D(px, py, world.player.x, world.player.y) <= 128) {
-                  dealDamage(b, world.player, b.atk * 1.45);
+                spawnEffect({ kind: 'shockwave', x: cx, y: cy, r0: 155, r1: 410, color: '#4ee888', width: 22, dur: 0.45 });
+                if (world.player && !world.player.dead) {
+                  const pd = dist2D(cx, cy, world.player.x, world.player.y);
+                  if (pd >= 150 && pd <= 415) {
+                    dealDamage(b, world.player, b.atk * 2.1 * dmgScale);
+                    b.hp = Math.min(b.maxHp, b.hp + Math.round(b.maxHp * 0.04));
+                    spawnFloater(b.x, b.y - 25, 'HÓA CÔNG HÚT MÁU!', '#6ef5a4', 15);
+                  }
                 }
               }
             });
+          } else {
+            const cnt = b.phase3 ? 6 : (b.phase2 ? 4 : 3);
+            for (let k = 0; k < cnt; k++) {
+              const px = clamp(target.x + (k === 0 ? 0 : (Math.random() - 0.5) * 310), 110, world.arena.w - 110);
+              const py = clamp(target.y + (k === 0 ? 0 : (Math.random() - 0.5) * 260), 110, world.arena.h - 110);
+              world.telegraphs.push({
+                shape: 'circle', team: 'enemy', x: px, y: py, radius: 132, t: 0, dur: 1.12 * tMult, label: 'Hóa Công Độc Trận',
+                onTrigger: () => {
+                  if (b.dead) return;
+                  AudioFX.play('vortex');
+                  spawnDecal({ kind: 'poison_pool', team: 'enemy', owner: b, x: px, y: py, radius: 132, dur: 3.6, tickRate: 0.55 });
+                  spawnEffect({ kind: 'shockwave', x: px, y: py, r0: 12, r1: 135, color: '#4ee888', width: 12, dur: 0.38 });
+                  if (world.player && !world.player.dead && dist2D(px, py, world.player.x, world.player.y) <= 135) {
+                    dealDamage(b, world.player, b.atk * 1.85 * dmgScale);
+                  }
+                }
+              });
+            }
           }
         }
       }
@@ -4311,7 +4581,7 @@
               dealDamage(p.owner, tgt, p.dmg, {
                 applyDragon: p.applyDragon, dragonCount: p.dragonCount || 1,
                 applyIce: p.applyIce, iceCount: p.iceCount || 1,
-                sparkColor: p.color
+                sparkColor: p.color, volleyId: p.volleyId
               });
               if (p.kind === 'meridian_laser') {
                 spawnEffect({ kind: 'beam_laser', x1: tgt.x - 24, y1: tgt.y - 24, x2: tgt.x + 24, y2: tgt.y + 24, color: p.color, width: 7, dur: 0.22 });
@@ -4471,11 +4741,11 @@
         if (!spec) return;
         world.boss = null;
 
-        // Between-wave generous hero heal (+35% HP & full Qi)
+        // Between-wave tactical heal (+25% HP & +50% Qi)
         if (idx > 0 && world.player && !world.player.dead) {
-          const heal = Math.round(world.player.maxHp * 0.35);
+          const heal = Math.round(world.player.maxHp * 0.25);
           world.player.hp = Math.min(world.player.maxHp, world.player.hp + heal);
-          world.player.qi = world.player.maxQi;
+          world.player.qi = Math.min(world.player.maxQi, world.player.qi + Math.round(world.player.maxQi * 0.5));
           spawnFloater(world.player.x, world.player.y - 30, `+${heal} HP ĐỢT MỚI!`, '#7cf7c9', 16, true);
         }
 
@@ -4493,7 +4763,7 @@
           if (u.isBoss) {
             world.boss = u;
             AudioFX.play('bell');
-            showAnnouncer('ĐẠI CAO THỦ XUẤT HIỆN', u.name.toUpperCase(), u.def.role, 2.2);
+            showAnnouncer(`ĐẠI CAO THỦ XUẤT HIỆN • ${getDiff().name.toUpperCase()}`, u.name.toUpperCase(), u.def.role, 2.2);
           }
         });
       }
@@ -4530,7 +4800,7 @@
           if (world.waveIdx % 3 === 0) {
             const bosses = ['cuu_ma_tri', 'mo_dung_phuc', 'dinh_xuan_thu', 'doan_dien_khanh', 'vo_danh_than_tang'];
             const bid = bosses[Math.floor(world.waveIdx / 3 - 1) % bosses.length];
-            list.push({ id: bid, hp: 2800 + world.waveIdx * 240, atk: 84 + world.waveIdx * 4 });
+            list.push({ id: bid, hp: 5600 + world.waveIdx * 650, atk: 112 + world.waveIdx * 6 });
           }
           world.waves[world.waveIdx] = list;
           spawnWave(world.waveIdx);
@@ -4548,8 +4818,9 @@
         const cx = world.arena.w * 0.5, cy = world.arena.h * 0.5;
         world.party = partyIds.map(id => {
           const u = createUnit(id, 'player', cx - 140, cy);
+          // Earned Ultimate pacing: start with 7.5s R warm-up (3.5s if ultCharge bonus picked) so combat builds cleanly!
+          u.cds[3] = bonus.ultCharge ? 3.5 : 7.5;
           if (bonus.shield) { u.shield = bonus.shield; u.shieldTimer = 25; }
-          if (bonus.readyUlt) u.cds[3] = 0;
           return u;
         });
         world.partyIdx = 0;
@@ -4562,14 +4833,14 @@
 
         setLayer('hud');
         rebuildHeroSkillButtons();
-        $('hud-arena-title').textContent = world.arena.name;
+        $('hud-arena-title').textContent = `${world.arena.name.split('•')[0].trim()} • [${getDiff().name}]`;
 
         if (matchType === 'survival') {
           world.waves = [];
           world.waveIdx = 0;
         } else {
           spawnWave(0);
-          showAnnouncer(chapter ? chapter.num : 'KHAI CHIẾN', chapter ? chapter.title : 'VÕ ĐÀI QUYẾT ĐẤU', 'Chuột Phải chạy • Q W E R tung chiêu • D Tốc Biến • F Hồi Máu!', 2.2);
+          showAnnouncer(chapter ? chapter.num : `KHAI CHIẾN • ${getDiff().name.toUpperCase()}`, chapter ? chapter.title : 'VÕ ĐÀI QUYẾT ĐẤU', 'Đánh thường & tung Q/W/E tích nộ R — né vùng đỏ Boss 3 Giai Đoạn!', 2.2);
         }
         updateHUD();
       }
@@ -4643,19 +4914,21 @@
         world.mode = 'result';
         setLayer('result');
 
-        let qiReward = victory ? 110 : 45;
+        const diff = getDiff();
+        let qiReward = victory ? 140 : 55;
         if (world.matchType === 'story' && world.chapter && victory) {
           qiReward = world.chapter.reward;
           if (!save.cleared.includes(world.chapter.id)) {
             save.cleared.push(world.chapter.id);
-            qiReward += 60; // First-clear bonus!
+            qiReward += 80; // First-clear bonus!
           }
         } else if (world.matchType === 'survival') {
-          qiReward = 40 + world.kills * 12;
+          qiReward = 45 + world.kills * 14;
           if (world.kills > save.bestKills) save.bestKills = world.kills;
         } else if (world.matchType === 'trio' && victory) {
-          qiReward = 260;
+          qiReward = 340;
         }
+        qiReward = Math.round(qiReward * diff.rewardMult);
 
         save.qi += qiReward;
         persistSave();
@@ -4664,13 +4937,14 @@
         $('res-seal').textContent = victory ? 'ĐẠI THẮNG' : (world.matchType === 'survival' ? 'TỔNG KẾT SINH TỒN' : 'THẤT BẠI');
         $('res-title').textContent = victory
           ? (world.chapter ? `${world.chapter.num} Hoàn Thành!` : 'Chiến Thắng Huy Hoàng!')
-          : (world.matchType === 'survival' ? `Trụ Vững Đợt ${world.waveIdx}!` : 'Võ Đài Bất Bại — Thử Lại Nào!');
+          : (world.matchType === 'survival' ? `Trụ Vững Đợt ${world.waveIdx}!` : 'Trận Chiến Khốc Liệt — Tái Đấu Nào!');
         $('res-desc').textContent = victory && world.chapter
           ? world.chapter.outro
-          : (victory ? 'Tuyệt kỹ xuất thần! Địch thủ hoàn toàn bị áp đảo trước uy lực võ học Thiên Long!' : 'Đừng nản chí! Hãy nâng Kinh Mạch bằng Chân Khí vừa nhận hoặc dùng Tốc Biến [D] né vùng đỏ Boss!');
+          : (victory ? 'Tuyệt kỹ xuất thần! Bạn đã vượt qua 3 Giai Đoạn kịch tính và đánh bại đại cao thủ!' : 'Boss quá mạnh? Hãy nâng Kinh Mạch bằng Chân Khí vừa nhận, giữ D Tốc Biến cho vòng đỏ Giai Đoạn 2–3, hoặc thử chuyển độ khó Giang Hồ!');
 
         $('res-stats').innerHTML = [
           `<span class="px-2.5 py-1 bg-black/55 border border-[#d6ad5e]/40 text-[#ffe38a]">+ ${qiReward} Chân Khí</span>`,
+          `<span class="px-2.5 py-1 bg-black/55 border border-[#ff8a5c]/45 text-[#ffb88a]">Độ khó: ${diff.name}</span>`,
           `<span class="px-2.5 py-1 bg-black/55 border border-white/15 text-[#9ee8ff]">Hạ gục: ${world.kills}</span>`,
           `<span class="px-2.5 py-1 bg-black/55 border border-white/15 text-[#ffbe85]">Sát thương: ${world.dmgDealt.toLocaleString()}</span>`,
           `<span class="px-2.5 py-1 bg-black/55 border border-white/15 text-[#c8f5d8]">Thời gian: ${Math.floor(world.matchTime)}s</span>`
@@ -4812,20 +5086,58 @@
         if (hero.healCd > 0.05) { hEl.classList.remove('hidden'); hEl.textContent = Math.ceil(hero.healCd); }
         else { hEl.classList.add('hidden'); hEl.textContent = ''; }
 
-        // Top-Center Boss Baron HP Bar
+        // Top-Center Boss Baron HP Bar + Phase Badge + White Hộ Thể Shield
         const bossBox = $('hud-boss-box');
         if (world.boss && !world.boss.dead) {
+          const b = world.boss;
           bossBox.style.opacity = '1';
-          $('boss-seal').textContent = world.boss.def.seal;
-          $('boss-name').textContent = world.boss.name;
-          if (world.boss.def.id !== 'cuu_ma_tri') {
-            $('boss-art-tag').textContent = world.boss.phase2 ? '★ GIAI ĐOẠN 2 • TOÀN LỰC' : world.boss.def.role;
+          $('boss-seal').textContent = b.def.seal;
+          $('boss-name').textContent = b.name;
+          const pTag = $('boss-phase-tag');
+          if (pTag) {
+            if (b.phase3) {
+              pTag.textContent = 'P3 CUỒNG NỘ';
+              pTag.className = 'px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#8f1810] border border-[#ff9d70] text-[#fff2c2] shrink-0';
+            } else if (b.phase2) {
+              pTag.textContent = 'P2 BỘC PHÁT';
+              pTag.className = 'px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#592b10] border border-[#ffbe5c] text-[#ffe59e] shrink-0';
+            } else {
+              pTag.textContent = 'P1';
+              pTag.className = 'px-1.5 py-0.5 text-[10px] font-mono font-bold bg-[#291b14] border border-[#d6ad5e]/60 text-[#f2d699] shrink-0';
+            }
           }
-          $('boss-hp-num').textContent = `${Math.ceil(world.boss.hp)}/${world.boss.maxHp}`;
-          $('boss-hp-fill').style.width = clamp((world.boss.hp / world.boss.maxHp) * 100, 0, 100) + '%';
+          if (b.def.id !== 'cuu_ma_tri') {
+            $('boss-art-tag').textContent = b.phase3 ? '★ CUỒNG NỘ TUYỆT HỌC' : (b.phase2 ? '★ GIAI ĐOẠN 2 • BỘC PHÁT' : b.def.role);
+          }
+          $('boss-hp-num').textContent = `${Math.ceil(b.hp)}/${b.maxHp}` + (b.shield > 0 ? ` (+${Math.ceil(b.shield)})` : '');
+          $('boss-hp-fill').style.width = clamp((b.hp / b.maxHp) * 100, 0, 100) + '%';
+          if ($('boss-shield-fill')) $('boss-shield-fill').style.width = clamp((b.shield / b.maxHp) * 100, 0, 100) + '%';
         } else {
           bossBox.style.opacity = '0';
         }
+      }
+
+      function buildDifficultyBarHtml() {
+        return `
+          <div class="px-3 py-2 bg-black/45 border border-[#d6ad5e]/35 flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="shrink-0">
+              <span class="text-xs font-bold text-[#f0c464] uppercase tracking-wider">⚡ Độ Khó</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 flex-1">
+              ${Object.values(DIFFICULTIES).map(d => {
+                const active = save.difficulty === d.id;
+                return `
+                  <button class="px-2.5 py-1.5 text-left border ${active ? 'border-[#ffcf5c] bg-[#b53020]/35' : 'border-white/15 bg-black/55'}" data-set-diff="${d.id}" title="${d.desc}">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="font-bold text-xs text-[#fff2d6]">${d.name}</span>
+                      <span class="text-[10px] font-mono ${active ? 'text-[#ffe48a]' : 'text-[#9eb4cc]'} truncate">${d.tag}</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
       }
 
       /* ---- MODALS: STORY CHAPTERS, VÕ ĐÀI TỰ DO & KINH MẠCH ---- */
@@ -4833,46 +5145,50 @@
         refreshQiLabels();
         $('modal-seal').textContent = 'CỐT TRUYỆN 6 HỒI';
         $('modal-title').textContent = 'Thiên Long Bát Bộ — Hành Trình Võ Lâm';
-        const body = $('modal-body');
-        body.innerHTML = `
-          <p class="text-xs sm:text-sm text-[#ddd2bc] m-0">
-            Trải nghiệm trọn vẹn 6 đại chiến kinh điển của Kim Dung! Bạn có thể bắt đầu từ <strong>Hồi I</strong> hoặc nhảy thẳng vào <strong>Hồi IV (Thiếu Lâm 72 Tuyệt Kỹ)</strong> &amp; <strong>Hồi V (Tam Huynh Đệ Kết Nghĩa)</strong> bất cứ lúc nào.
-          </p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${STORY_CHAPTERS.map(c => {
-              const cleared = save.cleared.includes(c.id);
-              const heroes = c.party.map(id => CHAMPIONS[id].name).join(' • ');
-              return `
-                <div class="p-3.5 bg-black/55 border ${cleared ? 'border-[#54e0a8]/65' : 'border-[#d6ad5e]/40'} flex flex-col justify-between gap-2.5">
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="seal px-2 py-0.5 text-[11px]">${c.num}</span>
-                      <span class="text-xs font-mono ${cleared ? 'text-[#6cf5bd]' : 'text-[#ffdf85]'}">${cleared ? '✓ Đã Vượt' : `+${c.reward} Chân Khí`}</span>
+        const renderStory = () => {
+          const body = $('modal-body');
+          body.innerHTML = `
+            ${buildDifficultyBarHtml()}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${STORY_CHAPTERS.map(c => {
+                const cleared = save.cleared.includes(c.id);
+                const heroes = c.party.map(id => CHAMPIONS[id].name).join(' • ');
+                return `
+                  <div class="p-3.5 bg-black/55 border ${cleared ? 'border-[#54e0a8]/65' : 'border-[#d6ad5e]/40'} flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="seal px-2 py-0.5 text-[11px]">${c.num}</span>
+                        <span class="text-xs font-mono ${cleared ? 'text-[#6cf5bd]' : 'text-[#ffdf85]'}">${cleared ? '✓ Đã Vượt' : `+${Math.round(c.reward * getDiff().rewardMult)} Chân Khí`}</span>
+                      </div>
+                      <div class="font-bold text-sm text-[#fff1d4]">${c.title}</div>
+                      <div class="text-[11px] text-[#8ce4ff]">Tướng điều khiển: <strong>${heroes}</strong></div>
+                      <p class="text-xs text-[#cfc3ac] m-0 leading-relaxed">${c.summary}</p>
                     </div>
-                    <div class="font-bold text-sm text-[#fff1d4]">${c.title}</div>
-                    <div class="text-[11px] text-[#8ce4ff]">Tướng điều khiển: <strong>${heroes}</strong></div>
-                    <p class="text-xs text-[#cfc3ac] m-0 leading-relaxed">${c.summary}</p>
+                    <button class="wx-btn wx-btn-primary !py-1.5 text-xs w-full" data-start-chap="${c.id}">⚔ Khai Chiến ${c.num}</button>
                   </div>
-                  <button class="wx-btn wx-btn-primary !py-1.5 text-xs w-full" data-start-chap="${c.id}">⚔ Khai Chiến ${c.num}</button>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-        body.querySelectorAll('[data-start-chap]').forEach(btn => {
-          btn.onclick = () => {
-            AudioFX.play('ui');
-            const chap = STORY_CHAPTERS.find(c => c.id === Number(btn.dataset.startChap));
-            if (chap) startStoryChapter(chap);
-          };
-        });
+                `;
+              }).join('')}
+            </div>
+          `;
+          body.querySelectorAll('[data-set-diff]').forEach(btn => {
+            btn.onclick = () => { AudioFX.play('ui'); save.difficulty = btn.dataset.setDiff; persistSave(); renderStory(); };
+          });
+          body.querySelectorAll('[data-start-chap]').forEach(btn => {
+            btn.onclick = () => {
+              AudioFX.play('ui');
+              const chap = STORY_CHAPTERS.find(c => c.id === Number(btn.dataset.startChap));
+              if (chap) startStoryChapter(chap);
+            };
+          });
+        };
+        renderStory();
         setLayer('modal');
       }
 
       function openArenaModal() {
         refreshQiLabels();
         $('modal-seal').textContent = 'VÕ ĐÀI TỰ DO';
-        $('modal-title').textContent = 'Chọn Tướng (Gồm Cưu Ma Trí 72 Tuyệt Kỹ) & Đấu Trường';
+        $('modal-title').textContent = 'Chọn Cao Thủ & Đối Thủ (Gồm Cưu Ma Trí)';
         const cfg = world.duelCfg;
         const playableIds = ['tieu_phong', 'doan_du', 'hu_truc', 'cuu_ma_tri'];
         const bossIds = ['cuu_ma_tri', 'mo_dung_phuc', 'dinh_xuan_thu', 'doan_dien_khanh', 'vo_danh_than_tang'];
@@ -4880,17 +5196,19 @@
         const renderBody = () => {
           const body = $('modal-body');
           body.innerHTML = `
-            <div class="space-y-4">
+            <div class="space-y-3">
+              ${buildDifficultyBarHtml()}
+
               <!-- Game Mode Selector -->
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 ${[
-                  { id: 'duel', title: '⚔ 1v1 Quyết Đấu Boss', desc: 'Cầm bất kỳ tướng nào (kể cả Cưu Ma Trí!) solo Boss.' },
-                  { id: 'trio', title: '☯ Tam Huynh Đệ Liên Chiến', desc: 'Đổi tự do 1/2/3 Tiêu Phong • Hư Trúc • Đoàn Dự vs 3 Đại Boss!' },
+                  { id: 'duel', title: '⚔ 1v1 Quyết Đấu Boss', desc: 'Solo Boss 3 Giai Đoạn giằng co (chọn cả Cưu Ma Trí!).' },
+                  { id: 'trio', title: '☯ Tam Huynh Đệ Liên Chiến', desc: 'Đổi tự do 1/2/3 Tiêu Phong • Hư Trúc • Đoàn Dự vs 3 Boss!' },
                   { id: 'survival', title: '🔥 Vô Lượng Sinh Tồn', desc: 'Càn quét hàng loạt quần địch & Boss vô tận cày Chân Khí!' }
                 ].map(m => `
-                  <button class="p-3 text-left border ${cfg.mode === m.id ? 'border-[#ffe28a] bg-[#b53020]/30' : 'border-white/15 bg-black/50'} transition" data-mode="${m.id}">
+                  <button class="px-3 py-2 text-left border ${cfg.mode === m.id ? 'border-[#ffe28a] bg-[#b53020]/30' : 'border-white/15 bg-black/50'} transition" data-mode="${m.id}">
                     <div class="font-bold text-xs sm:text-sm text-[#fff1d4]">${m.title}</div>
-                    <div class="text-[11px] text-[#cfc2aa] mt-0.5">${m.desc}</div>
+                    <div class="text-[11px] text-[#cfc2aa] mt-0.5 leading-snug">${m.desc}</div>
                   </button>
                 `).join('')}
               </div>
@@ -4898,22 +5216,22 @@
               <!-- Champion Picker -->
               ${cfg.mode !== 'trio' ? `
                 <div>
-                  <div class="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-2">1. Chọn Đại Cao Thủ Điều Khiển</div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  <div class="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-1.5">1. Chọn Đại Cao Thủ Điều Khiển</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     ${playableIds.map(id => {
                       const c = CHAMPIONS[id];
                       const active = cfg.hero === id;
                       return `
-                        <button class="p-3 text-left border ${active ? 'border-[#ffe28a] bg-[#d6a84c]/20' : 'border-white/15 bg-black/50'} space-y-1.5" data-hero="${id}">
+                        <button class="p-2.5 text-left border ${active ? 'border-[#ffe28a] bg-[#d6a84c]/20' : 'border-white/15 bg-black/50'} space-y-1" data-hero="${id}">
                           <div class="flex items-center gap-2">
-                            <span class="seal px-2 py-0.5 text-sm">${c.seal}</span>
+                            <span class="seal px-1.5 py-0.5 text-xs">${c.seal}</span>
                             <div>
                               <div class="font-bold text-sm text-[#fff2d6]">${c.name}</div>
                               <div class="text-[10px] text-[#7ce3ff]">${c.role.split('•')[0].trim()}</div>
                             </div>
                           </div>
-                          <div class="text-[11px] text-[#d6cab4] leading-snug">${c.summary}</div>
-                          <div class="text-[10px] text-[#ffe184] pt-1">R: ${c.skills[3].name}</div>
+                          <div class="text-[10px] text-[#d6cab4] leading-snug line-clamp-2">${c.summary}</div>
+                          <div class="text-[10px] text-[#ffe184] truncate">R: ${c.skills[3].name}</div>
                         </button>
                       `;
                     }).join('')}
@@ -4922,18 +5240,19 @@
               ` : ''}
 
               <!-- Boss & Arena Picker -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 ${cfg.mode === 'duel' ? `
                   <div>
-                    <div class="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-2">2. Chọn Đối Thủ Boss</div>
-                    <div class="grid grid-cols-1 gap-1.5">
+                    <div class="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-1.5">2. Chọn Đối Thủ Boss</div>
+                    <div class="grid grid-cols-1 gap-1">
                       ${bossIds.map(id => {
                         const b = CHAMPIONS[id];
                         const active = cfg.boss === id;
+                        const dispHp = Math.round((b.bossHp || b.hp) * getDiff().hpMult);
                         return `
-                          <button class="px-3 py-2 text-left border flex items-center justify-between ${active ? 'border-[#ff8a6b] bg-[#b53020]/30' : 'border-white/15 bg-black/50'}" data-boss="${id}">
+                          <button class="px-2.5 py-1.5 text-left border flex items-center justify-between ${active ? 'border-[#ff8a6b] bg-[#b53020]/30' : 'border-white/15 bg-black/50'}" data-boss="${id}">
                             <span class="text-xs font-bold text-[#fff1d4]"><span class="seal px-1.5 py-0.5 text-[10px] mr-1.5">${b.seal}</span>${b.name}</span>
-                            <span class="text-[11px] text-[#cfbda2]">${b.role.split('•')[1] || b.role}</span>
+                            <span class="text-[11px] font-mono text-[#ffbe85]">${dispHp.toLocaleString()} HP</span>
                           </button>
                         `;
                       }).join('')}
@@ -4942,10 +5261,10 @@
                 ` : ''}
 
                 <div class="${cfg.mode !== 'duel' ? 'md:col-span-2' : ''}">
-                  <div class="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-2">${cfg.mode === 'duel' ? '3.' : '2.'} Chọn Võ Đài 2.5D</div>
+                  <div class="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-1.5">${cfg.mode === 'duel' ? '3.' : '2.'} Chọn Võ Đài 2.5D</div>
                   <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                     ${Object.values(ARENAS).map(a => `
-                      <button class="px-2.5 py-2 text-left border ${cfg.arena === a.id ? 'border-[#7ee8ff] bg-[#1c5c94]/35' : 'border-white/15 bg-black/50'}" data-arena="${a.id}">
+                      <button class="px-2.5 py-1.5 text-left border ${cfg.arena === a.id ? 'border-[#7ee8ff] bg-[#1c5c94]/35' : 'border-white/15 bg-black/50'}" data-arena="${a.id}">
                         <div class="text-xs font-bold text-[#fff2d6] truncate">${a.name.split('•')[0].trim()}</div>
                         <div class="text-[10px] text-[#9eb4cc] truncate">${a.name.split('•')[1] || ''}</div>
                       </button>
@@ -4954,14 +5273,16 @@
                 </div>
               </div>
 
-              <div class="flex justify-end pt-1">
-                <button id="btn-launch-free-arena" class="wx-btn wx-btn-primary text-sm sm:text-base !px-7 !py-2.5">
-                  ⚔ VÀO VÕ ĐÀI NGAY!
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] text-[#cfc2aa] hidden sm:inline">${getDiff().desc}</span>
+                <button id="btn-launch-free-arena" class="wx-btn wx-btn-primary text-sm sm:text-base !px-7 !py-2 ml-auto">
+                  ⚔ VÀO VÕ ĐÀI NGAY! (${getDiff().name})
                 </button>
               </div>
             </div>
           `;
 
+          body.querySelectorAll('[data-set-diff]').forEach(b => b.onclick = () => { AudioFX.play('ui'); save.difficulty = b.dataset.setDiff; persistSave(); renderBody(); });
           body.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { AudioFX.play('ui'); cfg.mode = b.dataset.mode; renderBody(); });
           body.querySelectorAll('[data-hero]').forEach(b => b.onclick = () => { AudioFX.play('ui'); cfg.hero = b.dataset.hero; renderBody(); });
           body.querySelectorAll('[data-boss]').forEach(b => b.onclick = () => { AudioFX.play('ui'); cfg.boss = b.dataset.boss; renderBody(); });
@@ -4981,11 +5302,11 @@
             arenaId: cfg.arena,
             partyIds: ['tieu_phong', 'hu_truc', 'doan_du'],
             waves: [
-              [{ id: 'dinh_xuan_thu', name: 'Đinh Xuân Thu', hp: 3100, atk: 86 }],
-              [{ id: 'mo_dung_phuc', name: 'Mộ Dung Phục', hp: 3600, atk: 92 }],
-              [{ id: 'cuu_ma_tri', name: 'Cưu Ma Trí (72 Tuyệt Kỹ)', hp: 4300, atk: 100 }]
+              [{ id: 'dinh_xuan_thu', name: 'Đinh Xuân Thu', hp: 6800, atk: 94 }],
+              [{ id: 'mo_dung_phuc', name: 'Mộ Dung Phục', hp: 8000, atk: 102 }],
+              [{ id: 'cuu_ma_tri', name: 'Cưu Ma Trí (72 Tuyệt Kỹ)', hp: 9400, atk: 110 }]
             ],
-            bonus: { readyUlt: true }
+            bonus: { ultCharge: true }
           });
         } else if (cfg.mode === 'survival') {
           launchBattle({
@@ -4993,7 +5314,7 @@
             arenaId: cfg.arena,
             partyIds: [cfg.hero],
             waves: [],
-            bonus: { readyUlt: true }
+            bonus: {}
           });
         } else {
           const bDef = CHAMPIONS[cfg.boss];
@@ -5001,8 +5322,8 @@
             matchType: 'duel',
             arenaId: cfg.arena,
             partyIds: [cfg.hero],
-            waves: [[{ id: cfg.boss, name: bDef.name, hp: bDef.hp, atk: Math.min(104, bDef.atk) }]],
-            bonus: { readyUlt: true }
+            waves: [[{ id: cfg.boss, name: bDef.name, hp: bDef.bossHp || bDef.hp, atk: bDef.bossAtk || bDef.atk }]],
+            bonus: {}
           });
         }
       }
@@ -5182,7 +5503,7 @@
       $('btn-cs-skip').onclick = () => {
         AudioFX.play('ui');
         const chap = world.chapter;
-        launchBattle({ matchType: 'story', arenaId: chap.arena, partyIds: chap.party, waves: chap.waves, chapter: chap, bonus: { readyUlt: true } });
+        launchBattle({ matchType: 'story', arenaId: chap.arena, partyIds: chap.party, waves: chap.waves, chapter: chap, bonus: { ultCharge: true } });
       };
 
       // Bottom LoL Skill Buttons: Click to smart-cast toward closest enemy, Hover to preview range + tooltip!
