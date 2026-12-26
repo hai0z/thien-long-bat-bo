@@ -121,6 +121,10 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
     u.iceTimer -= dt;
     if (u.iceTimer <= 0) u.iceStacks = 0;
   }
+  if (u.venomTimer > 0) {
+    u.venomTimer -= dt;
+    if (u.venomTimer <= 0) u.venomStacks = 0;
+  }
   for (let i = 0; i < 4; i++) if (u.cds[i] > 0) u.cds[i] = Math.max(0, u.cds[i] - dt);
 
   if (u.team === 'player' || u.isPvp) {
@@ -234,6 +238,26 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           shape: 'spark',
         });
       }
+    } else if (p.kind === 'venom_frost') {
+      const perp = (p.baseAngle ?? Math.atan2(p.vy, p.vx)) + Math.PI * 0.5;
+      const wave = Math.sin(p.t * 16 + (p.seed || 0)) * 125;
+      p.x += (p.vx + Math.cos(perp) * wave) * dt;
+      p.y += (p.vy + Math.sin(perp) * wave) * dt;
+      if (p.trail) {
+        p.trail.unshift({ x: p.x, y: p.y });
+        if (p.trail.length > 10) p.trail.pop();
+      }
+      p.vfxTimer = (p.vfxTimer || 0) + dt;
+      if (p.vfxTimer >= 0.055) {
+        p.vfxTimer = 0;
+        spawnParticles(world, p.x, p.y, 2, {
+          color: ['#b4ffec', '#3cf0be', '#42e878'],
+          speedMin: 20,
+          speedMax: 95,
+          sizeMax: 3.6,
+          lifeMax: 0.34,
+        });
+      }
     } else {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -259,10 +283,10 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
             shape: 'spark',
           });
         }
-      } else if ((p.kind === 'meridian_laser' || p.kind === 'yiyang_beam') && p.vfxTimer >= 0.055) {
+      } else if ((p.kind === 'meridian_laser' || p.kind === 'yiyang_beam' || p.kind === 'star_sword') && p.vfxTimer >= 0.055) {
         p.vfxTimer = 0;
         spawnParticles(world, p.x, p.y, 2, {
-          color: [p.color || '#6cf0ff', '#ffffff'],
+          color: [p.color || '#9ab8ff', '#ffffff'],
           speedMin: 20,
           speedMax: 85,
           sizeMax: 3.4,
@@ -306,17 +330,29 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           p.reflected = true;
           p.team = tgt.team;
           p.owner = tgt;
-          p.vx = -p.vx * 1.15;
-          p.vy = -p.vy * 1.15;
+          p.vx = -p.vx * 1.18;
+          p.vy = -p.vy * 1.18;
           p.dmg = Math.round(p.dmg * (tgt.team === 'player' ? 2.1 : 0.35));
-          p.color = tgt.team === 'player' ? '#6ef7cc' : '#a8c8ff';
+          p.color = tgt.def.id === 'mo_dung_phuc' ? '#a8c4ff' : tgt.team === 'player' ? '#6ef7cc' : '#a8c8ff';
           p.hitSet.clear();
           p.life = p.t + 0.9;
+          if (tgt.def.id === 'mo_dung_phuc') {
+            tgt.starStacks = Math.min(3, (tgt.starStacks || 0) + 1);
+            tgt.cds[0] = Math.max(0, tgt.cds[0] - 0.8);
+          }
           if (!tgt.lastReflectPop || world.time - tgt.lastReflectPop > 0.45) {
             tgt.lastReflectPop = world.time;
-            AudioFX.play('bell');
-            spawnEffect(world, { kind: 'shockwave', x: tgt.x, y: tgt.y, r0: 15, r1: 85, color: p.color, dur: 0.3 });
-            spawnFloater(world, tgt.x, tgt.y - 12, '☯ PHẢN ĐÒN!', p.color, 17, true);
+            AudioFX.play('mdp_e');
+            spawnEffect(world, { kind: 'shockwave', x: tgt.x, y: tgt.y, r0: 15, r1: 95, color: p.color, dur: 0.32 });
+            spawnFloater(
+              world,
+              tgt.x,
+              tgt.y - 12,
+              tgt.def.id === 'mo_dung_phuc' ? '🪞 ĐẨU CHUYỂN TINH DI!' : '☯ PHẢN ĐÒN!',
+              p.color,
+              17,
+              true
+            );
           }
           break;
         }
@@ -326,10 +362,13 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           dragonCount: p.dragonCount || 1,
           applyIce: p.applyIce,
           iceCount: p.iceCount || 1,
+          applyStar: p.applyStar,
+          applyVenom: p.applyVenom,
+          venomCount: p.venomCount || 1,
           sparkColor: p.color,
           volleyId: p.volleyId,
         });
-        if (p.kind === 'meridian_laser') {
+        if (p.kind === 'meridian_laser' || p.kind === 'star_sword') {
           spawnEffect(world, { kind: 'beam_laser', x1: tgt.x - 24, y1: tgt.y - 24, x2: tgt.x + 24, y2: tgt.y + 24, color: p.color, width: 7, dur: 0.22 });
           spawnEffect(world, { kind: 'beam_laser', x1: tgt.x + 24, y1: tgt.y - 24, x2: tgt.x - 24, y2: tgt.y + 24, color: '#ffffff', width: 5, dur: 0.22 });
         }
@@ -365,15 +404,16 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
 
     if (d.tickRate && d.owner) {
       d.tickTimer += dt;
-      if (d.kind === 'blackhole') {
+      if (d.kind === 'blackhole' || d.kind === 'star_array') {
+        const pullSpd = d.kind === 'blackhole' ? 185 : 110;
         const foes = d.team === 'player' ? world.enemies : world.player ? [world.player] : [];
         foes.forEach((e) => {
           if (e.dead) return;
           const dist = dist2D(d.x, d.y, e.x, e.y);
           if (dist <= d.radius + e.radius && dist > 16) {
             const a = angleTo(e.x, e.y, d.x, d.y);
-            e.x += Math.cos(a) * 185 * dt;
-            e.y += Math.sin(a) * 185 * dt;
+            e.x += Math.cos(a) * pullSpd * dt;
+            e.y += Math.sin(a) * pullSpd * dt;
           }
         });
       }
@@ -395,6 +435,21 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
               dealDamage(world, save, cb, owner, e, owner.atk * 0.22, { color: '#ff8a38', silent: true, noCrit: true });
             } else if (d.kind === 'poison_pool') {
               dealDamage(world, save, cb, owner, e, owner.atk * 0.35, { color: '#58f092', silent: true, noCrit: true });
+            } else if (d.kind === 'venom_frost_pool') {
+              e.slowTimer = Math.max(e.slowTimer, 1.1);
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.34, {
+                applyVenom: owner.def.id === 'du_than_chi',
+                venomCount: 1,
+                color: '#5cf7cc',
+                silent: true,
+                noCrit: true,
+              });
+            } else if (d.kind === 'star_array') {
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.28, {
+                color: '#a8c4ff',
+                silent: true,
+                noCrit: true,
+              });
             }
           }
         });

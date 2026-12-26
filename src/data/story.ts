@@ -9,6 +9,10 @@ export const BOSS_BANTER: Partial<Record<ChampionId, { p2: string; p3: string }>
     p2: '“Lấy gậy ông đập lưng ông! Đẩu Chuyển Tinh Di — Cô Tô Mộ Dung gia tuyệt không cúi đầu!”',
     p3: '“Đại Yên phục quốc chỉ cách một bước! Thất Tinh Kiếm Trận — ĐOẠT MỆNH!”',
   },
+  du_than_chi: {
+    p2: '“Lạnh thấu tận xương tủy rồi chứ?! Băng Tằm Hàn Độc kết hợp Dịch Cân Kinh — ai cản nổi Thiết Đầu Nhân ta!”',
+    p3: '“A Tử cô nương đang nhìn ta! BĂNG TẰM VƯƠNG TÁI THẾ — ĐÓNG BĂNG TẤT CẢ!”',
+  },
   dinh_xuan_thu: {
     p2: '“Hừ! Tinh Túc lão tiên pháp lực vô biên — mau nộp hết nội lực cho Hóa Công Đại Pháp!”',
     p3: '“Đừng hòng sống rời Lôi Cổ Sơn! TINH TÚC ĐỘC HẢI — PHỦ KÍN TRỜI ĐẤT!”',

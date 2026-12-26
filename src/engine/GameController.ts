@@ -573,7 +573,14 @@ export class GameController {
       const list: WaveEntry[] = [];
       for (let i = 0; i < count; i++) list.push(pool[(this.world.waveIdx + i) % pool.length]);
       if (this.world.waveIdx % 3 === 0) {
-        const bosses: ChampionId[] = ['cuu_ma_tri', 'mo_dung_phuc', 'dinh_xuan_thu', 'doan_dien_khanh', 'vo_danh_than_tang'];
+        const bosses: ChampionId[] = [
+          'cuu_ma_tri',
+          'mo_dung_phuc',
+          'du_than_chi',
+          'dinh_xuan_thu',
+          'doan_dien_khanh',
+          'vo_danh_than_tang',
+        ];
         const bid = bosses[Math.floor(this.world.waveIdx / 3 - 1) % bosses.length];
         list.push({ id: bid, hp: 5600 + this.world.waveIdx * 650, atk: 112 + this.world.waveIdx * 6 });
       }
@@ -931,6 +938,15 @@ export class GameController {
   private update(rawDt: number) {
     const w = this.world;
 
+    // Adaptive Soundtrack Intensity: Calm (Title/Story) -> Combat (Waves/PvP) -> Boss Fury (Boss/P2-P3)
+    if (w.mode === 'cutscene' || w.mode === 'demo' || w.mode === 'result') {
+      AudioFX.setIntensity('calm');
+    } else if (w.boss && !w.boss.dead && !w.pvp.active) {
+      AudioFX.setIntensity(w.boss.phase2 ? 'boss' : 'combat');
+    } else {
+      AudioFX.setIntensity('combat');
+    }
+
     // Cutscene Visual Novel Theater typewriter
     if (w.mode === 'cutscene') {
       w.csBgAnim += rawDt;
@@ -1148,6 +1164,11 @@ export class GameController {
         passiveText = `72 Tuyệt Kỹ: ${art.name} (${art.hanzi}) • Còn ${nextEmp} chiêu cường hóa +32%!`;
       } else if (hero.def.id === 'doan_du' && hero.empNextAA) {
         passiveText = '⚡ SONG KIẾM SẴN SÀNG! Đòn đánh thường kế tiếp bắn 2 tia & giảm 0.5s hồi Q!';
+      } else if (hero.def.id === 'mo_dung_phuc') {
+        const st = hero.starStacks || 0;
+        passiveText = `✦ Tinh Di Kiếm Ý: ${st}/3 Ấn Tinh Quang${st === 2 ? ' — ĐÒN KẾ PHÓNG HÀN TINH KIẾM ẢNH!' : ' • Phản đòn [E] nhân x1.8 sát thương!'}`;
+      } else if (hero.def.id === 'du_than_chi' && hero.empNextAA) {
+        passiveText = '🛡 DỊCH CÂN CƯỜNG HÓA SẴN SÀNG! Đòn đánh kế tiếp gây +45% ST & 2 tầng Băng Tằm Hàn Độc!';
       }
       playerSnap = {
         id: hero.def.id,
@@ -1166,6 +1187,7 @@ export class GameController {
         passiveText,
         shaolinCount: hero.shaolinCount,
         shaolinArtName: art.name,
+        starStacks: hero.starStacks || 0,
         skills: hero.def.skills || [],
       };
     }

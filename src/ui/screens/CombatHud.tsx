@@ -186,6 +186,11 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
                     {hero.shaolinCount % 3}/3
                   </span>
                 )}
+                {hero.id === 'mo_dung_phuc' && (
+                  <span className="absolute bottom-0 right-0 px-1.5 bg-[#0d1016] border border-[#8ea8ff] text-[10px] font-mono font-bold text-[#dce8ff] rounded-full">
+                    ✦{hero.starStacks}/3
+                  </span>
+                )}
               </div>
               <div className="text-[11px] font-bold text-[#ffeaad] leading-none">{hero.name}</div>
               {snap.party.length > 1 && (

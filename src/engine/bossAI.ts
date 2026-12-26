@@ -17,6 +17,7 @@ export function spawnBossReinforcements(world: WorldState, save: SaveData, b: Un
   const guardMap: Partial<Record<ChampionId, ChampionId>> = {
     cuu_ma_tri: 'phien_tang',
     mo_dung_phuc: 'yen_kiemkhach',
+    du_than_chi: 'tinhtuc_detu',
     dinh_xuan_thu: 'tinhtuc_detu',
     doan_dien_khanh: 'tuhien_kiem',
     vo_danh_than_tang: 'phien_tang',
@@ -388,11 +389,11 @@ export function triggerBossTelegraphSkill(
         dur: windDur,
         onTrigger: () => {
           if (b.dead) return;
-          AudioFX.play('dd_q');
+          AudioFX.play('mdp_q');
           fan.forEach((off) => {
             const a = ang + off;
             world.projectiles.push({
-              kind: 'meridian_laser',
+              kind: 'star_sword',
               team: 'enemy',
               owner: b,
               x: b.x,
@@ -402,7 +403,7 @@ export function triggerBossTelegraphSkill(
               radius: 17,
               dmg: Math.round(b.atk * 1.65 * dmgScale),
               color: '#a8c8ff',
-              len: 78,
+              len: 82,
               width: 12,
               life: 0.95,
               t: 0,
@@ -415,11 +416,11 @@ export function triggerBossTelegraphSkill(
     } else if (move === 1 || move === 3) {
       const cnt = b.phase3 ? 7 : b.phase2 ? 5 : 4;
       const windDur = 0.85 * tMult;
-      startWindup('Thất Tinh Kiếm Trận', windDur, '#9ab9f5');
+      startWindup('Cửu Thiên Tinh Trận', windDur, '#9ab9f5');
       for (let k = 0; k < cnt; k++) {
         const px = clamp(leadX + (k === 0 ? 0 : Math.cos((k / cnt) * Math.PI * 2) * 195), 110, world.arena.w - 110);
         const py = clamp(leadY + (k === 0 ? 0 : Math.sin((k / cnt) * Math.PI * 2) * 195), 110, world.arena.h - 110);
-        spawnEffect(world, { kind: 'shockwave', x: px, y: py, r0: 90, r1: 12, color: '#9ab9f5', width: 5, dur: windDur });
+        spawnEffect(world, { kind: 'sky_sword', x: px, y: py, radius: 125, color: '#9ab9f5', dur: windDur + 0.35 });
         world.telegraphs.push({
           shape: 'circle',
           team: 'enemy',
@@ -456,7 +457,7 @@ export function triggerBossTelegraphSkill(
           dur: windDur,
           onTrigger: () => {
             if (b.dead) return;
-            AudioFX.play('dd_q');
+            AudioFX.play('mdp_q');
             const x2 = b.x + Math.cos(a) * 610;
             const y2 = b.y + Math.sin(a) * 610;
             spawnEffect(world, { kind: 'beam_laser', x1: b.x, y1: b.y, x2, y2, color: '#9ec4ff', width: 22, dur: 0.35 });
@@ -466,6 +467,97 @@ export function triggerBossTelegraphSkill(
           },
         });
       }
+    }
+  } else if (id === 'du_than_chi') {
+    if (move === 0) {
+      const windDur = 0.78 * tMult;
+      startWindup('Băng Tằm Độc Chưởng', windDur, '#3cf0be');
+      const fan = b.phase3 ? [-0.52, -0.26, 0, 0.26, 0.52] : [-0.34, 0, 0.34];
+      world.telegraphs.push({
+        shape: 'cone',
+        team: 'enemy',
+        x: b.x,
+        y: b.y,
+        angle: ang,
+        radius: 500,
+        spread: 1.12,
+        t: 0,
+        dur: windDur,
+        onTrigger: () => {
+          if (b.dead) return;
+          AudioFX.play('dtc_q');
+          fan.forEach((off) => {
+            const a = ang + off;
+            world.projectiles.push({
+              kind: 'venom_frost',
+              team: 'enemy',
+              owner: b,
+              x: b.x,
+              y: b.y,
+              vx: Math.cos(a) * 700,
+              vy: Math.sin(a) * 700,
+              baseAngle: a,
+              radius: 26,
+              dmg: Math.round(b.atk * 1.75 * dmgScale),
+              color: '#3cf0be',
+              life: 0.92,
+              t: 0,
+              pierce: true,
+              hitSet: new Set(),
+              seed: Math.random() * 10,
+              trail: [],
+            });
+          });
+        },
+      });
+    } else if (move === 1 || move === 3) {
+      const cnt = b.phase3 ? 6 : b.phase2 ? 4 : 3;
+      const windDur = 0.84 * tMult;
+      startWindup('Vạn Độc Băng Trụ', windDur, '#5cf7d2');
+      for (let k = 0; k < cnt; k++) {
+        const px = clamp(leadX + (k === 0 ? 0 : Math.cos((k / cnt) * Math.PI * 2) * 185), 110, world.arena.w - 110);
+        const py = clamp(leadY + (k === 0 ? 0 : Math.sin((k / cnt) * Math.PI * 2) * 185), 110, world.arena.h - 110);
+        world.telegraphs.push({
+          shape: 'circle',
+          team: 'enemy',
+          x: px,
+          y: py,
+          radius: 130,
+          t: 0,
+          dur: (0.82 + k * 0.06) * tMult,
+          onTrigger: () => {
+            if (b.dead) return;
+            AudioFX.play('ht_e');
+            spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: px, y: py, dur: 1.15 });
+            spawnDecal(world, { kind: 'venom_frost_pool', team: 'enemy', owner: b, x: px, y: py, radius: 118, dur: 3.4, tickRate: 0.65 });
+            if (world.player && !world.player.dead && dist2D(px, py, world.player.x, world.player.y) <= 132) {
+              dealDamage(world, save, cb, b, world.player, b.atk * 1.95 * dmgScale, { freeze: 0.65 });
+            }
+          },
+        });
+      }
+    } else {
+      const windDur = 0.8 * tMult;
+      startWindup('Dịch Cân Hàn Bạo', windDur, '#ffe285');
+      world.telegraphs.push({
+        shape: 'circle',
+        team: 'enemy',
+        x: b.x,
+        y: b.y,
+        radius: 265,
+        t: 0,
+        dur: windDur,
+        onTrigger: () => {
+          if (b.dead) return;
+          AudioFX.play('dtc_e');
+          b.shield = Math.min(b.maxHp * 0.25, b.shield + 480);
+          b.shieldTimer = 6.0;
+          spawnEffect(world, { kind: 'shockwave', x: b.x, y: b.y, r0: 20, r1: 270, color: '#3cf0be', width: 20, fill: true, dur: 0.45 });
+          if (world.player && !world.player.dead && dist2D(b.x, b.y, world.player.x, world.player.y) <= 270) {
+            dealDamage(world, save, cb, b, world.player, b.atk * 2.05 * dmgScale, { stun: 0.5 });
+          }
+        },
+      });
     }
   } else if (id === 'doan_dien_khanh') {
     if (move === 0 || move === 2) {

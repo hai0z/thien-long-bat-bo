@@ -717,6 +717,450 @@ export function castSkill(
       });
       break;
     }
+
+    /* ================= MỘ DUNG PHỤC ================= */
+    case 'mdp_q': {
+      AudioFX.play('mdp_q');
+      const perp = aim.angle + Math.PI * 0.5;
+      [-22, 0, 22].forEach((offset, k) => {
+        world.delayedActions.push({
+          t: k * 0.04,
+          fn: () => {
+            if (hero.dead) return;
+            const a = aim.angle + (k - 1) * 0.055;
+            world.projectiles.push({
+              kind: 'star_sword',
+              team: hero.team,
+              owner: hero,
+              volleyId,
+              x: hero.x + Math.cos(a) * 28 + Math.cos(perp) * offset,
+              y: hero.y + Math.sin(a) * 28 + Math.sin(perp) * offset,
+              vx: Math.cos(a) * 1040,
+              vy: Math.sin(a) * 1040,
+              radius: 19,
+              dmg: Math.round(hero.atk * 0.88),
+              color: k === 1 ? '#e4eeff' : '#8ea8ff',
+              len: 88,
+              width: 12,
+              lightR: 92,
+              life: 0.62,
+              t: 0,
+              pierce: true,
+              hitSet: new Set(),
+              applyStar: true,
+              seed: Math.random() * 10,
+            });
+          },
+        });
+      });
+      break;
+    }
+    case 'mdp_w': {
+      AudioFX.play('mdp_w');
+      const ox = hero.x;
+      const oy = hero.y;
+      const dashDist = Math.min(310, Math.max(175, aim.dist));
+      const nx = clamp(hero.x + Math.cos(aim.angle) * dashDist, 95, world.arena.w - 95);
+      const ny = clamp(hero.y + Math.sin(aim.angle) * dashDist, 95, world.arena.h - 95);
+      for (let i = 1; i <= 4; i++) {
+        spawnEffect(world, {
+          kind: 'afterimage',
+          x: lerp(ox, nx, i / 5),
+          y: lerp(oy, ny, i / 5),
+          charId: hero.def.id,
+          facing: aim.angle,
+          color: '#9bb6ff',
+          dur: 0.36,
+        });
+      }
+      hero.dashStartX = ox;
+      hero.dashStartY = oy;
+      hero.dashEndX = nx;
+      hero.dashEndY = ny;
+      hero.dashT = 0.001;
+      hero.dashDur = 0.14;
+      hero.invulnTimer = Math.max(hero.invulnTimer, 0.24);
+      hero.perfectDodgeTimer = Math.max(hero.perfectDodgeTimer, 0.24);
+      hero.shield = Math.min(hero.maxHp * 0.55, hero.shield + 240);
+      hero.shieldTimer = 3.6;
+
+      world.delayedActions.push({
+        t: 0.12,
+        fn: () => {
+          if (hero.dead) return;
+          spawnEffect(world, {
+            kind: 'slash_arc',
+            x: hero.x,
+            y: hero.y,
+            angle: aim.angle,
+            radius: 138,
+            sweep: Math.PI * 1.7,
+            width: 24,
+            color: '#9eb8ff',
+            dur: 0.3,
+          });
+          spawnEffect(world, {
+            kind: 'shockwave',
+            x: hero.x,
+            y: hero.y,
+            r0: 18,
+            r1: 155,
+            color: '#d6e6ff',
+            width: 10,
+            dur: 0.32,
+          });
+          spawnParticles(world, hero.x, hero.y, 26, {
+            color: ['#ffffff', '#9eb8ff', '#ffe28a'],
+            speedMin: 80,
+            speedMax: 300,
+            shape: 'spark',
+          });
+          foes.forEach((e) => {
+            if (!e.dead && dist2D(hero.x, hero.y, e.x, e.y) <= 165 + e.radius) {
+              e.slowTimer = Math.max(e.slowTimer, 1.6);
+              dealDamage(world, save, cb, hero, e, hero.atk * 1.48, {
+                applyStar: true,
+                color: '#c2d8ff',
+              });
+            }
+          });
+        },
+      });
+      break;
+    }
+    case 'mdp_e': {
+      AudioFX.play('mdp_e');
+      hero.shield = Math.min(hero.maxHp * 0.6, hero.shield + 320);
+      hero.shieldTimer = 4.0;
+      hero.reflectTimer = 2.0;
+      hero.cds[0] = Math.max(0, hero.cds[0] - 1.5);
+      hero.cds[1] = Math.max(0, hero.cds[1] - 1.5);
+      hero.starStacks = Math.min(3, (hero.starStacks || 0) + 1);
+      spawnEffect(world, {
+        kind: 'shockwave',
+        x: hero.x,
+        y: hero.y,
+        r0: 16,
+        r1: 220,
+        color: '#9eb8ff',
+        width: 16,
+        fill: true,
+        dur: 0.42,
+      });
+      spawnEffect(world, { kind: 'seal_stamp', x: hero.x, y: hero.y - 22, text: '星移', color: '#dce8ff', dur: 0.78 });
+      spawnFloater(world, hero.x, hero.y - 28, '🪞 ĐẨU CHUYỂN TINH DI (PHẢN x1.8)!', '#c8dcff', 17, true);
+      foes.forEach((e) => {
+        if (!e.dead && dist2D(hero.x, hero.y, e.x, e.y) <= 220 + e.radius) {
+          e.slowTimer = Math.max(e.slowTimer, 1.8);
+          dealDamage(world, save, cb, hero, e, hero.atk * 1.32, {
+            applyStar: true,
+            color: '#b8d0ff',
+          });
+        }
+      });
+      break;
+    }
+    case 'mdp_r': {
+      AudioFX.play('mdp_r');
+      const cx = aim.x;
+      const cy = aim.y;
+      const rad = 265;
+      spawnDecal(world, {
+        kind: 'star_array',
+        team: hero.team,
+        owner: hero,
+        x: cx,
+        y: cy,
+        radius: rad,
+        dur: 2.8,
+        tickRate: 0.5,
+      });
+      spawnEffect(world, { kind: 'seal_stamp', x: cx, y: cy - 30, text: '斗轉星移', color: '#dce8ff', dur: 1.15 });
+      triggerGpuShockwave(world, cx, cy, { dur: 0.75, amplitude: 24, wavelength: 145, speed: 650 });
+      addScreenJuice(world, 0.55, 0.05, '#a8c4ff', 0.24);
+
+      for (let k = 0; k < 9; k++) {
+        world.delayedActions.push({
+          t: 0.08 + k * 0.095,
+          fn: () => {
+            const ang = (k / 9) * Math.PI * 2 + 0.35;
+            const dist = k === 8 ? 0 : rad * (0.34 + (k % 2) * 0.38);
+            const sx = cx + Math.cos(ang) * dist;
+            const sy = cy + Math.sin(ang) * dist;
+            spawnEffect(world, {
+              kind: 'sky_sword',
+              x: sx,
+              y: sy,
+              radius: k === 8 ? 165 : 108,
+              color: k % 2 === 0 ? '#9ab8ff' : '#ffe28a',
+              dur: 0.72,
+            });
+            world.delayedActions.push({
+              t: 0.28,
+              fn: () => {
+                AudioFX.play(k === 8 ? 'crit' : 'sword');
+                if (k === 8) {
+                  addScreenJuice(world, 0.58, 0.055, '#dce8ff', 0.28);
+                  triggerGpuShockwave(world, sx, sy, { dur: 0.6, amplitude: 20, wavelength: 130, speed: 580 });
+                }
+                spawnEffect(world, {
+                  kind: 'shockwave',
+                  x: sx,
+                  y: sy,
+                  r0: 12,
+                  r1: k === 8 ? 220 : 115,
+                  color: k === 8 ? '#ffe28a' : '#9ab8ff',
+                  width: k === 8 ? 18 : 11,
+                  dur: 0.36,
+                });
+                spawnParticles(world, sx, sy, k === 8 ? 48 : 18, {
+                  color: ['#ffffff', '#9ab8ff', '#ffe28a'],
+                  speedMin: 80,
+                  speedMax: k === 8 ? 380 : 240,
+                  shape: 'spark',
+                });
+                foes.forEach((e) => {
+                  if (!e.dead && dist2D(sx, sy, e.x, e.y) <= (k === 8 ? 205 : 112) + e.radius) {
+                    dealDamage(world, save, cb, hero, e, hero.atk * (k === 8 ? 1.75 : 0.76), {
+                      stun: k === 8 ? 0.9 : 0,
+                      applyStar: true,
+                      color: k === 8 ? '#ffe899' : '#b8d4ff',
+                      volleyId,
+                    });
+                  }
+                });
+              },
+            });
+          },
+        });
+      }
+      break;
+    }
+
+    /* ================= DU THẢN CHI ================= */
+    case 'dtc_q': {
+      AudioFX.play('dtc_q');
+      spawnEffect(world, {
+        kind: 'slash_arc',
+        x: hero.x,
+        y: hero.y,
+        angle: aim.angle,
+        radius: 82,
+        sweep: 1.75,
+        width: 18,
+        color: '#3cf0be',
+        dur: 0.24,
+      });
+      [-0.26, 0, 0.26].forEach((off) => {
+        const a = aim.angle + off;
+        world.projectiles.push({
+          kind: 'venom_frost',
+          team: hero.team,
+          owner: hero,
+          volleyId,
+          x: hero.x + Math.cos(a) * 28,
+          y: hero.y + Math.sin(a) * 28,
+          vx: Math.cos(a) * 760,
+          vy: Math.sin(a) * 760,
+          baseAngle: a,
+          radius: 26,
+          dmg: Math.round(hero.atk * 1.06),
+          color: '#3cf0be',
+          lightR: 88,
+          life: 0.68,
+          t: 0,
+          pierce: true,
+          hitSet: new Set(),
+          applyVenom: true,
+          venomCount: 1,
+          seed: Math.random() * 12,
+          trail: [],
+        });
+      });
+      break;
+    }
+    case 'dtc_w': {
+      AudioFX.play('dtc_w');
+      const cx = aim.x;
+      const cy = aim.y;
+      const rad = 170;
+      spawnDecal(world, {
+        kind: 'venom_frost_pool',
+        team: hero.team,
+        owner: hero,
+        x: cx,
+        y: cy,
+        radius: rad,
+        dur: 4.2,
+        tickRate: 0.52,
+      });
+      spawnEffect(world, {
+        kind: 'shockwave',
+        x: cx,
+        y: cy,
+        r0: 16,
+        r1: rad,
+        color: '#3cf0be',
+        width: 15,
+        fill: true,
+        dur: 0.42,
+      });
+      spawnParticles(world, cx, cy, 42, {
+        color: ['#b4ffec', '#3cf0be', '#42e878'],
+        speedMin: 60,
+        speedMax: 280,
+      });
+      foes.forEach((e) => {
+        if (!e.dead && dist2D(cx, cy, e.x, e.y) <= rad + e.radius) {
+          e.slowTimer = Math.max(e.slowTimer, 2.5);
+          dealDamage(world, save, cb, hero, e, hero.atk * 1.45, {
+            applyVenom: true,
+            venomCount: 2,
+            color: '#7ef7d6',
+          });
+        }
+      });
+      addScreenJuice(world, 0.25);
+      break;
+    }
+    case 'dtc_e': {
+      AudioFX.play('dtc_e');
+      hero.stunTimer = 0;
+      hero.freezeTimer = 0;
+      hero.slowTimer = 0;
+      hero.shield = Math.min(hero.maxHp * 0.6, hero.shield + 380);
+      hero.shieldTimer = 4.5;
+      hero.speedBoostTimer = 3.2;
+      hero.empNextAA = true;
+      spawnEffect(world, {
+        kind: 'shockwave',
+        x: hero.x,
+        y: hero.y,
+        r0: 18,
+        r1: 225,
+        color: '#ffd866',
+        width: 16,
+        fill: true,
+        dur: 0.42,
+      });
+      spawnEffect(world, {
+        kind: 'shockwave',
+        x: hero.x,
+        y: hero.y,
+        r0: 12,
+        r1: 185,
+        color: '#3cf0be',
+        width: 12,
+        dur: 0.38,
+      });
+      spawnEffect(world, { kind: 'seal_stamp', x: hero.x, y: hero.y - 22, text: '易筋', color: '#ffe585', dur: 0.78 });
+      spawnFloater(world, hero.x, hero.y - 28, '🛡 DỊCH CÂN HỘ THỂ • GIẢI KHỐNG CHẾ!', '#ffe899', 17, true);
+      foes.forEach((e) => {
+        if (!e.dead && dist2D(hero.x, hero.y, e.x, e.y) <= 220 + e.radius) {
+          const a = angleTo(hero.x, hero.y, e.x, e.y);
+          e.pullStartX = e.x;
+          e.pullStartY = e.y;
+          e.pullEndX = clamp(e.x + Math.cos(a) * 145, 95, world.arena.w - 95);
+          e.pullEndY = clamp(e.y + Math.sin(a) * 145, 95, world.arena.h - 95);
+          e.pullT = 0.001;
+          e.pullDur = 0.14;
+          dealDamage(world, save, cb, hero, e, hero.atk * 1.38, {
+            applyVenom: true,
+            venomCount: 1,
+            color: '#a8ffdf',
+          });
+        }
+      });
+      addScreenJuice(world, 0.3);
+      break;
+    }
+    case 'dtc_r': {
+      AudioFX.play('dtc_r');
+      const cx = aim.x;
+      const cy = aim.y;
+      const rad = 275;
+      spawnDecal(world, {
+        kind: 'venom_frost_pool',
+        team: hero.team,
+        owner: hero,
+        x: cx,
+        y: cy,
+        radius: rad,
+        dur: 4.2,
+        tickRate: 0.48,
+      });
+      spawnEffect(world, { kind: 'seal_stamp', x: cx, y: cy - 30, text: '冰蠶王', color: '#9cfaff', dur: 1.15 });
+      triggerGpuShockwave(world, cx, cy, { dur: 0.8, amplitude: 25, wavelength: 155, speed: 660 });
+      addScreenJuice(world, 0.65, 0.06, '#5cf7d2', 0.3);
+
+      // Erupt 8 circular Frost-Venom Crystal Pillars sequentially
+      for (let k = 0; k < 8; k++) {
+        world.delayedActions.push({
+          t: k * 0.06,
+          fn: () => {
+            const a = (k / 8) * Math.PI * 2;
+            const px = cx + Math.cos(a) * (rad * 0.56);
+            const py = cy + Math.sin(a) * (rad * 0.56);
+            spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: px, y: py, dur: 1.25 });
+            spawnParticles(world, px, py, 14, {
+              color: ['#d6fff5', '#3cf0be', '#42e878'],
+              speedMin: 70,
+              speedMax: 260,
+            });
+          },
+        });
+      }
+
+      // Main center pillar + Freeze + Venom Stack Detonation!
+      world.delayedActions.push({
+        t: 0.34,
+        fn: () => {
+          AudioFX.play('ht_e');
+          spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: cx, y: cy, dur: 1.35 });
+          spawnEffect(world, {
+            kind: 'shockwave',
+            x: cx,
+            y: cy,
+            r0: 20,
+            r1: rad * 1.15,
+            color: '#3cf0be',
+            width: 22,
+            fill: true,
+            dur: 0.5,
+          });
+          spawnParticles(world, cx, cy, 72, {
+            color: ['#ffffff', '#8ef8ff', '#3cf0be', '#46e87a'],
+            speedMin: 110,
+            speedMax: 440,
+            sizeMax: 8,
+          });
+          foes.forEach((e) => {
+            if (e.dead) return;
+            const inArea = dist2D(cx, cy, e.x, e.y) <= rad + e.radius;
+            const vStacks = e.venomStacks || 0;
+            if (inArea) {
+              dealDamage(world, save, cb, hero, e, hero.atk * 2.15, {
+                freeze: 1.5,
+                applyVenom: true,
+                venomCount: 2,
+                color: '#7ef8dc',
+                volleyId,
+              });
+            }
+            if (vStacks > 0 && (inArea || dist2D(cx, cy, e.x, e.y) <= rad * 1.55)) {
+              e.venomStacks = 0;
+              spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: e.x, y: e.y, dur: 1.15 });
+              const burst = Math.round(hero.atk * (0.62 * vStacks));
+              dealDamage(world, save, cb, hero, e, burst, { color: '#5effc8' });
+              const heal = Math.round(hero.maxHp * 0.04 * vStacks);
+              if (!hero.dead) hero.hp = Math.min(hero.maxHp, hero.hp + heal);
+              spawnFloater(world, e.x, e.y - 44, `BẠO ĐỘC ${vStacks} TẦNG BĂNG TẰM!`, '#6effcf', 18, true);
+            }
+          });
+        },
+      });
+      break;
+    }
   }
   return true;
 }

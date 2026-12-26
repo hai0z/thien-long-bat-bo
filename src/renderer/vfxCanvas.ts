@@ -535,6 +535,128 @@ export function drawDecals(ctx: CanvasRenderingContext2D, world: WorldState) {
         ctx.arc(bx, by, br, 0, Math.PI * 2);
         ctx.stroke();
       }
+    } else if (d.kind === 'star_array') {
+      // MỘ DUNG PHỤC R: BẮC ĐẨU THẤT TINH COSMIC SILVER-INDIGO ASTROLABE MANDALA!
+      ctx.globalCompositeOperation = 'lighter';
+      const r = d.radius;
+      const g = ctx.createRadialGradient(0, 0, 10, 0, 0, r * 1.06);
+      g.addColorStop(0, 'rgba(180, 212, 255, 0.42)');
+      g.addColorStop(0.55, 'rgba(92, 128, 255, 0.24)');
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.06, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.rotate(-world.time * 1.2);
+      ctx.strokeStyle = 'rgba(255, 228, 138, 0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([14, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.rotate(world.time * 0.75);
+      ctx.strokeStyle = '#a8c8ff';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(230, 240, 255, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 7-Star Big Dipper (Bắc Đẩu Thất Tinh) Constellation Geometry!
+      const dipper: [number, number][] = [
+        [-0.68, -0.32],
+        [-0.38, -0.4],
+        [-0.12, -0.22],
+        [0.14, -0.05],
+        [0.24, 0.32],
+        [0.64, 0.25],
+        [0.58, -0.14],
+      ];
+      ctx.strokeStyle = '#dce8ff';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      dipper.forEach(([sx, sy], idx) => {
+        if (idx === 0) ctx.moveTo(sx * r, sy * r);
+        else ctx.lineTo(sx * r, sy * r);
+      });
+      ctx.lineTo(dipper[3][0] * r, dipper[3][1] * r);
+      ctx.stroke();
+
+      dipper.forEach(([sx, sy], idx) => {
+        const px = sx * r;
+        const py = sy * r;
+        const sr = idx === 3 ? 13 : 10;
+        ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#ffe585';
+        ctx.beginPath();
+        ctx.moveTo(px + sr, py);
+        ctx.lineTo(px + sr * 0.24, py - sr * 0.24);
+        ctx.lineTo(px, py - sr);
+        ctx.lineTo(px - sr * 0.24, py - sr * 0.24);
+        ctx.lineTo(px - sr, py);
+        ctx.lineTo(px - sr * 0.24, py + sr * 0.24);
+        ctx.lineTo(px, py + sr);
+        ctx.lineTo(px + sr * 0.24, py + sr * 0.24);
+        ctx.closePath();
+        ctx.fill();
+      });
+    } else if (d.kind === 'venom_frost_pool') {
+      // DU THẢN CHI W/R: BĂNG TẰM HÀN ĐỘC FROZEN EMERALD-CYAN TOXIC SWAMP!
+      const r = d.radius;
+      ctx.fillStyle = 'rgba(8, 34, 32, 0.56)';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(0, 0, 8, 0, 0, r * 1.04);
+      g.addColorStop(0, 'rgba(180, 255, 240, 0.54)');
+      g.addColorStop(0.45, 'rgba(54, 240, 185, 0.36)');
+      g.addColorStop(0.78, 'rgba(38, 185, 118, 0.18)');
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.04, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.rotate(world.time * 1.4);
+      ctx.strokeStyle = 'rgba(128, 255, 224, 0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.2, Math.sin(a) * r * 0.2);
+        ctx.lineTo(Math.cos(a + 0.12) * r * 0.85, Math.sin(a + 0.12) * r * 0.85);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      for (let b = 0; b < 6; b++) {
+        const bf = (world.time * 1.35 + b * 0.19 + (d.seed || 0)) % 1;
+        const ba = b * 1.15 + (d.seed || d.x);
+        const bx = Math.cos(ba) * r * 0.58;
+        const by = Math.sin(ba) * r * 0.58;
+        const br = 4 + bf * 15;
+        ctx.strokeStyle = `rgba(120, 255, 215, ${(1 - bf) * 0.88})`;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -1213,6 +1335,161 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
         ctx.fillStyle = '#fff9db';
         ctx.fillText(p.hanzi, 0, 1);
       }
+    } else if (p.kind === 'star_sword') {
+      // MỘ DUNG PHỤC Q: NGÂN TINH CHỈ KIẾM — CELESTIAL CONSTELLATION SPIRIT SWORD!
+      const ang = Math.atan2(p.vy, p.vx);
+      const len = p.len || 88;
+      const col = p.color || '#9ab8ff';
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Silver-Indigo Starlight Wake + Connected Constellation Star Nodes
+      const tg = ctx.createLinearGradient(-len * 1.4, 0, 26, 0);
+      tg.addColorStop(0, 'transparent');
+      tg.addColorStop(0.5, col + '66');
+      tg.addColorStop(0.88, '#dce8ff');
+      tg.addColorStop(1, '#ffffff');
+      ctx.strokeStyle = tg;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-len * 1.35, 0);
+      ctx.lineTo(22, 0);
+      ctx.stroke();
+
+      // 3 Orbiting Mini Star Diamonds along Wake
+      for (let s = 1; s <= 3; s++) {
+        const sx = -s * 28;
+        const sy = Math.sin(world.time * 24 + s * 2.1 + (p.seed || 0)) * 9;
+        ctx.fillStyle = s === 1 ? '#ffe585' : '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(sx + 6, sy);
+        ctx.lineTo(sx, sy - 4);
+        ctx.lineTo(sx - 6, sy);
+        ctx.lineTo(sx, sy + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Faceted Royal Silver-Indigo Sword Blade + Gold Crescent Guard
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#eef5ff';
+      ctx.beginPath();
+      ctx.moveTo(32, 0);
+      ctx.lineTo(10, -6.5);
+      ctx.lineTo(-24, -4);
+      ctx.lineTo(-24, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(32, 0);
+      ctx.lineTo(10, 6.5);
+      ctx.lineTo(-24, 4);
+      ctx.lineTo(-24, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f2cc6e';
+      ctx.beginPath();
+      ctx.arc(-22, 0, 9.5, -Math.PI * 0.52, Math.PI * 0.52);
+      ctx.lineTo(-26, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4-Point Supernova Star-Glint at Tip
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(45, 0);
+      ctx.lineTo(33, -2.8);
+      ctx.lineTo(31, -13);
+      ctx.lineTo(29, -2.8);
+      ctx.lineTo(19, 0);
+      ctx.lineTo(29, 2.8);
+      ctx.lineTo(31, 13);
+      ctx.lineTo(33, 2.8);
+      ctx.closePath();
+      ctx.fill();
+    } else if (p.kind === 'venom_frost') {
+      // DU THẢN CHI Q: BĂNG TẰM HÀN ĐỘC — WRITHING JADE-CYAN ICE-SILKWORM SPIRIT WAVE!
+      const ang = Math.atan2(p.vy, p.vx);
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Undulating Glowing Segmented Ice-Silkworm Body Along Trail
+      if (p.trail && p.trail.length > 1) {
+        for (let k = p.trail.length - 1; k >= 1; k--) {
+          const frac = 1 - k / p.trail.length;
+          const pt1 = p.trail[k];
+          const pt0 = p.trail[k - 1];
+          ctx.strokeStyle = k % 2 === 0 ? '#3cf0be' : '#6cf5ff';
+          ctx.globalAlpha = frac * 0.78;
+          ctx.lineWidth = Math.max(4, 24 * frac);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(pt1.x, pt1.y);
+          ctx.lineTo(pt0.x, pt0.y);
+          ctx.stroke();
+
+          // Glowing Silkworm Segment Ring
+          ctx.fillStyle = '#d6fff5';
+          ctx.globalAlpha = frac * 0.85;
+          ctx.beginPath();
+          ctx.arc(pt1.x, pt1.y, Math.max(2.5, 9 * frac), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+
+      // Luminous Jade-Frost Aura Halo
+      const g = ctx.createRadialGradient(0, 0, 3, 0, 0, 34);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.35, '#5cf7d2');
+      g.addColorStop(0.7, 'rgba(38, 212, 132, 0.45)');
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sculpted Băng Tằm Frost-Spirit Head + Crystalline Fangs & Whiskers
+      ctx.fillStyle = '#e6fffb';
+      ctx.strokeStyle = '#3cf0be';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.quadraticCurveTo(8, -12, -14, -8);
+      ctx.lineTo(-18, 0);
+      ctx.lineTo(-14, 8);
+      ctx.quadraticCurveTo(8, 12, 22, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Razor Ice Fangs
+      ctx.fillStyle = '#ffffff';
+      [-1, 1].forEach((side) => {
+        ctx.beginPath();
+        ctx.moveTo(14, side * 6);
+        ctx.lineTo(28, side * 11);
+        ctx.lineTo(18, side * 2);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Glowing Toxic Emerald Eyes
+      ctx.fillStyle = '#0f3d2e';
+      ctx.beginPath();
+      ctx.arc(7, -4, 2.5, 0, Math.PI * 2);
+      ctx.arc(7, 4, 2.5, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       const ang = Math.atan2(p.vy || 0, p.vx || 1);
       const r = p.radius || 12;
@@ -2175,6 +2452,155 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
       ctx.arc(ef.x || 0, (ef.y || 0) - 26, 24 * (1 - p * 0.25), 0, Math.PI * 2);
       ctx.fill();
     }
+  } else if (ef.kind === 'sky_sword') {
+    // MỘ DUNG PHỤC R: GIANT CELESTIAL STARLIGHT SWORD PLUNGING FROM THE HEAVENS!
+    const fallP = Math.min(1, p / 0.42);
+    const easeFall = fallP * fallP * fallP;
+    const z = (1 - easeFall) * 380;
+    const fade = p > 0.62 ? (1 - p) / 0.38 : 1;
+    const col = ef.color || '#9ab8ff';
+    const rad = ef.radius || 120;
+    const sc = rad / 120;
+
+    ctx.save();
+    ctx.translate(ef.x || 0, ef.y || 0);
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1. Vertical Silver Starlight Sky-Beam Shaft
+    ctx.globalAlpha = fade * (0.25 + easeFall * 0.45);
+    const bw = 28 * sc;
+    const bg = ctx.createLinearGradient(-bw, 0, bw, 0);
+    bg.addColorStop(0, 'transparent');
+    bg.addColorStop(0.5, col + 'bb');
+    bg.addColorStop(1, 'transparent');
+    ctx.fillStyle = bg;
+    ctx.fillRect(-bw, -460, bw * 2, 460);
+
+    // 2. Ground Star-Seal Impact Ring
+    ctx.globalAlpha = fade * 0.82;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, rad * 0.55 * (0.35 + easeFall * 0.65), rad * 0.28 * (0.35 + easeFall * 0.65), 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 3. Descending Giant Faceted Celestial Blade!
+    ctx.translate(0, -z);
+    ctx.scale(sc, sc);
+    ctx.globalAlpha = fade * 0.96;
+
+    // Blade Halves (White-Silver Left / Indigo-Gold Right)
+    ctx.fillStyle = '#eef6ff';
+    ctx.beginPath();
+    ctx.moveTo(0, 12);
+    ctx.lineTo(-14, -36);
+    ctx.lineTo(-10, -142);
+    ctx.lineTo(0, -142);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(0, 12);
+    ctx.lineTo(14, -36);
+    ctx.lineTo(10, -142);
+    ctx.lineTo(0, -142);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Ornate Winged Gold Cross-Guard & Pommel
+    ctx.fillStyle = '#ffe285';
+    ctx.beginPath();
+    ctx.moveTo(0, -134);
+    ctx.lineTo(-34, -152);
+    ctx.lineTo(-26, -162);
+    ctx.lineTo(0, -146);
+    ctx.lineTo(26, -162);
+    ctx.lineTo(34, -152);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(-4.5, -184, 9, 36);
+    ctx.beginPath();
+    ctx.arc(0, -188, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Blazing Tip Star-Flare on Impact
+    if (fallP >= 0.85) {
+      const fl = 38 * fade;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(fl, 6);
+      ctx.lineTo(fl * 0.2, 6 - fl * 0.2);
+      ctx.lineTo(0, 6 - fl);
+      ctx.lineTo(-fl * 0.2, 6 - fl * 0.2);
+      ctx.lineTo(-fl, 6);
+      ctx.lineTo(-fl * 0.2, 6 + fl * 0.2);
+      ctx.lineTo(0, 6 + fl);
+      ctx.lineTo(fl * 0.2, 6 + fl * 0.2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (ef.kind === 'venom_ice_pillar') {
+    // DU THẢN CHI R / PASSIVE: JAGGED EMERALD-CYAN TOXIC ICE CRYSTAL CLUSTER!
+    const grow = Math.min(1, p * 5.2);
+    const fade = p > 0.62 ? (1 - p) / 0.38 : 1;
+    const h = 136 * grow;
+    ctx.translate(ef.x || 0, ef.y || 0);
+    ctx.globalAlpha = fade;
+    ctx.globalCompositeOperation = 'lighter';
+
+    // Toxic Frost Fracture Ring
+    ctx.strokeStyle = '#4ef5b8';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 44 * grow, 18 * grow, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Main Jade-Cyan Prism Crystal Spire
+    ctx.fillStyle = '#d6fff5';
+    ctx.beginPath();
+    ctx.moveTo(-24, 6);
+    ctx.lineTo(-5, -h);
+    ctx.lineTo(2, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#2ad99b';
+    ctx.beginPath();
+    ctx.moveTo(2, 6);
+    ctx.lineTo(-5, -h);
+    ctx.lineTo(18, -h * 0.82);
+    ctx.lineTo(26, 6);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-24, 6);
+    ctx.lineTo(-5, -h);
+    ctx.lineTo(18, -h * 0.82);
+    ctx.lineTo(26, 6);
+    ctx.closePath();
+    ctx.moveTo(-5, -h);
+    ctx.lineTo(2, 6);
+    ctx.stroke();
+
+    // Angled Venom-Frost Side Shards
+    ctx.fillStyle = '#5cf7d2';
+    ctx.beginPath();
+    ctx.moveTo(-36, 9);
+    ctx.lineTo(-44, -h * 0.58);
+    ctx.lineTo(-14, 5);
+    ctx.closePath();
+    ctx.moveTo(36, 9);
+    ctx.lineTo(44, -h * 0.64);
+    ctx.lineTo(14, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
 
   ctx.restore();

@@ -12,20 +12,34 @@ interface ArenaModalProps {
   cfg: DuelConfig;
 }
 
-const PLAYABLE_IDS: PlayableHeroId[] = ['tieu_phong', 'doan_du', 'hu_truc', 'cuu_ma_tri'];
-const BOSS_IDS: ChampionId[] = ['cuu_ma_tri', 'mo_dung_phuc', 'dinh_xuan_thu', 'doan_dien_khanh', 'vo_danh_than_tang'];
+const PLAYABLE_IDS: PlayableHeroId[] = [
+  'tieu_phong',
+  'doan_du',
+  'hu_truc',
+  'cuu_ma_tri',
+  'mo_dung_phuc',
+  'du_than_chi',
+];
+const BOSS_IDS: ChampionId[] = [
+  'cuu_ma_tri',
+  'mo_dung_phuc',
+  'du_than_chi',
+  'dinh_xuan_thu',
+  'doan_dien_khanh',
+  'vo_danh_than_tang',
+];
 
 export function ArenaModal({ save, cfg }: ArenaModalProps) {
   const diff = getDiff(save);
 
   const modes: Array<{ id: DuelConfig['mode']; title: string; desc: string }> = [
-    { id: 'boss', title: '⚔ 1v1 Quyết Đấu Boss', desc: 'Solo Boss 3 Giai Đoạn giằng co (chọn cả Cưu Ma Trí!).' },
+    { id: 'boss', title: '⚔ 1v1 Quyết Đấu Boss', desc: 'Solo Boss 3 Giai Đoạn giằng co (chọn đủ 6 Đại Cao Thủ!).' },
     { id: 'trio', title: '☯ Tam Huynh Đệ Liên Chiến', desc: 'Đổi tự do 1/2/3 Tiêu Phong • Hư Trúc • Đoàn Dự vs 3 Boss!' },
     { id: 'survival', title: '🔥 Vô Lượng Sinh Tồn', desc: 'Càn quét hàng loạt quần địch & Boss vô tận cày Chân Khí!' },
   ];
 
   return (
-    <ModalShell seal="VÕ ĐÀI TỰ DO" title="Chọn Cao Thủ & Đối Thủ (Gồm Cưu Ma Trí)" qi={save.qi}>
+    <ModalShell seal="VÕ ĐÀI TỰ DO" title="Chọn 6 Đại Cao Thủ & 6 Đối Thủ Boss" qi={save.qi}>
       <div className="space-y-3">
         <DifficultyBar current={save.difficulty} />
 
@@ -46,25 +60,31 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
           ))}
         </div>
 
-        {/* Champion Picker */}
+        {/* Champion Picker (6 Playable Champions) */}
         {cfg.mode !== 'trio' && (
           <div>
             <div className="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-1.5">
-              1. Chọn Đại Cao Thủ Điều Khiển
+              1. Chọn Đại Cao Thủ Điều Khiển (6 Tướng)
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {PLAYABLE_IDS.map((id) => {
                 const c = CHAMPIONS[id];
                 const active = cfg.hero === id;
+                const isNew = id === 'mo_dung_phuc' || id === 'du_than_chi';
                 return (
                   <button
                     key={id}
                     type="button"
                     onClick={() => gameController.updateDuelConfig({ hero: id })}
-                    className={`p-2.5 text-left border cursor-pointer space-y-1 transition ${
+                    className={`p-2.5 text-left border cursor-pointer space-y-1 transition relative ${
                       active ? 'border-[#ffe28a] bg-[#d6a84c]/20' : 'border-white/15 bg-black/50 hover:border-[#d6ad5e]/45'
                     }`}
                   >
+                    {isNew && (
+                      <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 text-[9px] font-bold bg-[#c73424] border border-[#ffe28a] text-[#fff8e0] tracking-wider">
+                        MỚI
+                      </span>
+                    )}
                     <div className="flex items-center gap-2">
                       <PortraitCanvas
                         charId={id}
@@ -72,7 +92,7 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
                         height={54}
                         className="w-11 h-11 rounded border border-[#d6ad5e]/55 bg-black/50 shrink-0"
                       />
-                      <div className="min-w-0">
+                      <div className="min-w-0 pr-8">
                         <div className="font-bold text-sm text-[#fff2d6] truncate">{c.name}</div>
                         <div className="text-[10px] text-[#7ce3ff] truncate">{c.role?.split('•')[0].trim()}</div>
                       </div>
@@ -143,7 +163,7 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1">
+        <div className="sticky bottom-0 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 px-4 sm:px-5 py-2.5 bg-[#0d1017]/95 border-t border-[#d6ad5e]/35 flex items-center justify-between gap-2 backdrop-blur-sm">
           <span className="text-[11px] text-[#cfc2aa] hidden sm:inline">{diff.desc}</span>
           <button
             type="button"

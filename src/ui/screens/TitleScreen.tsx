@@ -15,9 +15,9 @@ export function TitleScreen({ snap }: TitleScreenProps) {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="seal px-2.5 py-1 text-xs">天龍八部 v5.0</span>
+          <span className="seal px-2.5 py-1 text-xs">天龍八部 v5.5 PRO</span>
           <span className="text-xs tracking-[0.2em] text-[#f0c766] uppercase hidden sm:inline">
-            PixiJS WebGL Bloom • Ẩn Tầm Boss • Solo PvP Online
+            6 Đại Cao Thủ • Studio Reverb Audio • PixiJS WebGL Bloom
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -28,7 +28,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
             type="button"
             onClick={() => gameController.toggleAudio()}
             className="wx-btn wx-btn-gold !py-1.5 !px-3 text-xs"
-            title="Âm thanh luôn bật — bấm để đổi To / Vừa"
+            title="Âm thanh phòng thu luôn bật — bấm để đổi To / Vừa"
           >
             {snap.audioHigh ? '♫ Âm Thanh: To' : '♫ Âm Thanh: Vừa'}
           </button>
@@ -38,9 +38,9 @@ export function TitleScreen({ snap }: TitleScreenProps) {
       <div className="max-w-2xl space-y-4 my-auto">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="seal px-2 py-0.5 text-xs">THẬT CHIẾN VÕ LÂM</span>
+            <span className="seal px-2 py-0.5 text-xs">MỚI: MỘ DUNG PHỤC &amp; DU THẢN CHI</span>
             <span className="text-xs text-[#7ce3ff] tracking-widest font-bold">
-              ĐỌC THẾ BOSS • HÓA GIẢI [C] • TỐC BIẾN [D] • SOLO PVP ONLINE
+              6 TƯỚNG • STUDIO AUDIO • HÓA GIẢI [C] • SOLO PVP ONLINE
             </span>
           </div>
           <h1
@@ -55,11 +55,10 @@ export function TitleScreen({ snap }: TitleScreenProps) {
             Võ Lâm Huyền Thoại • Luận Kiếm Đỉnh Cao
           </div>
           <p className="text-xs sm:text-sm text-[#e0d5be] leading-relaxed m-0 pt-1">
-            Nâng cấp toàn diện bằng <strong>PixiJS v8 WebGL + Bloom/Shockwave GPU</strong>! Chiến đấu thực chiến không
-            còn vòng đỏ chỉ đường của Boss: <strong>quan sát thế tụ khí</strong>, căn{' '}
-            <strong>Hóa Giải (C / Shift)</strong> phản đòn hoặc <strong>Tốc Biến Hoàn Hảo (D / Space)</strong> để lật
-            kèo! Trải nghiệm <strong>Cốt Truyện 6 Hồi</strong> điện ảnh và <strong>Tạo Phòng Solo PvP Online</strong> so
-            trình trực tiếp cùng bạn bè!
+            Phiên bản <strong>v5.5 PRO</strong> trang bị <strong>âm thanh phòng thu Convolver Reverb Stereo</strong>{' '}
+            (Đàn Tranh, Sáo Trúc, Dây Kéo &amp; Trống Trận biến đổi theo nhịp chiến đấu) cùng 2 tướng mới cực cháy:{' '}
+            <strong>Mộ Dung Phục</strong> (<em>Đẩu Chuyển Tinh Di • Cửu Thiên Tinh Trận</em>) &amp;{' '}
+            <strong>Du Thản Chi</strong> (<em>Mặt Nạ Sắt • Băng Tằm Hàn Độc • Dịch Cân Kinh</em>)!
           </p>
         </div>
 

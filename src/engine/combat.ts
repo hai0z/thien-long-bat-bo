@@ -17,6 +17,9 @@ export interface DamageOptions {
   dragonCount?: number;
   applyIce?: boolean;
   iceCount?: number;
+  applyStar?: boolean;
+  applyVenom?: boolean;
+  venomCount?: number;
   stun?: number;
   freeze?: number;
 }
@@ -170,6 +173,42 @@ export function dealDamage(
       target.iceTimer = 6.5;
       target.slowTimer = Math.max(target.slowTimer, 2.8);
     }
+
+    // Mộ Dung Phục Tinh Di Kiếm Ý (3-stack Starlight Armor-Pierce + 18 Qi)
+    if (attacker.def.id === 'mo_dung_phuc' && opts.applyStar && !target.dead) {
+      attacker.starStacks = (attacker.starStacks || 0) + 1;
+      if (attacker.starStacks >= 3) {
+        attacker.starStacks = 0;
+        const burst = Math.round(attacker.atk * 1.38 + Math.min(200, target.maxHp * 0.022));
+        target.hp = Math.max(0, target.hp - burst);
+        attacker.qi = Math.min(attacker.maxQi, attacker.qi + 18);
+        AudioFX.play('sword');
+        spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 12, r1: 108, color: '#a8c4ff', width: 12, dur: 0.34 });
+        spawnEffect(world, { kind: 'seal_stamp', x: target.x, y: target.y - 16, text: '星', color: '#dce8ff', dur: 0.68 });
+        spawnFloater(world, target.x, fltY - 18, `HÀN TINH -${burst}!`, '#c4dcff', 20, true);
+        addScreenJuice(world, 0.24, 0.028);
+      }
+    }
+
+    // Du Thản Chi Băng Tằm Độc Sương (4-stack Frost-Venom Detonation + Freeze + 6% MaxHP Heal)
+    if (attacker.def.id === 'du_than_chi' && opts.applyVenom && !target.dead) {
+      target.venomStacks = (target.venomStacks || 0) + (opts.venomCount || 1);
+      target.venomTimer = 6.2;
+      target.slowTimer = Math.max(target.slowTimer, 2.6);
+      if (target.venomStacks >= 4) {
+        target.venomStacks = 0;
+        const burst = Math.round(attacker.atk * 1.46 + Math.min(220, target.maxHp * 0.025));
+        target.hp = Math.max(0, target.hp - burst);
+        target.freezeTimer = Math.max(target.freezeTimer, target.isBoss ? 0.65 : target.isPvp ? 0.85 : 1.2);
+        const healAmt = Math.round(attacker.maxHp * 0.06);
+        attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
+        AudioFX.play('ht_e');
+        spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: target.x, y: target.y, dur: 0.95 });
+        spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 120, color: '#3cf0be', width: 14, dur: 0.38 });
+        spawnFloater(world, target.x, fltY - 18, `BĂNG TẰM BẠO ĐỘC -${burst}!`, '#6effd2', 20, true);
+        addScreenJuice(world, 0.3, 0.032);
+      }
+    }
   }
 
   if (opts.stun && !target.dead) {
@@ -293,6 +332,13 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
       width: 16,
       dur: 0.22,
     });
+    if (id === 'mo_dung_phuc') AudioFX.play('sword');
+    const empDtc = id === 'du_than_chi' && u.empNextAA;
+    if (empDtc) {
+      u.empNextAA = false;
+      AudioFX.play('dtc_q');
+      spawnEffect(world, { kind: 'shockwave', x: u.x, y: u.y, r0: 14, r1: 135, color: '#ffe585', width: 10, dur: 0.3 });
+    }
     const targets = isPlayer ? world.enemies : world.player ? [world.player] : [];
     targets.forEach((t) => {
       if (t.dead) return;
@@ -305,7 +351,13 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
           )
         );
         if (diff <= 1.25 || d < 65) {
-          dealDamage(world, save, cb, u, t, u.atk, { applyDragon: id === 'tieu_phong', applyIce: id === 'hu_truc' });
+          dealDamage(world, save, cb, u, t, empDtc ? u.atk * 1.45 : u.atk, {
+            applyDragon: id === 'tieu_phong',
+            applyIce: id === 'hu_truc',
+            applyStar: id === 'mo_dung_phuc',
+            applyVenom: id === 'du_than_chi',
+            venomCount: empDtc ? 2 : 1,
+          });
         }
       }
     });

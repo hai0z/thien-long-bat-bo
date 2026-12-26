@@ -6,11 +6,16 @@ export type DifficultyId = 'giang_ho' | 'cao_thu' | 'tong_su';
 
 export type ArenaId = 'shaolin' | 'tianlong' | 'juxian' | 'leigu' | 'cangjing' | 'yanmen';
 
-export type PlayableHeroId = 'tieu_phong' | 'doan_du' | 'hu_truc' | 'cuu_ma_tri';
+export type PlayableHeroId =
+  | 'tieu_phong'
+  | 'doan_du'
+  | 'hu_truc'
+  | 'cuu_ma_tri'
+  | 'mo_dung_phuc'
+  | 'du_than_chi';
 
 export type ChampionId =
   | PlayableHeroId
-  | 'mo_dung_phuc'
   | 'dinh_xuan_thu'
   | 'doan_dien_khanh'
   | 'vo_danh_than_tang'
@@ -241,6 +246,9 @@ export interface Unit {
   dragonStacks: number;
   iceStacks: number;
   iceTimer: number;
+  starStacks: number;
+  venomStacks: number;
+  venomTimer: number;
   empNextAA: boolean;
   shaolinIdx: number;
   shaolinCount: number;
@@ -295,6 +303,9 @@ export interface Projectile {
   dragonCount?: number;
   applyIce?: boolean;
   iceCount?: number;
+  applyStar?: boolean;
+  applyVenom?: boolean;
+  venomCount?: number;
   isUlt?: boolean;
   reflected?: boolean;
   volleyId?: string | null;
@@ -325,7 +336,17 @@ export interface Telegraph {
 }
 
 export interface Decal {
-  kind: 'crater' | 'bagua' | 'blackhole' | 'fire_pool' | 'hex_array' | 'ice_vortex' | 'dharma_mandala' | 'poison_pool';
+  kind:
+    | 'crater'
+    | 'bagua'
+    | 'blackhole'
+    | 'fire_pool'
+    | 'hex_array'
+    | 'ice_vortex'
+    | 'dharma_mandala'
+    | 'poison_pool'
+    | 'star_array'
+    | 'venom_frost_pool';
   team?: Team;
   owner?: Unit | null;
   x: number;
@@ -348,7 +369,9 @@ export interface VisualEffect {
     | 'ice_pillar'
     | 'pull_tether'
     | 'seal_stamp'
-    | 'afterimage';
+    | 'afterimage'
+    | 'sky_sword'
+    | 'venom_ice_pillar';
   x?: number;
   y?: number;
   x1?: number;
@@ -595,6 +618,7 @@ export interface HudUnitSnapshot {
   passiveText: string;
   shaolinCount: number;
   shaolinArtName: string;
+  starStacks: number;
   skills: SkillDef[];
 }
 

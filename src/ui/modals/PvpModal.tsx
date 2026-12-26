@@ -11,7 +11,14 @@ interface PvpModalProps {
   qi: number;
 }
 
-const PVP_PLAYABLE: PlayableHeroId[] = ['tieu_phong', 'doan_du', 'hu_truc', 'cuu_ma_tri'];
+const PVP_PLAYABLE: PlayableHeroId[] = [
+  'tieu_phong',
+  'doan_du',
+  'hu_truc',
+  'cuu_ma_tri',
+  'mo_dung_phuc',
+  'du_than_chi',
+];
 
 function HeroThumbRow({
   selected,
@@ -21,26 +28,32 @@ function HeroThumbRow({
   onPick: (id: PlayableHeroId) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
       {PVP_PLAYABLE.map((id) => {
         const c = CHAMPIONS[id];
         const active = selected === id;
+        const isNew = id === 'mo_dung_phuc' || id === 'du_than_chi';
         return (
           <button
             key={id}
             type="button"
             onClick={() => onPick(id)}
-            className={`p-2 text-left border cursor-pointer flex items-center gap-2 transition ${
+            className={`p-2 text-left border cursor-pointer flex items-center gap-2 transition relative ${
               active ? 'border-[#ffe28a] bg-[#d6a84c]/25' : 'border-white/15 bg-black/50 hover:border-[#d6ad5e]/45'
             }`}
           >
+            {isNew && (
+              <span className="absolute top-1 right-1 px-1 text-[8px] font-bold bg-[#c73424] border border-[#ffe28a] text-[#fff8e0]">
+                MỚI
+              </span>
+            )}
             <PortraitCanvas
               charId={id}
               width={48}
               height={48}
               className="w-10 h-10 rounded border border-[#d6ad5e]/55 bg-black/60 shrink-0"
             />
-            <div className="min-w-0">
+            <div className="min-w-0 pr-5">
               <div className="font-bold text-xs text-[#fff2d6] truncate">{c.name}</div>
               <div className="text-[10px] text-[#7ce3ff] truncate">{c.role?.split('•')[0].trim()}</div>
             </div>

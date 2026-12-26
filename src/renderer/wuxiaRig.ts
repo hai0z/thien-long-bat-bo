@@ -456,7 +456,83 @@ export function drawWuxiaRig(c: CanvasRenderingContext2D, def: ChampionDef, st: 
     c.stroke();
   }
 
-  if (col.hair === 'bald' || col.hair === 'bald_white') {
+  if (col.hair === 'iron_mask') {
+    // DU THẢN CHI (Thiết Đầu Nhân): Wild Dark Back Hair + Riveted Dark Iron Helmet-Mask + Glowing Jade-Cyan Eyes!
+    c.fillStyle = '#151820';
+    c.strokeStyle = INK;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(-8, -8);
+    c.lineTo(-17, -11);
+    c.lineTo(-13, -3);
+    c.lineTo(-19, 3);
+    c.lineTo(-10, 6);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    // Metallic Iron Helmet-Mask Shell (3D Shaded Gunmetal Gradient)
+    const mg = c.createLinearGradient(-10, -14, 12, 10);
+    mg.addColorStop(0, '#5a6675');
+    mg.addColorStop(0.45, '#343c47');
+    mg.addColorStop(1, '#181c22');
+    c.fillStyle = mg;
+    c.strokeStyle = INK;
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.roundRect(-11.5, -13.5, 23, 24.5, [10, 10, 7, 7]);
+    c.fill();
+    c.stroke();
+
+    // Forged Center Ridge + Iron Brow Band + Rivets
+    c.strokeStyle = '#7e8c9e';
+    c.lineWidth = 1.3;
+    c.beginPath();
+    c.moveTo(1.5, -13);
+    c.lineTo(1.5, 10);
+    c.stroke();
+    c.fillStyle = '#202630';
+    c.fillRect(-10.5, -4, 21, 5.2);
+    // Brass Rivets on Mask
+    c.fillStyle = '#c9a664';
+    [
+      [-8, -9],
+      [9, -9],
+      [-7.5, 6.5],
+      [8.5, 6.5],
+    ].forEach(([rx, ry]) => {
+      c.beginPath();
+      c.arc(rx, ry, 1.35, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    // Eerie Glowing Ice-Silkworm Jade-Cyan Eyes Peering Through Visor Slit
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = '#6effdf';
+    c.beginPath();
+    c.ellipse(-2.2, -1.4, 3.0, 1.45, -0.1, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.ellipse(6.2, -1.4, 3.0, 1.45, 0.1, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(-1.8, -1.4, 1.0, 0, Math.PI * 2);
+    c.arc(6.5, -1.4, 1.0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Breathing Grille Slits on Lower Iron Mask
+    c.strokeStyle = '#0e1116';
+    c.lineWidth = 1.3;
+    for (let g = -2; g <= 2; g++) {
+      c.beginPath();
+      c.moveTo(1.5 + g * 2.4, 4.2);
+      c.lineTo(1.5 + g * 2.4, 8.2);
+      c.stroke();
+    }
+  } else if (col.hair === 'bald' || col.hair === 'bald_white') {
     c.fillStyle = '#e8b33c';
     for (let r = 0; r < 2; r++) {
       for (let k = -1; k <= 1; k++) {
@@ -532,13 +608,18 @@ export function drawWuxiaRig(c: CanvasRenderingContext2D, def: ChampionDef, st: 
       c.arc(-9, -15, 2.2, 0, Math.PI * 2);
       c.fill();
     } else if (id === 'mo_dung_phuc') {
-      c.fillStyle = '#d4e5ff';
+      // Noble Royal Silver-Gold Hairpin Crown (Ngọc Quan Cô Tô)
+      c.fillStyle = '#dbe8ff';
       c.strokeStyle = INK;
       c.lineWidth = 1.3;
       c.beginPath();
-      c.roundRect(-6.5, -18, 9, 6, 2);
+      c.roundRect(-6.8, -19, 9.6, 6.8, 2);
       c.fill();
       c.stroke();
+      c.fillStyle = '#f0c464';
+      c.beginPath();
+      c.arc(-2, -15.6, 2.0, 0, Math.PI * 2);
+      c.fill();
     } else if (id === 'tuhien_kiem' || id === 'yen_kiemkhach') {
       c.fillStyle = id === 'tuhien_kiem' ? '#b08b54' : '#3a4c6e';
       c.strokeStyle = INK;
@@ -572,7 +653,7 @@ export function drawWuxiaRig(c: CanvasRenderingContext2D, def: ChampionDef, st: 
   c.stroke();
   c.fillStyle = col.sash;
   c.fillRect(10, -2.5, 4.5, 9.5);
-  c.fillStyle = col.skin;
+  c.fillStyle = id === 'du_than_chi' ? '#3a424d' : col.skin;
   c.beginPath();
   c.arc(17, 2, 4.4, 0, Math.PI * 2);
   c.fill();
@@ -582,12 +663,26 @@ export function drawWuxiaRig(c: CanvasRenderingContext2D, def: ChampionDef, st: 
     c.save();
     c.translate(17, 2);
     c.rotate(-0.55 + swing * 0.9);
+    if (id === 'mo_dung_phuc') {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      const sg = c.createLinearGradient(0, 0, 38, 0);
+      sg.addColorStop(0, 'rgba(142,168,255,0.5)');
+      sg.addColorStop(1, 'rgba(228,238,255,0.85)');
+      c.strokeStyle = sg;
+      c.lineWidth = 7;
+      c.beginPath();
+      c.moveTo(2, 0);
+      c.lineTo(36, 0);
+      c.stroke();
+      c.restore();
+    }
     c.fillStyle = '#e8f4ff';
     c.strokeStyle = '#334d75';
     c.lineWidth = 1.4;
     c.beginPath();
     c.moveTo(0, -2.5);
-    c.lineTo(34, 0);
+    c.lineTo(36, 0);
     c.lineTo(0, 2.5);
     c.closePath();
     c.fill();
@@ -596,13 +691,33 @@ export function drawWuxiaRig(c: CanvasRenderingContext2D, def: ChampionDef, st: 
     c.lineWidth = 1;
     c.beginPath();
     c.moveTo(2, 0);
-    c.lineTo(30, 0);
+    c.lineTo(32, 0);
     c.stroke();
     c.fillStyle = '#f0c464';
     c.strokeStyle = INK;
     c.lineWidth = 1.2;
     c.fillRect(-3, -6.5, 4.5, 13);
     c.strokeRect(-3, -6.5, 4.5, 13);
+    c.restore();
+  } else if (id === 'du_than_chi') {
+    // Swirling Băng Tằm Hàn Độc Toxic-Frost Palm Aura + Orbiting Ice Crystal!
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    const r = 15 + swing * 7 + wind * 9;
+    const vg = c.createRadialGradient(20, 2, 2, 20, 2, r);
+    vg.addColorStop(0, '#ffffff');
+    vg.addColorStop(0.38, '#5cf7d2');
+    vg.addColorStop(0.75, 'rgba(40, 215, 130, 0.55)');
+    vg.addColorStop(1, 'transparent');
+    c.fillStyle = vg;
+    c.beginPath();
+    c.arc(20, 2, r, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#b4ffec';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.arc(20, 2, 10.5, t * 6, t * 6 + 2.4);
+    c.stroke();
     c.restore();
   } else if (id === 'vo_danh_than_tang') {
     c.strokeStyle = '#8f693e';
@@ -858,6 +973,47 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if (u.venomStacks > 0) {
+    for (let s = 0; s < u.venomStacks; s++) {
+      const a = world.time * 3.2 + (s / Math.max(1, u.venomStacks)) * Math.PI * 2;
+      const ox = Math.cos(a) * (35 * scale);
+      const oy = Math.sin(a) * (17 * scale) - 22;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#3cf0be';
+      ctx.beginPath();
+      ctx.arc(ox, oy, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e2fff8';
+      ctx.beginPath();
+      ctx.arc(ox, oy, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  if (u.starStacks > 0) {
+    for (let s = 0; s < u.starStacks; s++) {
+      const a = -world.time * 3.8 + (s / 3) * Math.PI * 2;
+      const ox = Math.cos(a) * (34 * scale);
+      const oy = Math.sin(a) * (16 * scale) - 24;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(ox, oy);
+      ctx.fillStyle = '#dbe8ff';
+      ctx.beginPath();
+      ctx.moveTo(0, -7);
+      ctx.lineTo(2, -2);
+      ctx.lineTo(7, 0);
+      ctx.lineTo(2, 2);
+      ctx.lineTo(0, 7);
+      ctx.lineTo(-2, 2);
+      ctx.lineTo(-7, 0);
+      ctx.lineTo(-2, -2);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
   }
