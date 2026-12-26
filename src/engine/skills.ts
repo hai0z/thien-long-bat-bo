@@ -146,7 +146,7 @@ export function castSkill(
   const { world, save, cb } = ctx;
   if (!hero || hero.dead || !hero.def.skills || !hero.def.skills[idx]) return false;
   const sk = hero.def.skills[idx];
-  const escape = ['mdb_w','tvs_w','tsdl_w','ltt_w'].includes(sk.kind);
+  const escape = ['mdb_w', 'tvs_w', 'tsdl_w', 'ltt_w', 'dtc_e'].includes(sk.kind);
   if (((hero.stunTimer > 0 || hero.freezeTimer > 0) && !escape) || hero.jumpT > 0 || hero.dashT > 0) return false;
   if (hero.cds[idx] > 0) return false;
   if (hero.qi < sk.qi) {
@@ -176,14 +176,14 @@ export function castSkill(
     hero.shaolinCount++;
     const art = SHAOLIN_72[hero.shaolinIdx];
     if (hero.shaolinCount % 3 === 0) {
-      empMult = 1.26;
+      empMult = 1.3;
       // 72 Tuyệt Kỹ synergy: every 3rd skill cuts 1.3s off other basic skill CDs!
       for (let k = 0; k < 3; k++) {
         if (k !== idx) hero.cds[k] = Math.max(0, hero.cds[k] - 1.3);
       }
       AudioFX.play('bell');
       spawnEffect(world, { kind: 'seal_stamp', x: hero.x, y: hero.y - 35, text: art.short, color: '#ffe16b', dur: 0.8 });
-      spawnFloater(world, hero.x, hero.y - 45, `★ ${art.name.toUpperCase()} (+26% • -1.3s CD)!`, '#ffe16b', 16, true);
+      spawnFloater(world, hero.x, hero.y - 45, `★ ${art.name.toUpperCase()} (+30% • -1.3s CD)!`, '#ffe16b', 16, true);
     } else if (hero === world.player && world.mode === 'play') {
       spawnFloater(world, hero.x, hero.y - 35, `${art.hanzi} • ${art.name}`, art.color, 13);
     }
@@ -253,7 +253,7 @@ export function castSkill(
           aim.angle,
           false,
           null,
-          { dmgMult: 1.15, speed: 760 }
+          { dmgMult: 0.9, speed: 760 }
         );
         spawnEffect(world, { kind: 'shockwave', x: hero.x, y: hero.y, r0: 10, r1: 86, color: '#ffca4a', dur: 0.28 });
         spawnFloater(world, hero.x, hero.y - 30, '🐉 I. KIẾN LONG TẠI ĐIỀN!', '#ffe078', 14);
@@ -280,7 +280,7 @@ export function castSkill(
             false,
             volleyId,
             {
-              dmgMult: 0.92,
+              dmgMult: 0.74,
               speed: 740,
               curveSign: -side,
               curveRate: 1.55,
@@ -303,7 +303,7 @@ export function castSkill(
         spawnFloater(world, hero.x, hero.y - 30, '🐉🐉 II. SONG LONG THỦ THỦY!', '#ffca52', 15, true);
         addScreenJuice(world, 0.28);
       } else {
-        // Thức 3: Kháng Long Hữu Hối — Colossal Crimson-Gold Dragon slam + Stun + Knockback + 2 Long Ấn!
+        // Thức 3: Kháng Long Hữu Hối — Colossal Crimson-Gold Dragon slam + Stun + Knockback!
         hero.tpQStage = 0;
         hero.tpQWindow = 0;
         hero.cds[0] = sk.cd * ms.cdMult * rageCdMult;
@@ -318,9 +318,9 @@ export function castSkill(
           null,
           {
             scaleMult: 1.44,
-            dmgMult: 1.58,
-            dragonCount: 2,
-            stunDur: 0.55,
+            dmgMult: 1.26,
+            dragonCount: 1,
+            stunDur: 0.5,
             knockbackDist: 80,
             speed: 780,
             life: 0.85,
@@ -337,7 +337,7 @@ export function castSkill(
     }
     case 'tp_w': {
       AudioFX.play('tp_w');
-      const shAmt = addShield(340, 4.2);
+      const shAmt = addShield(240, 3.8);
       spawnEffect(world, {
         kind: 'slash_arc',
         x: hero.x,
@@ -372,7 +372,7 @@ export function castSkill(
           e.pullEndY = clamp(pullY + (Math.random() - 0.5) * 28, 98, world.arena.h - 98);
           e.pullT = 0.001;
           e.pullDur = 0.11;
-          dealDamage(world, save, cb, hero, e, hero.atk * 1.25, { stun: 0.9, applyDragon: true, color: '#ffda5e' });
+          dealDamage(world, save, cb, hero, e, hero.atk * 1.03, { stun: 0.7, applyDragon: true, color: '#ffda5e' });
         }
       });
 
@@ -388,8 +388,8 @@ export function castSkill(
         if (crater) {
           crater.detonated = true;
           crater.t = Math.max(crater.t, crater.dur - 0.35);
-          hero.cds[1] = Math.max(0, hero.cds[1] - 1.8);
-          const heal = Math.round(hero.maxHp * 0.045 * pvpSustain);
+          hero.cds[1] = Math.max(0, hero.cds[1] - 1.6);
+          const heal = Math.round(hero.maxHp * 0.032 * pvpSustain);
           hero.hp = Math.min(hero.maxHp, hero.hp + heal);
           AudioFX.play('tp_e');
           addScreenJuice(world, 0.55, 0.04, '#ff9824', 0.22);
@@ -397,10 +397,10 @@ export function castSkill(
           spawnEffect(world, { kind: 'shockwave', x: crater.x, y: crater.y, r0: 18, r1: crater.radius + 55, color: '#ff7d1c', width: 20, fill: true, dur: 0.42 });
           spawnEffect(world, { kind: 'seal_stamp', x: crater.x, y: crater.y - 16, text: '龍脈', color: '#ffe578', dur: 0.85 });
           spawnParticles(world, crater.x, crater.y, 44, { color: ['#fff5bd', '#ffaa24', '#ff4514'], speedMin: 100, speedMax: 360, shape: 'spark' });
-          spawnFloater(world, crater.x, crater.y - 36, `🔥 KÍCH NỔ LONG MẠCH! (+${heal} HP • -1.8s CD W)`, '#ffe268', 18, true);
+          spawnFloater(world, crater.x, crater.y - 36, `🔥 KÍCH NỔ LONG MẠCH! (+${heal} HP • -1.6s CD W)`, '#ffe268', 18, true);
           foes.forEach((e) => {
             if (!e.dead && dist2D(crater.x, crater.y, e.x, e.y) <= crater.radius + 75 + e.radius) {
-              dealDamage(world, save, cb, hero, e, hero.atk * 1.12, { applyDragon: true, color: '#ff9c38' });
+              dealDamage(world, save, cb, hero, e, hero.atk * 0.88, { applyDragon: true, color: '#ff9c38' });
             }
           });
         }
@@ -437,18 +437,18 @@ export function castSkill(
         spawnParticles(world, hero.x, hero.y, 48, { color: ['#fff5bd', '#ffbe38', '#ff641c'], speedMin: 90, speedMax: 360, sizeMax: 7 });
         foes.forEach((e) => {
           if (!e.dead && dist2D(hero.x, hero.y, e.x, e.y) <= 196 + e.radius) {
-            dealDamage(world, save, cb, hero, e, hero.atk * 1.55, { stun: 0.85, applyDragon: true, dragonCount: 2, color: '#ffcf48' });
+            dealDamage(world, save, cb, hero, e, hero.atk * 1.26, { stun: 0.65, applyDragon: true, dragonCount: 1, color: '#ffcf48' });
           }
         });
       };
       break;
     }
     case 'tp_r': {
-      // BÁ THỂ + GIÁP KIM LONG + 5 KIM LONG HÌNH QUẠT + CỰ LONG CHÍ TÔN + LONG THẦN BỘC PHÁT (4.2s)!
+      // BÁ THỂ + GIÁP KIM LONG + 5 KIM LONG HÌNH QUẠT + CỰ LONG CHÍ TÔN + LONG THẦN BỘC PHÁT (4.0s)!
       AudioFX.play('tp_r');
-      hero.unstoppableTimer = Math.max(hero.unstoppableTimer || 0, 1.1);
-      hero.dragonRageTimer = 4.2;
-      const shAmt = addShield(280, 4.2);
+      hero.unstoppableTimer = Math.max(hero.unstoppableTimer || 0, 1.0);
+      hero.dragonRageTimer = 4.0;
+      const shAmt = addShield(220, 3.8);
       spawnEffect(world, { kind: 'shockwave', x: hero.x, y: hero.y, r0: 15, r1: 255, color: '#ffb838', width: 22, dur: 0.55 });
       spawnEffect(world, { kind: 'seal_stamp', x: hero.x, y: hero.y - 30, text: '降龍', color: '#ffe578', dur: 1.15 });
       spawnFloater(world, hero.x, hero.y - 42, `🔥 LONG THẦN BỘC PHÁT! (+${shAmt} GIÁP • BÁ THỂ)`, '#ffe272', 18, true);
@@ -468,7 +468,7 @@ export function castSkill(
               aim.angle + off,
               true,
               volleyId,
-              { dmgMult: 1.48 }
+              { dmgMult: 1.18 }
             );
             addScreenJuice(world, 0.3);
           },
@@ -492,9 +492,9 @@ export function castSkill(
             volleyId + '_sup',
             {
               scaleMult: 1.62,
-              dmgMult: 1.85,
-              stunDur: 0.6,
-              dragonCount: 2,
+              dmgMult: 1.5,
+              stunDur: 0.55,
+              dragonCount: 1,
               speed: 700,
               life: 1.35,
               color: '#ff6e1f',
@@ -512,7 +512,7 @@ export function castSkill(
     case 'dd_q': {
       // 3-FORM CYCLING LỤC MẠCH THẦN KIẾM + STEALTH AMBUSH CRIT!
       const isAmbush = breakStealthAmbush(world, hero, aim.angle);
-      const ambushMult = isAmbush ? 1.05 : 1;
+      const ambushMult = isAmbush ? 1.11 : 1;
       const form = (hero.ddQForm || 0) % 3;
       hero.ddQForm = (form + 1) % 3;
       AudioFX.play('dd_q');
@@ -528,7 +528,7 @@ export function castSkill(
           vx: Math.cos(aim.angle) * 1120,
           vy: Math.sin(aim.angle) * 1120,
           radius: 28,
-          dmg: Math.round(hero.atk * 1.38 * ambushMult),
+          dmg: Math.round(hero.atk * 1.58 * ambushMult),
           color: '#ff4764',
           len: 126,
           width: 24,
@@ -558,7 +558,7 @@ export function castSkill(
             vx: Math.cos(a) * 1240,
             vy: Math.sin(a) * 1240,
             radius: 18,
-            dmg: Math.round(hero.atk * 0.78 * ambushMult),
+            dmg: Math.round(hero.atk * 0.94 * ambushMult),
             color: fCols[fi],
             len: 96,
             width: 12,
@@ -585,7 +585,7 @@ export function castSkill(
             vx: Math.cos(a) * 1080,
             vy: Math.sin(a) * 1080,
             radius: 20,
-            dmg: Math.round(hero.atk * 1.02 * ambushMult),
+            dmg: Math.round(hero.atk * 1.21 * ambushMult),
             color: side < 0 ? '#c87dff' : '#58f7cc',
             len: 98,
             width: 15,
@@ -612,7 +612,7 @@ export function castSkill(
       const nx = clamp(ox + Math.cos(aim.angle) * dashDist, 95, world.arena.w - 95);
       const ny = clamp(oy + Math.sin(aim.angle) * dashDist, 95, world.arena.h - 95);
 
-      const shAmt = addShield(160, 2.4);
+      const shAmt = addShield(200, 2.5);
 
       // Leave an active Bagua Decoy at origin that draws Boss aggro & fires homing swords!
       spawnDecal(world, {
@@ -674,7 +674,7 @@ export function castSkill(
           vx: Math.cos(a) * 960,
           vy: Math.sin(a) * 960,
           radius: 15,
-          dmg: Math.round(hero.atk * 0.45),
+          dmg: Math.round(hero.atk * 0.57),
           color: cols[i],
           len: 64,
           width: 10,
@@ -710,6 +710,7 @@ export function castSkill(
       const cx = aim.x;
       const cy = aim.y;
       const rad = 265;
+      addShield(90, 2.4);
 
       // Leave Decoy & vanish backward into Stealth so Đoàn Dự flanks unseen during the sword rain!
       spawnDecal(world, {
@@ -765,7 +766,7 @@ export function castSkill(
               });
               foes.forEach((e) => {
                 if (!e.dead && dist2D(cx, cy, e.x, e.y) <= rad + e.radius) {
-                  dealDamage(world, save, cb, hero, e, hero.atk * 0.22, { color: col, sparkColor: col, silent: true });
+                  dealDamage(world, save, cb, hero, e, hero.atk * 0.31, { color: col, sparkColor: col, silent: true });
                 }
               });
             }
@@ -809,8 +810,8 @@ export function castSkill(
               e.pullEndY = clamp(e.y + Math.sin(pa) * pullD, 95, world.arena.h - 95);
               e.pullT = 0.001;
               e.pullDur = 0.12;
-              const execBonus = Math.min(200, Math.round((e.maxHp - e.hp) * 0.1));
-              dealDamage(world, save, cb, hero, e, hero.atk * 1.35 + execBonus, { stun: 0.55, color: '#8ef6ff' });
+              const execBonus = Math.min(240, Math.round((e.maxHp - e.hp) * 0.1));
+              dealDamage(world, save, cb, hero, e, hero.atk * 1.7 + execBonus, { stun: 0.55, color: '#8ef6ff' });
             }
           });
         },
@@ -835,7 +836,7 @@ export function castSkill(
           vx: Math.cos(a) * 840,
           vy: Math.sin(a) * 840,
           radius: 22,
-          dmg: Math.round(hero.atk * 0.82),
+          dmg: Math.round(hero.atk * 0.98),
           color: '#7ef4ff',
           life: 1.3,
           t: 0,
@@ -851,7 +852,7 @@ export function castSkill(
       break;
     }
     case 'ht_w': {
-      // THIÊN SƠN CHIẾT MAI THỦ: Grapple-dash through target, freeze 0.8s, drain 7.5% MaxHP & vault behind enemy!
+      // THIÊN SƠN CHIẾT MAI THỦ: Grapple-dash through target, freeze 0.8s, drain 6.5% MaxHP & vault behind enemy!
       AudioFX.play('ht_w');
       const ox = hero.x;
       const oy = hero.y;
@@ -907,15 +908,15 @@ export function castSkill(
           foes.forEach((e) => {
             if (!e.dead && (dist2D(strikeX, strikeY, e.x, e.y) <= 155 + e.radius || dist2D(hero.x, hero.y, e.x, e.y) <= 140 + e.radius)) {
               hitAny = true;
-              dealDamage(world, save, cb, hero, e, hero.atk * 1.32, {
-                freeze: 0.8,
+              dealDamage(world, save, cb, hero, e, hero.atk * 1.38, {
+                freeze: 0.78,
                 applyIce: true,
                 iceCount: 2,
                 color: '#8cf8ff',
               });
             }
           });
-          const healAmt = Math.round(hero.maxHp * (hitAny ? 0.075 : 0.04) * pvpSustain);
+          const healAmt = Math.round(hero.maxHp * (hitAny ? 0.068 : 0.036) * pvpSustain);
           hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
           spawnFloater(world, hero.x, hero.y - 26, `☯ CHIẾT MAI HOÁN VỊ • +${healAmt} HP`, '#7df7ce', 16, true);
         },
@@ -927,7 +928,7 @@ export function castSkill(
       AudioFX.play('ht_w');
       hero.orbitOrbsTimer = 4.0;
       hero.orbitOrbsTick = 0.08;
-      const shAmt = addShield(270, 4.0);
+      const shAmt = addShield(245, 3.8);
       hero.speedBoostTimer = Math.max(hero.speedBoostTimer, 2.0);
       spawnEffect(world, { kind: 'shockwave', x: hero.x, y: hero.y, r0: 16, r1: 155, color: '#68f2c8', width: 14, dur: 0.4 });
       spawnEffect(world, { kind: 'seal_stamp', x: hero.x, y: hero.y - 26, text: '無相', color: '#9cfaff', dur: 0.8 });
@@ -986,14 +987,14 @@ export function castSkill(
               e.pullEndY = clamp(e.y + Math.sin(ang) * 90, 95, world.arena.h - 95);
               e.pullT = 0.001;
               e.pullDur = 0.14;
-              dealDamage(world, save, cb, hero, e, hero.atk * 2.05, { freeze: 0.75, color: '#ff9457' });
+              dealDamage(world, save, cb, hero, e, hero.atk * 2.15, { freeze: 0.72, color: '#ff9457' });
             }
             if (stacks > 0) {
               e.iceStacks = 0;
               spawnEffect(world, { kind: 'ice_pillar', layer: 'sorted', x: e.x, y: e.y, dur: 1.05 });
               const shatter = Math.round(hero.atk * (0.48 * stacks));
               dealDamage(world, save, cb, hero, e, shatter, { color: '#9cfaff' });
-              const heal = Math.round(hero.maxHp * 0.03 * stacks * pvpSustain);
+              const heal = Math.round(hero.maxHp * 0.025 * stacks * pvpSustain);
               hero.hp = Math.min(hero.maxHp, hero.hp + heal);
               spawnFloater(world, e.x, e.y - 44, `KÍCH NỔ ${stacks} SINH TỬ PHÙ (+${heal} HP)!`, '#9cfaff', 17, true);
             }
@@ -1021,7 +1022,7 @@ export function castSkill(
           vy: Math.sin(launchA) * 780,
           radius: 36,
           bladeR: 46,
-          dmg: Math.round(hero.atk * 1.02 * empMult),
+          dmg: Math.round(hero.atk * 1.24 * empMult),
           color: '#ff6e24',
           lightR: 92,
           life: 0.72,
@@ -1039,7 +1040,7 @@ export function castSkill(
     case 'cmt_w': {
       // NIÊM HOA CHỈ • KIM CANG LIÊN HOÀN: Fast Golden Finger stunning + chaining, plus Kim Cang Shield & tactical backstep!
       AudioFX.play('cmt_q');
-      const shAmt = addShield(150, 2.2);
+      const shAmt = addShield(180, 2.2);
       const art = SHAOLIN_72[hero.shaolinIdx % SHAOLIN_72.length];
       world.projectiles.push({
         kind: 'shaolin_finger',
@@ -1051,7 +1052,7 @@ export function castSkill(
         vx: Math.cos(aim.angle) * 1160,
         vy: Math.sin(aim.angle) * 1160,
         radius: 22,
-        dmg: Math.round(hero.atk * 1.28 * empMult),
+        dmg: Math.round(hero.atk * 1.42 * empMult),
         color: art.color,
         hanzi: art.short,
         life: 0.65,
@@ -1098,7 +1099,7 @@ export function castSkill(
               e.pullEndY = clamp(e.y + Math.sin(ka) * 85, 95, world.arena.h - 95);
               e.pullT = 0.001;
               e.pullDur = 0.14;
-              dealDamage(world, save, cb, hero, e, hero.atk * 1.62 * empMult, { stun: 0.85, color: '#ffd966' });
+              dealDamage(world, save, cb, hero, e, hero.atk * 1.82 * empMult, { stun: 0.85, color: '#ffd966' });
             }
           });
         },
@@ -1111,7 +1112,7 @@ export function castSkill(
       hero.dharmaFormTimer = 5.5;
       hero.dharmaFireTick = 0.2;
       hero.dharmaWheelTick = 0.15;
-      const shAmt = addShield(310, 5.5);
+      const shAmt = addShield(290, 5.5);
       // Trim active Q/W/E cooldowns by 45% upon ascending!
       for (let k = 0; k < 3; k++) hero.cds[k] *= 0.55;
 
@@ -1123,7 +1124,7 @@ export function castSkill(
       // Initial Dharma Nova knocks back & scorches nearby enemies
       foes.forEach((e) => {
         if (!e.dead && dist2D(hero.x, hero.y, e.x, e.y) <= 250 + e.radius) {
-          dealDamage(world, save, cb, hero, e, hero.atk * 1.25 * empMult, { stun: 0.55, color: '#ffcf54' });
+          dealDamage(world, save, cb, hero, e, hero.atk * 1.4 * empMult, { stun: 0.55, color: '#ffcf54' });
         }
       });
       break;
@@ -1131,7 +1132,7 @@ export function castSkill(
 
     /* ================= MỘ DUNG PHỤC — KIẾM KHÁCH SÁT THỦ BẮC ĐẨU ================= */
     case 'mdp_q': {
-      // THAM HỢP CHỈ • XUYÊN TINH CHẤN: Ultra-fast 620px silver piercing snipe — hitting enemy cuts W cooldown by 1.3s!
+      // THAM HỢP CHỈ • XUYÊN TINH CHẤN: Ultra-fast 620px silver piercing snipe — hitting enemy cuts W cooldown by 1.05s!
       AudioFX.play('mdp_q');
       world.projectiles.push({
         kind: 'star_sword',
@@ -1143,7 +1144,7 @@ export function castSkill(
         vx: Math.cos(aim.angle) * 1340,
         vy: Math.sin(aim.angle) * 1340,
         radius: 20,
-        dmg: Math.round(hero.atk * 1.32),
+        dmg: Math.round(hero.atk * 1.1),
         color: '#c2d8ff',
         len: 122,
         width: 14,
@@ -1152,7 +1153,7 @@ export function castSkill(
         t: 0,
         pierce: true,
         applyStar: true,
-        onHitReduceW: 1.3,
+        onHitReduceW: 1.05,
         hitSet: new Set(),
         seed: Math.random() * 10,
       });
@@ -1195,9 +1196,9 @@ export function castSkill(
       hero.dashEndY = ny;
       hero.dashT = 0.001;
       hero.dashDur = 0.13;
-      hero.invulnTimer = Math.max(hero.invulnTimer, 0.26);
-      hero.perfectDodgeTimer = Math.max(hero.perfectDodgeTimer, 0.24);
-      addShield(180, 3.0);
+      hero.invulnTimer = Math.max(hero.invulnTimer, 0.21);
+      hero.perfectDodgeTimer = Math.max(hero.perfectDodgeTimer, 0.22);
+      addShield(135, 2.5);
 
       // Arrival crescent slash
       world.delayedActions.push({
@@ -1208,8 +1209,8 @@ export function castSkill(
           spawnEffect(world, { kind: 'slash_arc', x: hero.x, y: hero.y, angle: aim.angle, radius: 132, sweep: Math.PI * 1.5, width: 22, color: '#9eb8ff', dur: 0.28 });
           foes.forEach((e) => {
             if (!e.dead && dist2D(hero.x, hero.y, e.x, e.y) <= 145 + e.radius) {
-              e.slowTimer = Math.max(e.slowTimer, 1.5);
-              dealDamage(world, save, cb, hero, e, hero.atk * 1.05, { applyStar: true, color: '#c2d8ff' });
+              e.slowTimer = Math.max(e.slowTimer, 1.3);
+              dealDamage(world, save, cb, hero, e, hero.atk * 0.82, { applyStar: true, color: '#c2d8ff' });
             }
           });
         },
@@ -1233,7 +1234,7 @@ export function castSkill(
             const cx = ox + dx * proj;
             const cy = oy + dy * proj;
             if (dist2D(e.x, e.y, cx, cy) <= 68 + e.radius) {
-              dealDamage(world, save, cb, hero, e, hero.atk * 1.08, { applyStar: true, color: '#ffe588' });
+              dealDamage(world, save, cb, hero, e, hero.atk * 0.87, { applyStar: true, color: '#ffe588' });
               spawnFloater(world, e.x, e.y - 30, '✦ TÀN ẢNH LIÊN KIẾM!', '#dce8ff', 15, true);
             }
           });
@@ -1242,10 +1243,10 @@ export function castSkill(
       break;
     }
     case 'mdp_e': {
-      // ĐẨU CHUYỂN TINH DI: 1.25s Reflect Mirror absorbs 55% incoming dmg & reflects projectiles, then slashes stored dmg back!
+      // ĐẨU CHUYỂN TINH DI: 0.93s Reflect Mirror absorbs 41% incoming dmg & reflects projectiles, then slashes stored dmg back!
       AudioFX.play('mdp_e');
-      const shAmt = addShield(220, 3.0);
-      hero.reflectTimer = 1.25;
+      const shAmt = addShield(155, 2.5);
+      hero.reflectTimer = 0.93;
       hero.reflectDamageStored = 0;
       hero.starStacks = Math.min(3, (hero.starStacks || 0) + 1);
       spawnEffect(world, { kind: 'shockwave', x: hero.x, y: hero.y, r0: 14, r1: 115, color: '#9eb8ff', width: 12, dur: 0.36 });
@@ -1260,8 +1261,8 @@ export function castSkill(
           if (hero.dead) return;
           const stored = hero.reflectDamageStored || 0;
           hero.reflectDamageStored = 0;
-          const returnMult = hero.isPvp ? 1.0 : 1.25;
-          const counterBonus = Math.min(hero.isPvp ? 650 : 1200, Math.round(stored * returnMult));
+          const returnMult = hero.isPvp ? 0.8 : 1.12;
+          const counterBonus = Math.min(hero.isPvp ? 365 : 880, Math.round(stored * returnMult));
           AudioFX.play('crit');
           const sx = hero.x;
           const sy = hero.y;
@@ -1281,9 +1282,9 @@ export function castSkill(
             const cx = sx + dx * proj;
             const cy = sy + dy * proj;
             if (dist2D(e.x, e.y, cx, cy) <= 78 + e.radius) {
-              dealDamage(world, save, cb, hero, e, hero.atk * 1.18 + counterBonus, {
+              dealDamage(world, save, cb, hero, e, hero.atk * 0.97 + counterBonus, {
                 applyStar: true,
-                stun: counterBonus > 140 ? 0.55 : 0,
+                stun: counterBonus > 150 ? 0.45 : 0,
                 color: counterBonus > 0 ? '#ffe899' : '#c2d8ff',
               });
             }
@@ -1295,6 +1296,7 @@ export function castSkill(
     case 'mdp_r': {
       // BẮC ĐẨU THẤT TINH TRẢM • VÔ ẢNH LIÊN HOÀN: UNTARGETABLE 7-SLASH BIG DIPPER OMNISLASH + EXECUTE!
       AudioFX.play('mdp_r');
+      addShield(60, 2.4);
       // Pick focus anchor: nearest visible enemy to cursor (respects Stealth!)
       let focus: Unit | null = null;
       let bestD = 320;
@@ -1309,7 +1311,7 @@ export function castSkill(
 
       const anchorX = focus ? (focus as Unit).x : aim.x;
       const anchorY = focus ? (focus as Unit).y : aim.y;
-      hero.invulnTimer = Math.max(hero.invulnTimer, 0.98);
+      hero.invulnTimer = Math.max(hero.invulnTimer, 0.7);
       hero.moveTarget = null;
       spawnEffect(world, { kind: 'seal_stamp', x: anchorX, y: anchorY - 36, text: '北斗七星', color: '#dce8ff', dur: 1.25 });
 
@@ -1391,9 +1393,9 @@ export function castSkill(
               if (e.dead) return;
               if (dist2D(cx, cy, e.x, e.y) <= (isFinisher ? 210 : 175) + e.radius) {
                 const missingHpPct = clamp(1 - e.hp / Math.max(1, e.maxHp), 0, 0.75);
-                const execMult = isFinisher ? 1.55 * (1 + missingHpPct * 0.4) : 0.56;
+                const execMult = isFinisher ? 1.25 * (1 + missingHpPct * 0.32) : 0.45;
                 dealDamage(world, save, cb, hero, e, hero.atk * execMult, {
-                  stun: isFinisher ? 0.7 : 0,
+                  stun: isFinisher ? 0.55 : 0,
                   applyStar: true,
                   color: isFinisher ? '#ffe899' : '#c2d8ff',
                   volleyId: isFinisher ? volleyId + '_fin' : volleyId,
@@ -1422,7 +1424,7 @@ export function castSkill(
         vy: Math.sin(aim.angle) * 860,
         baseAngle: aim.angle,
         radius: 30,
-        dmg: Math.round(hero.atk * 1.1),
+        dmg: Math.round(hero.atk * 1.12),
         color: '#3cf0be',
         lightR: 96,
         life: 0.66,
@@ -1473,9 +1475,9 @@ export function castSkill(
               owner: hero,
               x: px,
               y: py,
-              radius: 96,
-              dur: 3.6,
-              tickRate: 0.55,
+              radius: 95,
+              dur: 3.45,
+              tickRate: 0.57,
             });
             spawnEffect(world, { kind: 'shockwave', x: px, y: py, r0: 14, r1: 105, color: '#3cf0be', width: 10, dur: 0.3 });
             spawnParticles(world, px, py, 16, { color: ['#b4ffec', '#3cf0be', '#42e878'], speedMin: 60, speedMax: 220 });
@@ -1489,7 +1491,7 @@ export function castSkill(
                 e.pullT = 0.001;
                 e.pullDur = 0.12;
                 e.slowTimer = Math.max(e.slowTimer, 1.9);
-                dealDamage(world, save, cb, hero, e, hero.atk * 0.72, {
+                dealDamage(world, save, cb, hero, e, hero.atk * 0.73, {
                   applyVenom: true,
                   venomCount: 1,
                   color: '#7ef7d6',
@@ -1504,21 +1506,23 @@ export function castSkill(
       break;
     }
     case 'dtc_e': {
-      // DỊCH CÂN KINH • HẤP ĐỘC BẠO HUYẾT: Sacrifice 8% current HP & cleanse CC to enter 3.8s Berserk Overdrive!
+      // DỊCH CÂN KINH • HẤP ĐỘC BẠO HUYẾT: Sacrifice 8% current HP & cleanse CC to enter 3.6s Berserk Overdrive!
       AudioFX.play('dtc_e');
+      hero.pullT = 0;
       hero.stunTimer = 0;
       hero.freezeTimer = 0;
       hero.slowTimer = 0;
+      hero.unstoppableTimer = Math.max(hero.unstoppableTimer || 0, 0.35);
       const hpCost = hero.hp > 180 ? Math.round(hero.hp * 0.08) : 0;
       hero.hp = Math.max(1, hero.hp - hpCost);
-      const shAmt = addShield(350, 4.2);
-      hero.berserkTimer = 3.8;
+      const shAmt = addShield(285, 4.0);
+      hero.berserkTimer = 3.6;
       hero.empNextAA = true;
 
       spawnEffect(world, { kind: 'shockwave', x: hero.x, y: hero.y, r0: 16, r1: 195, color: '#ffd866', width: 16, fill: true, dur: 0.42 });
       spawnEffect(world, { kind: 'seal_stamp', x: hero.x, y: hero.y - 26, text: '易筋', color: '#ffe585', dur: 0.85 });
       spawnParticles(world, hero.x, hero.y, 38, { color: ['#ffe899', '#3cf0be', '#ff6438'], speedMin: 80, speedMax: 300 });
-      spawnFloater(world, hero.x, hero.y - 32, `🛡 DỊCH CÂN CUỒNG HUYẾT (+${shAmt} GIÁP • +35% TỐC ĐÁNH)!`, '#ffe899', 17, true);
+      spawnFloater(world, hero.x, hero.y - 32, `🛡 DỊCH CÂN CUỒNG HUYẾT (+${shAmt} GIÁP • +28% TỐC ĐÁNH)!`, '#ffe899', 17, true);
       addScreenJuice(world, 0.3);
       break;
     }
@@ -1529,9 +1533,9 @@ export function castSkill(
       hero.freezeTimer = 0;
       hero.slowTimer = 0;
       hero.giantTimer = 4.6;
-      hero.unstoppableTimer = 1.2;
-      const shAmt = addShield(300, 4.6);
-      hero.speedBoostTimer = Math.max(hero.speedBoostTimer, 2.8);
+      hero.unstoppableTimer = 1.05;
+      const shAmt = addShield(268, 4.3);
+      hero.speedBoostTimer = Math.max(hero.speedBoostTimer, 2.5);
 
       spawnEffect(world, { kind: 'seal_stamp', x: hero.x, y: hero.y - 36, text: '冰蠶王', color: '#9cfaff', dur: 1.25 });
       spawnEffect(world, { kind: 'shockwave', x: hero.x, y: hero.y, r0: 20, r1: 245, color: '#3cf0be', width: 22, fill: true, dur: 0.5 });
@@ -1543,10 +1547,10 @@ export function castSkill(
       // Immediate Frost-Venom shockwave around Du Thản Chi freezes adjacent enemies
       foes.forEach((e) => {
         if (!e.dead && dist2D(hero.x, hero.y, e.x, e.y) <= 230 + e.radius) {
-          dealDamage(world, save, cb, hero, e, hero.atk * 1.25, {
-            freeze: 0.65,
+          dealDamage(world, save, cb, hero, e, hero.atk * 1.14, {
+            freeze: 0.58,
             applyVenom: true,
-            venomCount: 2,
+            venomCount: 1,
             color: '#7ef8dc',
           });
         }
@@ -1573,15 +1577,15 @@ export function castSkill(
               vy: Math.sin(a) * 560,
               baseAngle: a,
               radius: 32,
-              dmg: Math.round(hero.atk * 0.92),
+              dmg: Math.round(hero.atk * 0.89),
               color: '#3cf0be',
               lightR: 100,
               life: 2.4,
               t: 0,
               pierce: false,
               applyVenom: true,
-              venomCount: 2,
-              lifestealPct: hero.isPvp ? 0.14 : 0.18,
+              venomCount: 1,
+              lifestealPct: hero.isPvp ? 0.12 : 0.155,
               hitSet: new Set(),
               seed: k * 1.9,
               fireTimer: 0,

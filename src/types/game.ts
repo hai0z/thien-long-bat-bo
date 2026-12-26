@@ -257,6 +257,9 @@ export interface Unit {
   venomStacks: number;
   venomTimer: number;
   venomBurstUntil?: number;
+  dragonBurstUntil?: number;
+  starBurstUntil?: number;
+  orbitBlockUntil?: number;
   empNextAA: boolean;
   shaolinIdx: number;
   shaolinCount: number;

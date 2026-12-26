@@ -16,9 +16,9 @@ export function TitleScreen({ snap }: TitleScreenProps) {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="seal px-2.5 py-1 text-xs">天龍八部 v6.0 PRO</span>
+          <span className="seal px-2.5 py-1 text-xs">天龍八部 v6.1 PRO</span>
           <span className="text-xs tracking-[0.2em] text-[#f0c766] uppercase hidden sm:inline">
-            Cân Bằng Đấu Trường Solo 1v1 • 10 Đại Cao Thủ
+            Cân Bằng Đồng Bộ 10 Đại Cao Thủ • Solo 1v1 &amp; Boss
           </span>
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">

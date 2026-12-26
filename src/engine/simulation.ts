@@ -223,7 +223,7 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
   if (u.dead) return;
   const foes = u.team === 'player' ? world.enemies : world.player ? [world.player] : [];
 
-  // 1. HƯ TRÚC [E]: 3 Orbiting Yin-Yang Orbs — intercept enemy projectiles & slash nearby foes!
+  // 1. HƯ TRÚC [E]: 3 Orbiting Yin-Yang Orbs — intercept enemy projectiles (0.42s ICD in PvP to avoid hard-countering ranged) & slash nearby foes!
   if (u.orbitOrbsTimer && u.orbitOrbsTimer > 0) {
     const orbR = 104;
     for (let k = 0; k < 3; k++) {
@@ -231,14 +231,18 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
       const ox = u.x + Math.cos(a) * orbR;
       const oy = u.y + Math.sin(a) * orbR * 0.62;
       // Intercept non-ult enemy projectiles passing near an orbiting Yin-Yang orb
-      for (let pi = world.projectiles.length - 1; pi >= 0; pi--) {
-        const pr = world.projectiles[pi];
-        if (pr.team === u.team || pr.isUlt || pr.kind === 'dragon_ult') continue;
-        if (dist2D(ox, oy, pr.x, pr.y) <= 38 + pr.radius) {
-          world.projectiles.splice(pi, 1);
-          AudioFX.play('ht_w');
-          spawnEffect(world, { kind: 'shockwave', x: ox, y: oy, r0: 8, r1: 58, color: '#7cf7dc', width: 7, dur: 0.25 });
-          spawnFloater(world, ox, oy - 12, '☯ CHẶN ĐẠN!', '#8efae2', 14);
+      if (!u.isPvp || (u.orbitBlockUntil ?? 0) <= world.time) {
+        for (let pi = world.projectiles.length - 1; pi >= 0; pi--) {
+          const pr = world.projectiles[pi];
+          if (pr.team === u.team || pr.isUlt || pr.kind === 'dragon_ult') continue;
+          if (dist2D(ox, oy, pr.x, pr.y) <= 38 + pr.radius) {
+            world.projectiles.splice(pi, 1);
+            if (u.isPvp) u.orbitBlockUntil = world.time + 0.3;
+            AudioFX.play('ht_w');
+            spawnEffect(world, { kind: 'shockwave', x: ox, y: oy, r0: 8, r1: 58, color: '#7cf7dc', width: 7, dur: 0.25 });
+            spawnFloater(world, ox, oy - 12, '☯ CHẶN ĐẠN!', '#8efae2', 14);
+            if (u.isPvp) break;
+          }
         }
       }
     }
@@ -249,7 +253,7 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
         const e = foes[i];
         if (e.dead) continue;
         if (dist2D(u.x, u.y, e.x, e.y) <= 135 + e.radius) {
-          dealDamage(world, save, cb, u, e, u.atk * 0.36, {
+          dealDamage(world, save, cb, u, e, u.atk * 0.42, {
             applyIce: true,
             iceCount: 1,
             color: '#7cf5e0',
@@ -269,7 +273,7 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
         const e = foes[i];
         if (e.dead) continue;
         if (dist2D(u.x, u.y, e.x, e.y) <= 165 + e.radius) {
-          dealDamage(world, save, cb, u, e, u.atk * 0.38, {
+          dealDamage(world, save, cb, u, e, u.atk * 0.45, {
             color: '#ffae38',
             silent: true,
           });
@@ -303,7 +307,7 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
           vy: Math.sin(a) * 820,
           radius: 30,
           bladeR: 38,
-          dmg: Math.round(u.atk * 0.56),
+          dmg: Math.round(u.atk * 0.68),
           color: '#ff7d24',
           lightR: 80,
           life: 0.72,
@@ -325,17 +329,17 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
     } else {
       u.venomTetherTimer -= dt;
       u.venomTetherTick = (u.venomTetherTick || 0) + dt;
-      if (u.venomTetherTick >= 0.55) {
+      if (u.venomTetherTick >= 0.56) {
         u.venomTetherTick = 0;
         tgt.slowTimer = Math.max(tgt.slowTimer, 1.0);
-        const dealt = dealDamage(world, save, cb, u, tgt, u.atk * 0.36, {
+        const dealt = dealDamage(world, save, cb, u, tgt, u.atk * 0.33, {
           applyVenom: true,
           venomCount: 1,
           color: '#5cf7cc',
           silent: true,
         });
         if (dealt > 0) {
-          u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * (u.isPvp ? 0.2 : 0.25)));
+          u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * (u.isPvp ? 0.19 : 0.24)));
         }
       }
       if (u.venomTetherTimer <= 0) {
@@ -343,8 +347,8 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
         if (!tgt.dead) {
           AudioFX.play('ht_e');
           spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: tgt.x, y: tgt.y, dur: 0.85 });
-          dealDamage(world, save, cb, u, tgt, u.atk * 0.76, {
-            freeze: 0.8,
+          dealDamage(world, save, cb, u, tgt, u.atk * 0.7, {
+            freeze: 0.62,
             applyVenom: true,
             venomCount: 1,
             color: '#6effd2',
@@ -422,7 +426,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
               vx: Math.cos(ra) * 1050,
               vy: Math.sin(ra) * 1050,
               radius: 15,
-              dmg: Math.round(p.owner.atk * 0.4),
+              dmg: Math.round(p.owner.atk * 0.5),
               color: refCols[r],
               len: 66,
               width: 10,
@@ -516,7 +520,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
       }
       if (p.isWormUlt) {
         p.fireTimer = (p.fireTimer || 0) + dt;
-        if (p.fireTimer >= 0.24) {
+        if (p.fireTimer >= 0.28) {
           p.fireTimer = 0;
           spawnDecal(world, {
             kind: 'venom_frost_pool',
@@ -524,9 +528,9 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
             owner: p.owner,
             x: p.x,
             y: p.y,
-            radius: 54,
-            dur: 2.0,
-            tickRate: 0.55,
+            radius: 53,
+            dur: 1.9,
+            tickRate: 0.58,
           });
         }
       }
@@ -615,7 +619,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           p.owner = tgt;
           p.vx = -p.vx * 1.24;
           p.vy = -p.vy * 1.24;
-          const refMult = tgt.isPvp ? 1.25 : tgt.team === 'player' ? 1.85 : 0.35;
+          const refMult = tgt.isPvp ? 1.05 : tgt.team === 'player' ? 1.68 : 0.35;
           p.dmg = Math.round(p.dmg * refMult);
           p.color = tgt.def.id === 'mo_dung_phuc' ? '#a8c4ff' : tgt.team === 'player' ? '#6ef7cc' : '#a8c8ff';
           p.hitSet.clear();
@@ -623,8 +627,8 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           if (tgt.def.id === 'mo_dung_phuc') {
             tgt.starStacks = Math.min(3, (tgt.starStacks || 0) + 1);
             tgt.cds[0] = Math.max(0, tgt.cds[0] - 0.8);
-            const cap = tgt.isPvp ? 820 : 1600;
-            tgt.reflectDamageStored = Math.min(cap, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.35));
+            const cap = tgt.isPvp ? 400 : 920;
+            tgt.reflectDamageStored = Math.min(cap, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.3));
           }
           if (!tgt.lastReflectPop || world.time - tgt.lastReflectPop > 0.45) {
             tgt.lastReflectPop = world.time;
@@ -644,7 +648,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
         }
         p.hitSet.add(tgt.uid);
         const dealt = dealDamage(world, save, cb, p.owner, tgt, p.dmg, {
-          basic: p.kind === 'aa_bolt' && !p.reflected,
+          basic: (p.kind === 'aa_bolt' || (p.kind === 'ice_talisman' && !p.boomerang)) && !p.reflected,
           crit: !!p.forceCrit,
           applyDragon: p.applyDragon,
           dragonCount: p.dragonCount || 1,
@@ -740,7 +744,7 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
         foes.forEach((e) => {
           if (!e.dead && dist2D(d.x, d.y, e.x, e.y) <= 138 + e.radius) {
             e.slowTimer = Math.max(e.slowTimer, 1.4);
-            dealDamage(world, save, cb, owner, e, owner.atk * 0.65, { color: '#78f0ff' });
+            dealDamage(world, save, cb, owner, e, owner.atk * 0.8, { color: '#78f0ff' });
           }
         });
       }
@@ -811,7 +815,7 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
               vx: Math.cos(a) * 980,
               vy: Math.sin(a) * 980,
               radius: 15,
-              dmg: Math.round(owner.atk * 0.4),
+              dmg: Math.round(owner.atk * 0.5),
               color: '#64ebff',
               len: 64,
               width: 10,
@@ -830,7 +834,7 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
           if (e.dead) return;
           if (dist2D(d.x, d.y, e.x, e.y) <= d.radius + e.radius * 0.7) {
             if (d.kind === 'blackhole') {
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.3, { color: '#78e8ff', silent: true });
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.36, { color: '#78e8ff', silent: true });
               spawnEffect(world, { kind: 'pull_tether', x1: e.x, y1: e.y, x2: owner.x, y2: owner.y, color: '#68ecff', dur: 0.25 });
               if (!owner.dead) {
                 owner.hp = Math.min(owner.maxHp, owner.hp + (owner.isPvp ? 14 : 20));
@@ -838,14 +842,14 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
               }
             } else if (d.kind === 'crater' && owner.def.id === 'tieu_phong') {
               e.slowTimer = Math.max(e.slowTimer, 0.9);
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.22, { color: '#ff9638', silent: true, noCrit: true });
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.2, { color: '#ff9638', silent: true, noCrit: true });
             } else if (d.kind === 'fire_pool') {
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.2, { color: '#ff8a38', silent: true, noCrit: true });
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.25, { color: '#ff8a38', silent: true, noCrit: true });
             } else if (d.kind === 'poison_pool') {
               dealDamage(world, save, cb, owner, e, owner.atk * 0.32, { color: '#58f092', silent: true, noCrit: true });
             } else if (d.kind === 'venom_frost_pool') {
               e.slowTimer = Math.max(e.slowTimer, 1.0);
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.28, {
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.22, {
                 applyVenom: owner.def.id === 'du_than_chi',
                 venomCount: 1,
                 color: '#5cf7cc',

@@ -1220,7 +1220,7 @@ export class GameController {
           passiveText = `☸ PHÁP TƯỚNG MINH VƯƠNG (${hero.dharmaFormTimer.toFixed(1)}s): 3 Đại Pháp Luân tự xả Hỏa Đao & giảm 35% hồi chiêu Q/W/E!`;
         } else {
           const nextEmp = 3 - (hero.shaolinCount % 3);
-          passiveText = `72 Tuyệt Kỹ: ${art.name} (${art.hanzi}) • Còn ${nextEmp} chiêu cường hóa +26% & -1.3s hồi chiêu!`;
+          passiveText = `72 Tuyệt Kỹ: ${art.name} (${art.hanzi}) • Còn ${nextEmp} chiêu cường hóa +30% & -1.4s hồi chiêu!`;
         }
       } else if (hero.def.id === 'hu_truc' && hero.orbitOrbsTimer && hero.orbitOrbsTimer > 0) {
         passiveText = `☯ TAM CHÂU ÂM DƯƠNG (${hero.orbitOrbsTimer.toFixed(1)}s): Tự động chắn tiêu hủy đạn địch & tích Sinh Tử Phù!`;
@@ -1236,29 +1236,29 @@ export class GameController {
         }
       } else if (hero.def.id === 'tieu_phong') {
         const missPct = Math.min(80, Math.max(0, Math.round((1 - hero.hp / Math.max(1, hero.maxHp)) * 100)));
-        const bonusDmg = Math.round(missPct * (hero.isPvp ? 0.25 : 0.3));
-        const bonusVamp = Math.round(missPct * (hero.isPvp ? 0.14 : 0.19));
+        const bonusDmg = Math.round(missPct * (hero.isPvp ? 0.195 : 0.25));
+        const bonusVamp = Math.round(missPct * (hero.isPvp ? 0.09 : 0.15));
         if (hero.dragonRageTimer && hero.dragonRageTimer > 0) {
           passiveText = `🔥 LONG THẦN BỘC PHÁT (${hero.dragonRageTimer.toFixed(1)}s): +25% Tốc Chạy • Giảm 35% hồi [Q] • Hào Khí +${bonusDmg}% ST / +${bonusVamp}% Hút Máu!`;
         } else if (hero.tpQWindow && hero.tpQWindow > 0 && hero.tpQStage) {
           const stName = hero.tpQStage === 1 ? 'II. Song Long Thủ Thủy' : 'III. Kháng Long Hữu Hối';
           passiveText = `🐉 TAM LIÊN THỨC (${hero.tpQWindow.toFixed(1)}s): Bấm [Q] ra ${stName}! • Hào Khí +${bonusDmg}% ST / +${bonusVamp}% Hút Máu`;
         } else if (missPct >= 10) {
-          passiveText = `🔥 HÀO KHÍ BẤT KHUẤT: Đang nhận +${bonusDmg}% Sát Thương & +${bonusVamp}% Hút Máu • 3 đòn nổ Long Hồn hồi 4.2% HP!`;
+          passiveText = `🔥 HÀO KHÍ BẤT KHUẤT: Đang nhận +${bonusDmg}% Sát Thương & +${bonusVamp}% Hút Máu • 3 đòn nổ Long Hồn hồi 2.6% HP!`;
         }
       } else if (hero.def.id === 'mo_dung_phuc') {
         const st = hero.starStacks || 0;
-        const retPct = hero.isPvp ? '100%' : '125%';
+        const retPct = hero.isPvp ? '80%' : '112%';
         passiveText = `✦ Tinh Di Kiếm Ý: ${st}/3 Ấn Tinh Quang${st === 2 ? ' — ĐÒN KẾ PHÓNG HÀN TINH XUYÊN GIÁP!' : ` • Phản kính [E] trả ${retPct} sát thương chặn được!`}`;
       } else if (hero.def.id === 'du_than_chi') {
-        const vampTxt = hero.isPvp ? '13%' : '16%';
-        const wormVampTxt = hero.isPvp ? '14%' : '18%';
+        const vampTxt = hero.isPvp ? '10.5%' : '13.5%';
+        const wormVampTxt = hero.isPvp ? '12%' : '15.5%';
         if (hero.giantTimer && hero.giantTimer > 0) {
           passiveText = `🦂 BĂNG TẰM VƯƠNG KHỔNG LỒ HÓA (${hero.giantTimer.toFixed(1)}s): Đàn 6 Băng Tằm truy sát hút ${wormVampTxt} Máu!`;
         } else if (hero.berserkTimer && hero.berserkTimer > 0) {
-          passiveText = `🛡 DỊCH CÂN CUỒNG HUYẾT (${hero.berserkTimer.toFixed(1)}s): +35% Tốc Đánh chém lan độc & hút ${vampTxt} Máu!`;
+          passiveText = `🛡 DỊCH CÂN CUỒNG HUYẾT (${hero.berserkTimer.toFixed(1)}s): +28% Tốc Đánh chém lan độc & hút ${vampTxt} Máu!`;
         } else if (hero.empNextAA) {
-          passiveText = '🛡 DỊCH CÂN CƯỜNG HÓA SẴN SÀNG! Đòn đánh kế tiếp gây +32% ST & 2 tầng Băng Tằm Hàn Độc!';
+          passiveText = '🛡 DỊCH CÂN CƯỜNG HÓA SẴN SÀNG! Đòn đánh kế tiếp gây +24% ST & 2 tầng Băng Tằm Hàn Độc!';
         }
       }
       if (hero.def.id === 'tieu_vien_son') {

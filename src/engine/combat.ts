@@ -163,42 +163,46 @@ export function dealDamage(
     crit = true;
   }
 
-  // Tiêu Phong Hào Khí Bất Khuất: lower HP -> up to +24% damage & +15% lifesteal (balanced bruiser scaling)
+  // Tiêu Phong Hào Khí Bất Khuất: lower HP -> up to +16% PvP / +20% PvE damage & +7.5% PvP / +12% PvE lifesteal
   let tpMissingRatio = 0;
   if (attacker && attacker.def.id === 'tieu_phong') {
     tpMissingRatio = Math.min(0.8, Math.max(0, 1 - attacker.hp / Math.max(1, attacker.maxHp)));
-    mult *= 1 + tpMissingRatio * (isPvpHit ? 0.25 : 0.30);
+    mult *= 1 + tpMissingRatio * (isPvpHit ? 0.195 : 0.25);
   }
 
-  // Only confirmed basic hits advance the new styles. Delayed strikes never proc themselves.
+  // Only confirmed basic hits advance the style passives. Delayed strikes never proc themselves.
   if (attacker && opts.basic && !attacker.dead) {
     const id = attacker.def.id;
     const reduce = (index: number, sec: number) => {
       attacker.cds[index] = Math.max(0, attacker.cds[index] - sec);
     };
+    if (id === 'hu_truc' && target.iceStacks > 0) {
+      mult *= 1 + 0.045 * Math.min(5, target.iceStacks);
+    }
     if (id === 'mo_dung_bac' && target.swallow && target.swallow.until > world.time) {
-      mult *= 1 + 0.32 * target.swallow.count;
-      reduce(0, 0.36);
+      mult *= 1 + 0.26 * target.swallow.count;
+      reduce(0, 0.32);
     }
     if (id === 'tieu_vien_son') {
       attacker.ironHits = ((attacker.ironHits ?? 0) + 1) % 3;
       if (!attacker.ironHits) {
-        mult *= 2.55;
-        reduce(1, 1.45);
-        attacker.hp = Math.min(attacker.maxHp, attacker.hp + Math.round(attacker.maxHp * 0.04));
+        mult *= 1.85;
+        reduce(1, 0.96);
+        const healAmt = Math.round(attacker.maxHp * 0.0255 * (isPvpHit ? 0.72 : 1));
+        attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
         spawnEffect(world, {kind: 'art', text: 'fracture', x: target.x, y: target.y, radius: 92, dur: 0.38, color: '#ff8432'});
       }
     }
     if (id === 'thien_son_dong_lao' && target.petals && target.petals.until > world.time) {
-      mult *= 1 + 0.19 * target.petals.count;
-      reduce(2, 0.42);
-      target.slowTimer = Math.max(target.slowTimer, 0.7);
+      mult *= 1 + 0.15 * target.petals.count;
+      reduce(2, 0.35);
+      target.slowTimer = Math.max(target.slowTimer, 0.65);
     }
     if (id === 'ly_thu_thuy') {
       const echo = attacker.mirror;
       if (echo && echo.until > world.time && dist2D(echo.x,echo.y,target.x,target.y) < 480) {
-        mult *= 1.8;
-        reduce(0, 0.28);
+        mult *= 1.53;
+        reduce(0, 0.27);
         spawnEffect(world, {kind:'art', text:'mirror_cut', x:echo.x,y:echo.y,x2:target.x,y2:target.y,
           angle: angleTo(echo.x,echo.y,target.x,target.y), radius:22, color:'#68dccc',dur:0.22});
       }
@@ -224,11 +228,11 @@ export function dealDamage(
   let dmg = Math.round(rawDmg * mult);
   if (target.team === 'player' && world.mode === 'demo') dmg = Math.round(dmg * 0.4);
 
-  // Mộ Dung Phục Đẩu Chuyển Tinh Di Counter-Stance: absorbs 55% incoming dmg to unleash back!
+  // Mộ Dung Phục Đẩu Chuyển Tinh Di Counter-Stance: absorbs 41% incoming dmg to unleash back!
   if (target.def.id === 'mo_dung_phuc' && target.reflectTimer > 0 && !opts.ignoreInvuln) {
-    const absorbed = Math.round(dmg * 0.55);
+    const absorbed = Math.round(dmg * 0.41);
     dmg = Math.max(1, dmg - absorbed);
-    const storeCap = target.isPvp ? 820 : 1600;
+    const storeCap = target.isPvp ? 400 : 920;
     target.reflectDamageStored = Math.min(storeCap, (target.reflectDamageStored || 0) + absorbed);
     spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 72, color: '#b4ceff', width: 7, dur: 0.24 });
   }
@@ -266,20 +270,24 @@ export function dealDamage(
   if (attacker && (attacker.team === 'player' || attacker.isPvp)) {
     if (attacker === world.player) world.dmgDealt += dmg;
     const baseVamp = attacker.isPvp ? 0.03 : getMeridianStats(save).omnivamp;
-    const vampRate = baseVamp + tpMissingRatio * (isPvpHit ? 0.14 : 0.19);
+    const vampRate = baseVamp + tpMissingRatio * (isPvpHit ? 0.09 : 0.15);
     const vamp = Math.round(dmg * vampRate);
     if (vamp > 0 && attacker.hp < attacker.maxHp) {
       attacker.hp = Math.min(attacker.maxHp, attacker.hp + vamp);
     }
 
-    // Tiêu Phong Long Ấn (3-stack True Damage Explosion + 4.2% MaxHP Heal)
+    // Tiêu Phong Long Ấn (3-stack True Damage Explosion + 2.6% MaxHP Heal; fair ICD curbs DPS inflation)
     if (attacker.def.id === 'tieu_phong' && opts.applyDragon && !target.dead) {
       target.dragonStacks = (target.dragonStacks || 0) + (opts.dragonCount || 1);
+      if ((target.dragonBurstUntil ?? 0) > world.time) {
+        target.dragonStacks = Math.min(2, target.dragonStacks);
+      }
       if (target.dragonStacks >= 3) {
+        target.dragonBurstUntil = world.time + (isPvpHit ? 1.38 : 1.05);
         target.dragonStacks = 0;
-        const burst = Math.round((attacker.atk * 1.28 + Math.min(200, target.maxHp * 0.022)) * (isPvpHit ? 0.88 : 1));
+        const burst = Math.round((attacker.atk * 0.84 + Math.min(125, target.maxHp * 0.015)) * (isPvpHit ? 0.88 : 1));
         target.hp = Math.max(0, target.hp - burst);
-        const healAmt = Math.round(attacker.maxHp * 0.042 * pvpHealMult);
+        const healAmt = Math.round(attacker.maxHp * 0.026 * pvpHealMult);
         attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
         AudioFX.play('crit');
         spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 118, color: '#ffcf48', width: 14, dur: 0.36 });
@@ -296,12 +304,16 @@ export function dealDamage(
       target.slowTimer = Math.max(target.slowTimer, 2.4);
     }
 
-    // Mộ Dung Phục Tinh Di Kiếm Ý (3-stack Starlight Armor-Pierce + 18 Qi + Speed Burst)
+    // Mộ Dung Phục Tinh Di Kiếm Ý (3-stack Starlight Armor-Pierce + 18 Qi + Speed Burst; 1.3s PvP ICD)
     if (attacker.def.id === 'mo_dung_phuc' && opts.applyStar && !target.dead) {
       attacker.starStacks = (attacker.starStacks || 0) + 1;
+      if ((attacker.starBurstUntil ?? 0) > world.time) {
+        attacker.starStacks = Math.min(2, attacker.starStacks);
+      }
       if (attacker.starStacks >= 3) {
+        attacker.starBurstUntil = world.time + (isPvpHit ? 1.3 : 1.0);
         attacker.starStacks = 0;
-        const burst = Math.round((attacker.atk * 1.28 + Math.min(180, target.maxHp * 0.02)) * (isPvpHit ? 0.88 : 1));
+        const burst = Math.round((attacker.atk * 0.8 + Math.min(115, target.maxHp * 0.014)) * (isPvpHit ? 0.88 : 1));
         target.hp = Math.max(0, target.hp - burst);
         attacker.qi = Math.min(attacker.maxQi, attacker.qi + 18);
         attacker.speedBoostTimer = Math.max(attacker.speedBoostTimer, 1.35);
@@ -313,27 +325,25 @@ export function dealDamage(
       }
     }
 
-    // Du Thản Chi Băng Tằm Độc Sương (4-stack Frost-Venom Detonation + Freeze + 4.2% MaxHP Heal)
+    // Du Thản Chi Băng Tằm Độc Sương (4-stack Frost-Venom Detonation + Freeze + 3.2% MaxHP Heal; fair ICD prevents perma-freeze)
     if (attacker.def.id === 'du_than_chi' && opts.applyVenom && !target.dead) {
       target.venomStacks = (target.venomStacks || 0) + (opts.venomCount || 1);
       target.venomTimer = 6.2;
-      target.slowTimer = Math.max(target.slowTimer, 2.2);
-      // Multiple worms can arrive on the same frame. Preserve excess pressure
-      // as stacks, but leave a window to act between frost detonations.
-      if (target.isPvp && (target.venomBurstUntil ?? 0) > world.time) {
+      target.slowTimer = Math.max(target.slowTimer, 2.0);
+      if ((target.venomBurstUntil ?? 0) > world.time) {
         target.venomStacks = Math.min(3, target.venomStacks);
       }
       if (target.venomStacks >= 4) {
-        if (target.isPvp) target.venomBurstUntil = world.time + 1.08;
+        target.venomBurstUntil = world.time + (isPvpHit ? 2.15 : 1.65);
         target.venomStacks = 0;
-        const burst = Math.round((attacker.atk * 1.25 + Math.min(190, target.maxHp * 0.022)) * (isPvpHit ? 0.88 : 1));
+        const burst = Math.round((attacker.atk * 1.04 + Math.min(150, target.maxHp * 0.017)) * (isPvpHit ? 0.88 : 1));
         target.hp = Math.max(0, target.hp - burst);
-        const passiveFrz = target.isBoss ? 0.6 : target.isPvp ? (target.ccTenacityTimer && target.ccTenacityTimer > 0 ? 0.42 : 0.65) : 1.05;
+        const passiveFrz = target.isBoss ? 0.55 : target.isPvp ? (target.ccTenacityTimer && target.ccTenacityTimer > 0 ? 0.38 : 0.58) : 0.85;
         if (!(target.unstoppableTimer && target.unstoppableTimer > 0)) {
           target.freezeTimer = Math.max(target.freezeTimer, passiveFrz);
-          if (target.isPvp) target.ccTenacityTimer = Math.max(target.ccTenacityTimer || 0, passiveFrz + 2.2);
+          if (target.isPvp) target.ccTenacityTimer = Math.max(target.ccTenacityTimer || 0, passiveFrz + 2.25);
         }
-        const healAmt = Math.round(attacker.maxHp * 0.042 * pvpHealMult);
+        const healAmt = Math.round(attacker.maxHp * 0.032 * pvpHealMult);
         attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
         AudioFX.play('ht_e');
         spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: target.x, y: target.y, dur: 0.95 });
@@ -444,7 +454,7 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
   u.facing = angleTo(u.x, u.y, target.x, target.y);
   u.attackAnim = 1.0;
   const isBerserk = !!(u.berserkTimer && u.berserkTimer > 0);
-  u.aaTimer = isBerserk ? u.aaCd * 0.65 : u.aaCd;
+  u.aaTimer = isBerserk ? u.aaCd * 0.73 : u.aaCd;
   AudioFX.play('aa');
 
   const isPlayer = u.team === 'player';
@@ -486,7 +496,7 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
           )
         );
         if (diff <= (isBerserk ? 1.55 : 1.25) || d < 75) {
-          const dealt = dealDamage(world, save, cb, u, t, empDtc ? u.atk * 1.32 : isBerserk ? u.atk * 1.12 : u.atk, {
+          const dealt = dealDamage(world, save, cb, u, t, empDtc ? u.atk * 1.24 : isBerserk ? u.atk * 1.03 : u.atk, {
             basic: true,
             applyDragon: id === 'tieu_phong',
             applyIce: id === 'hu_truc',
@@ -496,7 +506,7 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
             color: isBerserk ? '#7efad0' : undefined,
           });
           if (isBerserk && dealt > 0 && !u.dead) {
-            const ls = u.isPvp ? 0.13 : 0.16;
+            const ls = u.isPvp ? 0.105 : 0.135;
             u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * ls));
           }
         }
@@ -543,8 +553,8 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
     if ((isPlayer || u.isPvp) && id === 'doan_du' && u.empNextAA) {
       u.empNextAA = false;
       u.cds[0] = Math.max(0, u.cds[0] - 0.5);
-      fireBolt(-0.07, 0.75, '#ff6274');
-      fireBolt(0.07, 0.75, '#5ce4ff');
+      fireBolt(-0.07, 0.85, '#ff6274');
+      fireBolt(0.07, 0.85, '#5ce4ff');
       AudioFX.play('sword');
     } else {
       fireBolt(0, 1.0, u.def.col.aura);

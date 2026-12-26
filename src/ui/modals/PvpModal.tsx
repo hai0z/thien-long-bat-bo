@@ -101,7 +101,7 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
     lobby.tab === 'local' ? (localPreviewSlot === 1 ? lobby.localP1Hero : lobby.localP2Hero) : lobby.myHero;
 
   return (
-    <ModalShell seal="SOLO PVP 1V1" title="Luận Kiếm So Trình — Cân Bằng Đấu Trường v6.0" qi={qi}>
+    <ModalShell seal="SOLO PVP 1V1" title="Luận Kiếm So Trình — Cân Bằng 10 Cao Thủ v6.1" qi={qi}>
       {/* Tabs */}
       <div className="grid grid-cols-3 gap-2">
         {tabs.map((t) => (
@@ -145,7 +145,7 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
             BO{lobby.bestOf}
             {lobby.connected && lobby.pingMs > 0 ? ` • ${lobby.pingMs}ms` : ''}
           </div>
-          <div className="text-[9px] text-[#7cf5c4] font-bold">⚖ Chuẩn Solo v6.0</div>
+          <div className="text-[9px] text-[#7cf5c4] font-bold">⚖ Chuẩn Solo v6.1</div>
         </div>
 
         <div className="flex items-center gap-2.5 min-w-0 text-right">
