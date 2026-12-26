@@ -55,7 +55,7 @@ export function updateBossAI(world: WorldState, save: SaveData, cb: BossAiCallba
     cb.onAnnounce(
       'BỘC PHÁT CÔNG LỰC • GIAI ĐOẠN 2 (70%)',
       `${b.name.toUpperCase()} BẬT KHIÊN HỘ THỂ!`,
-      'Đọc thế tụ khí trên thân Boss • Canh [C] Hóa Giải!',
+      'Đọc thế tụ khí trên thân Boss • Canh [D] Tốc Biến Hoàn Hảo!',
       2.1
     );
     const bt = BOSS_BANTER[b.def.id];
@@ -86,7 +86,7 @@ export function updateBossAI(world: WorldState, save: SaveData, cb: BossAiCallba
     cb.onAnnounce(
       'TUYỆT MỆNH BẠO PHÁT • GIAI ĐOẠN 3 (35%)',
       `${b.name.toUpperCase()} CUỒNG NỘ TUYỆT HỌC!`,
-      'Chiêu liên hoàn không báo trước — Hóa Giải [C] & Tốc Biến [D]!',
+      'Chiêu liên hoàn không báo trước — Canh [D / Space] Tốc Biến né đòn!',
       2.3
     );
     const bt = BOSS_BANTER[b.def.id];

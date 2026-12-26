@@ -16,7 +16,7 @@ import type {
 } from '../types/game';
 import { type CombatCallbacks, performBasicAttack } from './combat';
 import { angleTo, clamp, dist2D, lerp } from './math';
-import { type SkillContext, castFlash, castHeal, castParry, castSkill } from './skills';
+import { type SkillContext, castFlash, castHeal, castSkill } from './skills';
 import { findEnemyAt, updateEffectsAndParticles } from './simulation';
 import { addScreenJuice, clearArenaEntities, createUnit, initAmbientWeather, spawnEffect, spawnFloater } from './world';
 
@@ -344,7 +344,6 @@ export class PvpManager {
         } else if (msg.type === 'act' && p1) {
           const aim = { x: Number(msg.wx) || p1.x, y: Number(msg.wy) || p1.y };
           if (msg.action === 'skill') castSkill(skillCtx, p2, Number(msg.idx) || 0, false, aim);
-          else if (msg.action === 'parry') castParry(skillCtx, p2);
           else if (msg.action === 'flash') castFlash(skillCtx, p2, aim);
           else if (msg.action === 'heal') castHeal(skillCtx, p2);
         }
@@ -595,8 +594,8 @@ export class PvpManager {
       `SOLO 1V1 • HIỆP ${world.pvp.round} / BO${world.pvp.bestOf}`,
       `${world.pvp.p1Name.toUpperCase()} VS ${world.pvp.p2Name.toUpperCase()}`,
       world.pvp.mode === 'local'
-        ? 'P1: Chuột + QWER/C/D/F  •  P2: Mũi Tên + H (Đánh) + JKLU / O / I / P'
-        : 'So trình thực chiến — canh [C] Hóa Giải & [D] Tốc Biến Hoàn Hảo!',
+        ? 'P1: Chuột + QWER / D / F  •  P2: Mũi Tên + JKLU / I / P (Tự Đánh Bật sẵn)'
+        : 'So trình thực chiến — canh [D / Space] Tốc Biến Hoàn Hảo & [F] Hồi Máu!',
       2.1
     );
     this.hooks.onUiChange();

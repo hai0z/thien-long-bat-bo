@@ -15,9 +15,9 @@ export function TitleScreen({ snap }: TitleScreenProps) {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="seal px-2.5 py-1 text-xs">天龍八部 v5.5 PRO</span>
+          <span className="seal px-2.5 py-1 text-xs">天龍八部 v5.6 PRO</span>
           <span className="text-xs tracking-[0.2em] text-[#f0c766] uppercase hidden sm:inline">
-            6 Đại Cao Thủ • Studio Reverb Audio • PixiJS WebGL Bloom
+            6 Đại Cao Thủ • Âm Thanh Cổ Trang Sắc Nét • PixiJS WebGL Bloom
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -28,7 +28,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
             type="button"
             onClick={() => gameController.toggleAudio()}
             className="wx-btn wx-btn-gold !py-1.5 !px-3 text-xs"
-            title="Âm thanh phòng thu luôn bật — bấm để đổi To / Vừa"
+            title="Âm thanh cổ trang luôn bật — bấm để đổi To / Vừa"
           >
             {snap.audioHigh ? '♫ Âm Thanh: To' : '♫ Âm Thanh: Vừa'}
           </button>
@@ -40,7 +40,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="seal px-2 py-0.5 text-xs">MỚI: MỘ DUNG PHỤC &amp; DU THẢN CHI</span>
             <span className="text-xs text-[#7ce3ff] tracking-widest font-bold">
-              6 TƯỚNG • STUDIO AUDIO • HÓA GIẢI [C] • SOLO PVP ONLINE
+              6 TƯỚNG • ÂM THANH SẮC NÉT • TỐC BIẾN [D] • SOLO PVP ONLINE
             </span>
           </div>
           <h1
@@ -55,10 +55,10 @@ export function TitleScreen({ snap }: TitleScreenProps) {
             Võ Lâm Huyền Thoại • Luận Kiếm Đỉnh Cao
           </div>
           <p className="text-xs sm:text-sm text-[#e0d5be] leading-relaxed m-0 pt-1">
-            Phiên bản <strong>v5.5 PRO</strong> trang bị <strong>âm thanh phòng thu Convolver Reverb Stereo</strong>{' '}
-            (Đàn Tranh, Sáo Trúc, Dây Kéo &amp; Trống Trận biến đổi theo nhịp chiến đấu) cùng 2 tướng mới cực cháy:{' '}
-            <strong>Mộ Dung Phục</strong> (<em>Đẩu Chuyển Tinh Di • Cửu Thiên Tinh Trận</em>) &amp;{' '}
-            <strong>Du Thản Chi</strong> (<em>Mặt Nạ Sắt • Băng Tằm Hàn Độc • Dịch Cân Kinh</em>)!
+            Phiên bản <strong>v5.6 PRO</strong> tối ưu <strong>âm thanh cổ trang sắc nét, êm mượt</strong> (Đàn Tranh,
+            Sáo Trúc &amp; Trống Trận không giật rè), giao diện chiến đấu gọn chuẩn LoL (<code>Q W E R • D F</code>)
+            cùng 2 tướng mới cực cháy: <strong>Mộ Dung Phục</strong> (<em>Đẩu Chuyển Tinh Di • Cửu Thiên Tinh Trận</em>
+            ) &amp; <strong>Du Thản Chi</strong> (<em>Mặt Nạ Sắt • Băng Tằm Hàn Độc • Dịch Cân Kinh</em>)!
           </p>
         </div>
 
@@ -105,14 +105,13 @@ export function TitleScreen({ snap }: TitleScreenProps) {
             <strong className="text-[#ffe28a]">Q • W • E • R</strong> Tuyệt học (0ms trễ)
           </div>
           <div>
-            <strong className="text-[#ffcf66]">C / Shift</strong> Hóa Giải Phản Đòn
-          </div>
-          <div>
             <strong className="text-[#ffe28a]">D / Space</strong> Tốc Biến Hoàn Hảo
           </div>
           <div>
-            <strong className="text-[#7cf5c4]">F</strong> Hồi Máu • <strong className="text-[#ffbe85]">1/2/3</strong>{' '}
-            Đổi Tướng
+            <strong className="text-[#7cf5c4]">F</strong> Hồi Máu &amp; Tăng Tốc
+          </div>
+          <div>
+            <strong className="text-[#ffbe85]">1 / 2 / 3</strong> Đổi Tướng Tam Huynh Đệ
           </div>
         </div>
       </div>
@@ -123,7 +122,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
           <strong>Cưu Ma Trí (72 Tuyệt Kỹ Thiếu Lâm)</strong>
         </span>
         <span className="hidden sm:inline">
-          Bí kíp: Canh đúng khoảnh khắc Boss tụ khí để bấm C Hóa Giải hoặc D Tốc Biến!
+          Bí kíp: Canh đúng khoảnh khắc Boss tụ khí để bấm D / Space Tốc Biến Hoàn Hảo (+40% ST)!
         </span>
       </div>
     </div>

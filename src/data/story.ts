@@ -90,7 +90,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
         mood: 'QUYẾT TÂM',
         speaker: 'Đoàn Dự',
         role: 'Lục Mạch Thần Kiếm • Lăng Ba Vi Bộ',
-        text: '“Tuy tại hạ vốn chẳng muốn động thủ, nhưng tuyệt không thể để ngài làm loạn Thiên Long Tự! Hãy quan sát thế tụ khí của Minh Vương — không có vòng báo trước nào đâu, phải tự căn Lăng Ba [W] và Hóa Giải [C]!”',
+        text: '“Tuy tại hạ vốn chẳng muốn động thủ, nhưng tuyệt không thể để ngài làm loạn Thiên Long Tự! Hãy quan sát thế tụ khí của Minh Vương — không có vòng báo trước nào đâu, phải tự căn Lăng Ba [W] và Tốc Biến [D]!”',
         choices: [
           {
             label: 'Thúc giục Lục Mạch Kiếm Ý (Giảm ngay hồi chiêu R xuống 3.5s & +12% sát thương!)',
@@ -159,7 +159,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
         mood: 'CUỒNG NỘ',
         speaker: 'Tiêu Phong',
         role: 'Bắc Kiều Phong',
-        text: '“Hay lắm! Cho dù cả thiên hạ quay lưng, Tiêu Phong ta cũng lấy một đôi thiết chưởng mở đường máu! Cầm Long Công [W] phá giáp, Hóa Giải [C] chặn Nhất Dương Chỉ — LÊN ĐI!”',
+        text: '“Hay lắm! Cho dù cả thiên hạ quay lưng, Tiêu Phong ta cũng lấy một đôi thiết chưởng mở đường máu! Cầm Long Công [W] phá giáp, Tốc Biến [D] né Nhất Dương Chỉ — LÊN ĐI!”',
         choices: [
           {
             label: 'Bộc phát Long Hồn Đỉnh Phong (Giảm hồi chiêu R xuống 3.5s & +12% công lực)',
@@ -237,7 +237,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
         mood: 'KHIÊM TỐN',
         speaker: 'Hư Trúc',
         role: 'Tiểu Vô Tướng • Thiên Sơn Lục Dương Chưởng',
-        text: '“Thiện tai! Tiểu tăng sẽ dùng Sinh Tử Phù [Q] kiềm tỏa, căn Tiểu Vô Tướng [W] phản ngược độc khí và Hóa Giải [C] khi lão quái tụ độc!”',
+        text: '“Thiện tai! Tiểu tăng sẽ dùng Sinh Tử Phù [Q] kiềm tỏa, căn Tiểu Vô Tướng [W] phản ngược độc khí và Tốc Biến [D] né khi lão quái tụ độc!”',
         choices: [
           {
             label: '70 năm nội lực Tiêu Dao bộc phát (Hồi R chỉ 3.5s & +12% sát thương)',

@@ -351,8 +351,8 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
         <div className="space-y-3">
           <div className="px-3 py-2 text-xs border border-[#7ce3ff]/40 bg-[#0d1c2b]/60 text-[#d4f4ff]">
             <strong>Chế Độ 2 Người Chung Máy (Không Cần Mạng):</strong> P1 điều khiển bằng{' '}
-            <strong>Chuột Phải + Q/W/E/R + C/D/F</strong> • P2 điều khiển bằng{' '}
-            <strong>Mũi Tên + J/K/L/U + O/I/P + Tự Đánh Thường</strong>!
+            <strong>Chuột Phải + Q/W/E/R + D/F</strong> • P2 điều khiển bằng{' '}
+            <strong>Mũi Tên + J/K/L/U + I/P + Tự Đánh Thường</strong>!
           </div>
 
           <div className="space-y-1.5">

@@ -488,7 +488,7 @@ export class GameController {
       this.showAnnouncer(
         opts.chapter ? opts.chapter.num : `KHAI CHIẾN • ${getDiff(this.save).name.toUpperCase()}`,
         opts.chapter ? opts.chapter.title : 'VÕ ĐÀI QUYẾT ĐẤU',
-        'Đọc thế tụ khí Boss (ẩn tầm chiêu) • Canh [C] Hóa Giải & [D] Tốc Biến Hoàn Hảo!',
+        'Đọc thế tụ khí Boss (ẩn tầm chiêu) • Canh [D / Space] Tốc Biến Hoàn Hảo & [F] Hồi Máu!',
         2.3
       );
     }
@@ -633,7 +633,7 @@ export class GameController {
         ? this.world.chapter
           ? this.world.chapter.outro
           : 'Tuyệt kỹ thượng thừa! Bạn đã áp đảo toàn bộ quần hùng trên võ đài.'
-        : 'Đừng nản chí! Hãy vào Kinh Mạch nâng cấp Nhâm/Đốc/Xung Mạch, quan sát đòn tụ khí Boss và căn Hóa Giải [C] phản đòn!',
+        : 'Đừng nản chí! Hãy vào Kinh Mạch nâng cấp Nhâm/Đốc/Xung Mạch, quan sát đòn tụ khí Boss và căn Tốc Biến [D] né sát đòn (+40% ST)!',
       kills: this.world.kills,
       dmgDealt: this.world.dmgDealt,
       matchTime: Math.round(this.world.matchTime),
@@ -875,7 +875,7 @@ export class GameController {
     let code = e.code;
     if (keyLower === 'ư') code = 'KeyW';
 
-    // Local 2P PvP Controls for P2 (Arrows move + H AA, J/K/L/U skills, O Parry, I Flash, P Heal)
+    // Local 2P PvP Controls for P2 (Arrows move + H AA, J/K/L/U skills, I Flash, P Heal)
     if (
       this.world.pvp.active &&
       this.world.pvp.mode === 'local' &&
@@ -889,7 +889,6 @@ export class GameController {
       if (code === 'KeyK') { e.preventDefault(); castSkill(this.skillCtx, p2, 1, false, aimP1); return; }
       if (code === 'KeyL') { e.preventDefault(); castSkill(this.skillCtx, p2, 2, false, aimP1); return; }
       if (code === 'KeyU') { e.preventDefault(); castSkill(this.skillCtx, p2, 3, false, aimP1); return; }
-      if (code === 'KeyO') { e.preventDefault(); castParry(this.skillCtx, p2); return; }
       if (code === 'KeyI') { e.preventDefault(); castFlash(this.skillCtx, p2, aimP1); return; }
       if (code === 'KeyP') { e.preventDefault(); castHeal(this.skillCtx, p2); return; }
       if (code === 'KeyH') {
@@ -906,12 +905,6 @@ export class GameController {
       case 'KeyW': e.preventDefault(); this.queuePlayerAction('skill', 1); break;
       case 'KeyE': e.preventDefault(); this.queuePlayerAction('skill', 2); break;
       case 'KeyR': e.preventDefault(); this.queuePlayerAction('skill', 3); break;
-      case 'KeyC':
-      case 'ShiftLeft':
-      case 'ShiftRight':
-        e.preventDefault();
-        this.queuePlayerAction('parry', 0);
-        break;
       case 'KeyD':
       case 'Space':
         e.preventDefault();

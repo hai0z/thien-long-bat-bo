@@ -259,18 +259,6 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
 
                 <button
                   type="button"
-                  onClick={() => gameController.queuePlayerAction('parry', 0)}
-                  className="lol-skill summoner !border-[#ffcf66]"
-                  title="Hóa Giải Phản Đòn (C hoặc Shift): Vận kình 0.38s — chặn 100% đòn địch đúng nhịp sẽ LÀM CHẬM THỜI GIAN, hồi 28 Nội Lực & cường hóa +40% chiêu kế tiếp!"
-                >
-                  <span className="text-base leading-none text-[#ffe28a]">☯</span>
-                  <span className="text-[9px] font-bold text-[#ffe899]">Hóa Giải</span>
-                  <span className="key-badge">C</span>
-                  {hero.parryCd > 0.05 && <div className="cd-sweep">{hero.parryCd.toFixed(1)}</div>}
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => gameController.queuePlayerAction('flash', 0)}
                   className="lol-skill summoner"
                   title="Tốc Biến Khinh Công (D hoặc Space): Lướt tức thì về hướng chuột — né sát đòn kích hoạt TỐC BIẾN HOÀN HẢO!"
