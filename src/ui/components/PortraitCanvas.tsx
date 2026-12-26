@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { drawPortrait } from '../../renderer/wuxiaRig';
 import type { ChampionId } from '../../types/game';
 
@@ -10,7 +10,7 @@ interface PortraitCanvasProps {
   className?: string;
 }
 
-export function PortraitCanvas({
+export const PortraitCanvas = memo(function PortraitCanvas({
   charId,
   mood = 'heroic',
   width = 88,
@@ -26,4 +26,4 @@ export function PortraitCanvas({
   }, [charId, mood, width, height]);
 
   return <canvas ref={ref} width={width} height={height} className={className} />;
-}
+});

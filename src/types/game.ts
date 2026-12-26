@@ -165,11 +165,14 @@ export interface StoryChapter {
   outro: string;
 }
 
+export type PerfMode = 'high' | 'smooth';
+
 export interface SaveData {
   qi: number;
   cleared: number[];
   meridians: Record<string, number>;
   difficulty: DifficultyId;
+  perfMode?: PerfMode;
 }
 
 export interface Vec2 {
@@ -628,6 +631,8 @@ export interface UiSnapshot {
   modal: ActiveModal;
   audioHigh: boolean;
   autoAttackOn: boolean;
+  perfMode: PerfMode;
+  fps: number;
   save: SaveData;
   duelCfg: DuelConfig;
   matchType: WorldState['matchType'];

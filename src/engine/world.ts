@@ -221,16 +221,25 @@ export function createUnit(
   };
 }
 
+let dynamicParticleCap = 460;
+let particleOverwriteIdx = 0;
+
+export function setParticleCap(cap: number) {
+  dynamicParticleCap = Math.max(120, Math.min(600, Math.round(cap)));
+}
+
 export function spawnParticles(world: WorldState, x: number, y: number, count: number, opts: ParticleSpawnOptions = {}) {
-  const cap = 720; // Higher particle budget powered by PixiJS WebGL sprite batching!
-  for (let i = 0; i < count; i++) {
-    if (world.particles.length >= cap) world.particles.shift();
+  const cap = dynamicParticleCap;
+  const pts = world.particles;
+  // Scale down burst count lightly in Smooth mode while keeping visual punch
+  const actualCount = cap <= 240 ? Math.max(1, Math.ceil(count * 0.6)) : count;
+  for (let i = 0; i < actualCount; i++) {
     const a =
       opts.angle !== undefined
         ? opts.angle + (Math.random() - 0.5) * (opts.spread || 1.2)
         : Math.random() * Math.PI * 2;
     const spd = (opts.speedMin || 45) + Math.random() * ((opts.speedMax || 220) - (opts.speedMin || 45));
-    world.particles.push({
+    const pt = {
       x: x + (Math.random() - 0.5) * (opts.jitter || 10),
       y: y + (Math.random() - 0.5) * (opts.jitter || 10),
       vx: Math.cos(a) * spd,
@@ -242,9 +251,15 @@ export function spawnParticles(world: WorldState, x: number, y: number, count: n
       life: (opts.lifeMin || 0.22) + Math.random() * ((opts.lifeMax || 0.55) - (opts.lifeMin || 0.22)),
       add: opts.add !== false,
       shrink: opts.shrink !== false,
-      shape: opts.shape || 'circle',
+      shape: opts.shape || ('circle' as const),
       alpha: opts.alpha || 1,
-    });
+    };
+    if (pts.length >= cap) {
+      pts[particleOverwriteIdx % pts.length] = pt;
+      particleOverwriteIdx = (particleOverwriteIdx + 1) % cap;
+    } else {
+      pts.push(pt);
+    }
   }
 }
 

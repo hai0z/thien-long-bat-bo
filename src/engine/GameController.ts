@@ -11,6 +11,7 @@ import type {
   ChampionId,
   ChapterBonus,
   DifficultyId,
+  PerfMode,
   PlayableHeroId,
   PvpTab,
   ResultSnapshot,
@@ -42,6 +43,7 @@ import {
   createInitialWorld,
   createUnit,
   initAmbientWeather,
+  setParticleCap,
   spawnEffect,
   spawnFloater,
 } from './world';
@@ -50,6 +52,7 @@ export interface RendererBridge {
   getViewSize: () => { w: number; h: number };
   screenToWorld: (sx: number, sy: number, cam: WorldState['cam']) => Vec2;
   render: (world: WorldState) => void;
+  setPerfMode?: (mode: PerfMode) => void;
 }
 
 export class GameController {
@@ -68,12 +71,16 @@ export class GameController {
   private rafId: number | null = null;
   private lastTs = 0;
   private hudSyncAcc = 0;
+  private fpsEma = 60;
   private started = false;
+  private modalBgRendered = false;
 
   private readonly combatCb: BossAiCallbacks;
   private readonly skillCtx: SkillContext;
 
   constructor() {
+    setParticleCap(this.getPerfMode() === 'smooth' ? 220 : 460);
+
     this.combatCb = {
       onAnnounce: (sub, title, quote = '', dur = 2.15) => this.showAnnouncer(sub, title, quote, dur),
       onBanter: (charId, speaker, text, dur = 4.2) => this.showMidBattleBanter(charId, speaker, text, dur),
@@ -111,8 +118,25 @@ export class GameController {
     });
   }
 
+  getPerfMode(): PerfMode {
+    return this.save.perfMode === 'smooth' ? 'smooth' : 'high';
+  }
+
+  togglePerfMode() {
+    const next: PerfMode = this.getPerfMode() === 'high' ? 'smooth' : 'high';
+    this.save = { ...this.save, perfMode: next };
+    this.skillCtx.save = this.save;
+    persistSave(this.save);
+    setParticleCap(next === 'smooth' ? 220 : 460);
+    this.renderer?.setPerfMode?.(next);
+    this.modalBgRendered = false;
+    AudioFX.play('ui');
+    this.emitSnapshot();
+  }
+
   attachRenderer(bridge: RendererBridge) {
     this.renderer = bridge;
+    bridge.setPerfMode?.(this.getPerfMode());
     if (!this.started) {
       this.started = true;
       this.startLiveDemo();
@@ -126,11 +150,35 @@ export class GameController {
       }
       this.lastTs = performance.now();
       const loop = (ts: number) => {
-        const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastTs) / 1000));
+        this.rafId = requestAnimationFrame(loop);
+
+        // Pause background CPU/GPU completely when browser tab is hidden
+        if (typeof document !== 'undefined' && document.hidden) {
+          this.lastTs = ts;
+          return;
+        }
+
+        // Pause Live Demo background simulation & WebGL rendering while any full-screen modal is open!
+        // Frees 100% CPU/GPU for instant menus & live 60FPS Skill Preview canvas.
+        if (this.modal !== 'none' && this.world.mode === 'demo') {
+          this.lastTs = ts;
+          if (!this.modalBgRendered) {
+            this.renderer?.render(this.world);
+            this.modalBgRendered = true;
+          }
+          return;
+        }
+
+        const rawDelta = Math.max(0.001, (ts - this.lastTs) / 1000);
+        const dt = Math.min(0.05, rawDelta);
         this.lastTs = ts;
+        if (rawDelta < 0.25) {
+          const instFps = 1 / rawDelta;
+          this.fpsEma = this.fpsEma * 0.9 + Math.min(120, instFps) * 0.1;
+        }
+
         this.update(dt);
         this.renderer?.render(this.world);
-        this.rafId = requestAnimationFrame(loop);
       };
       this.rafId = requestAnimationFrame(loop);
     }
@@ -186,12 +234,15 @@ export class GameController {
   openModal(modal: ActiveModal) {
     AudioFX.play('ui');
     this.modal = modal;
+    this.modalBgRendered = false;
     this.emitSnapshot();
   }
 
   closeModal() {
     AudioFX.play('ui');
     this.modal = 'none';
+    this.modalBgRendered = false;
+    this.lastTs = performance.now();
     this.emitSnapshot();
   }
 
@@ -199,6 +250,7 @@ export class GameController {
     if (tab) this.pvp.setTab(tab);
     if (prefillCode) this.pvp.setJoinInput(prefillCode);
     this.modal = 'pvp';
+    this.modalBgRendered = false;
     this.emitSnapshot();
   }
 
@@ -1131,7 +1183,7 @@ export class GameController {
 
   private tickHudSync(rawDt: number) {
     this.hudSyncAcc += rawDt;
-    if (this.hudSyncAcc >= 0.05) {
+    if (this.hudSyncAcc >= 0.08) {
       this.hudSyncAcc = 0;
       this.emitSnapshot();
     }
@@ -1218,6 +1270,8 @@ export class GameController {
       modal: this.modal,
       audioHigh: AudioFX.isHigh(),
       autoAttackOn: w.autoAttackOn,
+      perfMode: this.getPerfMode(),
+      fps: Math.max(1, Math.round(this.fpsEma)),
       save: this.save,
       duelCfg: w.duelCfg,
       matchType: w.matchType,

@@ -4,6 +4,7 @@ import { CHAMPIONS } from '../../data/champions';
 import { gameController } from '../../engine/GameController';
 import type { PlayableHeroId, PvpLobbySnapshot, PvpTab } from '../../types/game';
 import { PortraitCanvas } from '../components/PortraitCanvas';
+import { SkillPreviewStage } from '../components/SkillPreviewStage';
 import { ModalShell } from './ModalShell';
 
 interface PvpModalProps {
@@ -66,6 +67,7 @@ function HeroThumbRow({
 
 export function PvpModal({ lobby, qi }: PvpModalProps) {
   const [copiedMsg, setCopiedMsg] = useState('');
+  const [localPreviewSlot, setLocalPreviewSlot] = useState<1 | 2>(1);
   const pvp = gameController.pvp;
 
   const statusColors = {
@@ -99,6 +101,8 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
   const p2Hero = lobby.tab === 'local' ? lobby.localP2Hero : lobby.tab === 'host' ? lobby.peerHero : lobby.myHero;
   const p1Label = lobby.tab === 'local' ? 'Kỳ Sĩ 1 (P1)' : lobby.tab === 'host' ? lobby.myName : lobby.peerName;
   const p2Label = lobby.tab === 'local' ? 'Kỳ Sĩ 2 (P2)' : lobby.tab === 'host' ? lobby.peerName : lobby.myName;
+  const previewHeroId: PlayableHeroId =
+    lobby.tab === 'local' ? (localPreviewSlot === 1 ? lobby.localP1Hero : lobby.localP2Hero) : lobby.myHero;
 
   return (
     <ModalShell seal="SOLO PVP 1V1" title="Luận Kiếm So Trình — Online P2P & 2P Chung Máy" qi={qi}>
@@ -357,12 +361,24 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
 
           <div className="space-y-1.5">
             <div className="text-xs font-bold text-[#7ce3ff] uppercase">1. Tướng Kỳ Sĩ 1 (P1)</div>
-            <HeroThumbRow selected={lobby.localP1Hero} onPick={(id) => pvp.setLocalHero(1, id)} />
+            <HeroThumbRow
+              selected={lobby.localP1Hero}
+              onPick={(id) => {
+                pvp.setLocalHero(1, id);
+                setLocalPreviewSlot(1);
+              }}
+            />
           </div>
 
           <div className="space-y-1.5">
             <div className="text-xs font-bold text-[#ff9d80] uppercase">2. Tướng Kỳ Sĩ 2 (P2)</div>
-            <HeroThumbRow selected={lobby.localP2Hero} onPick={(id) => pvp.setLocalHero(2, id)} />
+            <HeroThumbRow
+              selected={lobby.localP2Hero}
+              onPick={(id) => {
+                pvp.setLocalHero(2, id);
+                setLocalPreviewSlot(2);
+              }}
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -426,6 +442,38 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
           </div>
         </div>
       )}
+
+      {/* LIVE COMPACT SKILL & COMBO PREVIEW FOR PVP CHAMPION PICK */}
+      <div className="space-y-1.5 pt-1 border-t border-white/10">
+        {lobby.tab === 'local' && (
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-[#cfc2aa]">Đang xem thử chiêu của:</span>
+            <button
+              type="button"
+              onClick={() => setLocalPreviewSlot(1)}
+              className={`px-2 py-0.5 border cursor-pointer font-bold ${
+                localPreviewSlot === 1
+                  ? 'border-[#7ce3ff] bg-[#164b7a]/55 text-[#e8f8ff]'
+                  : 'border-white/15 bg-black/50 text-[#cfc2aa]'
+              }`}
+            >
+              P1: {CHAMPIONS[lobby.localP1Hero].name}
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocalPreviewSlot(2)}
+              className={`px-2 py-0.5 border cursor-pointer font-bold ${
+                localPreviewSlot === 2
+                  ? 'border-[#ff9d80] bg-[#7a2416]/55 text-[#fff0ea]'
+                  : 'border-white/15 bg-black/50 text-[#cfc2aa]'
+              }`}
+            >
+              P2: {CHAMPIONS[lobby.localP2Hero].name}
+            </button>
+          </div>
+        )}
+        <SkillPreviewStage heroId={previewHeroId} compact />
+      </div>
     </ModalShell>
   );
 }

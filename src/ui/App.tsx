@@ -34,7 +34,7 @@ export function App() {
     rendererRef.current = renderer;
     let cancelled = false;
 
-    void renderer.init(host).then(() => {
+    void renderer.init(host, gameController.getPerfMode()).then(() => {
       if (cancelled) return;
       gameController.attachRenderer(renderer);
     });

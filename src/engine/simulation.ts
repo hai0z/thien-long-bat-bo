@@ -465,28 +465,36 @@ export function updateEffectsAndParticles(world: WorldState, dt: number) {
       world.gpuShockwave = null;
     }
   }
-  for (let i = world.effects.length - 1; i >= 0; i--) {
-    const ef = world.effects[i];
+  const effects = world.effects;
+  for (let i = effects.length - 1; i >= 0; i--) {
+    const ef = effects[i];
     ef.t += dt;
-    if (ef.t >= ef.dur) world.effects.splice(i, 1);
+    if (ef.t >= ef.dur) effects.splice(i, 1);
   }
-  for (let i = world.particles.length - 1; i >= 0; i--) {
-    const pt = world.particles[i];
+  const pts = world.particles;
+  const dragExp = dt * 60;
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const pt = pts[i];
     pt.t += dt;
     if (pt.t >= pt.life) {
-      world.particles.splice(i, 1);
+      // O(1) swap-pop avoids shifting hundreds of elements per frame
+      const last = pts.length - 1;
+      if (i !== last) pts[i] = pts[last];
+      pts.pop();
       continue;
     }
     pt.x += pt.vx * dt;
     pt.y += pt.vy * dt;
-    pt.vx *= Math.pow(pt.drag, dt * 60);
-    pt.vy *= Math.pow(pt.drag, dt * 60);
+    const damp = Math.pow(pt.drag, dragExp);
+    pt.vx *= damp;
+    pt.vy *= damp;
   }
-  for (let i = world.floaters.length - 1; i >= 0; i--) {
-    const f = world.floaters[i];
+  const floaters = world.floaters;
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i];
     f.t += dt;
     f.y -= 36 * dt;
-    if (f.t >= f.life) world.floaters.splice(i, 1);
+    if (f.t >= f.life) floaters.splice(i, 1);
   }
 }
 

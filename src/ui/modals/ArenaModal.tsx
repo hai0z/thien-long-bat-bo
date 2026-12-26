@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ARENA_LIST } from '../../data/arenas';
 import { CHAMPIONS } from '../../data/champions';
 import { gameController } from '../../engine/GameController';
@@ -5,6 +6,7 @@ import { getDiff } from '../../engine/save';
 import type { ChampionId, DuelConfig, PlayableHeroId, SaveData } from '../../types/game';
 import { DifficultyBar } from '../components/DifficultyBar';
 import { PortraitCanvas } from '../components/PortraitCanvas';
+import { SkillPreviewStage } from '../components/SkillPreviewStage';
 import { ModalShell } from './ModalShell';
 
 interface ArenaModalProps {
@@ -20,6 +22,7 @@ const PLAYABLE_IDS: PlayableHeroId[] = [
   'mo_dung_phuc',
   'du_than_chi',
 ];
+const TRIO_IDS: PlayableHeroId[] = ['tieu_phong', 'hu_truc', 'doan_du'];
 const BOSS_IDS: ChampionId[] = [
   'cuu_ma_tri',
   'mo_dung_phuc',
@@ -31,6 +34,7 @@ const BOSS_IDS: ChampionId[] = [
 
 export function ArenaModal({ save, cfg }: ArenaModalProps) {
   const diff = getDiff(save);
+  const [trioPreviewHero, setTrioPreviewHero] = useState<PlayableHeroId>('tieu_phong');
 
   const modes: Array<{ id: DuelConfig['mode']; title: string; desc: string }> = [
     { id: 'boss', title: '⚔ 1v1 Quyết Đấu Boss', desc: 'Solo Boss 3 Giai Đoạn giằng co (chọn đủ 6 Đại Cao Thủ!).' },
@@ -38,8 +42,10 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
     { id: 'survival', title: '🔥 Vô Lượng Sinh Tồn', desc: 'Càn quét hàng loạt quần địch & Boss vô tận cày Chân Khí!' },
   ];
 
+  const activePreviewHero: PlayableHeroId = cfg.mode === 'trio' ? trioPreviewHero : cfg.hero;
+
   return (
-    <ModalShell seal="VÕ ĐÀI TỰ DO" title="Chọn 6 Đại Cao Thủ & 6 Đối Thủ Boss" qi={save.qi}>
+    <ModalShell seal="VÕ ĐÀI TỰ DO" title="Chọn 6 Đại Cao Thủ & Xem Trước Combo Chiêu Thức" qi={save.qi}>
       <div className="space-y-3">
         <DifficultyBar current={save.difficulty} />
 
@@ -60,13 +66,13 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
           ))}
         </div>
 
-        {/* Champion Picker (6 Playable Champions) */}
-        {cfg.mode !== 'trio' && (
+        {/* Champion Picker (6 Playable Champions OR Trio Selector) */}
+        {cfg.mode !== 'trio' ? (
           <div>
             <div className="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-1.5">
-              1. Chọn Đại Cao Thủ Điều Khiển (6 Tướng)
+              1. Chọn Đại Cao Thủ Điều Khiển (6 Tướng — Bấm để xem demo chiêu &amp; combo!)
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {PLAYABLE_IDS.map((id) => {
                 const c = CHAMPIONS[id];
                 const active = cfg.hero === id;
@@ -76,35 +82,56 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
                     key={id}
                     type="button"
                     onClick={() => gameController.updateDuelConfig({ hero: id })}
-                    className={`p-2.5 text-left border cursor-pointer space-y-1 transition relative ${
-                      active ? 'border-[#ffe28a] bg-[#d6a84c]/20' : 'border-white/15 bg-black/50 hover:border-[#d6ad5e]/45'
+                    className={`p-2 text-left border cursor-pointer space-y-1 transition relative ${
+                      active
+                        ? 'border-[#ffe28a] bg-[#d6a84c]/25 shadow-[0_0_14px_rgba(240,196,100,0.22)]'
+                        : 'border-white/15 bg-black/50 hover:border-[#d6ad5e]/45'
                     }`}
                   >
                     {isNew && (
-                      <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 text-[9px] font-bold bg-[#c73424] border border-[#ffe28a] text-[#fff8e0] tracking-wider">
+                      <span className="absolute top-1 right-1 px-1 py-0.2 text-[8px] font-bold bg-[#c73424] border border-[#ffe28a] text-[#fff8e0]">
                         MỚI
                       </span>
                     )}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <PortraitCanvas
                         charId={id}
-                        width={54}
-                        height={54}
-                        className="w-11 h-11 rounded border border-[#d6ad5e]/55 bg-black/50 shrink-0"
+                        width={46}
+                        height={46}
+                        className="w-10 h-10 rounded border border-[#d6ad5e]/55 bg-black/50 shrink-0"
                       />
-                      <div className="min-w-0 pr-8">
-                        <div className="font-bold text-sm text-[#fff2d6] truncate">{c.name}</div>
-                        <div className="text-[10px] text-[#7ce3ff] truncate">{c.role?.split('•')[0].trim()}</div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-xs text-[#fff2d6] truncate">{c.name}</div>
+                        <div className="text-[9px] text-[#7ce3ff] truncate">{c.role?.split('•')[0].trim()}</div>
                       </div>
                     </div>
-                    <div className="text-[10px] text-[#d6cab4] leading-snug line-clamp-2">{c.summary}</div>
-                    {c.skills?.[3] && <div className="text-[10px] text-[#ffe184] truncate">R: {c.skills[3].name}</div>}
                   </button>
                 );
               })}
             </div>
           </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2 p-2 bg-black/45 border border-[#d6ad5e]/35">
+            <span className="text-xs font-bold text-[#f0c464] uppercase">Xem chiêu Tam Huynh Đệ (Phím 1/2/3):</span>
+            {TRIO_IDS.map((id, i) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTrioPreviewHero(id)}
+                className={`px-2.5 py-1 text-xs font-bold border cursor-pointer transition ${
+                  trioPreviewHero === id
+                    ? 'border-[#ffe28a] bg-[#d6a84c]/25 text-[#fff4d8]'
+                    : 'border-white/15 bg-black/50 text-[#cfc2aa] hover:border-[#d6ad5e]/55'
+                }`}
+              >
+                {i + 1}. {CHAMPIONS[id].name}
+              </button>
+            ))}
+          </div>
         )}
+
+        {/* LIVE INTERACTIVE SKILL & COMBO PREVIEW STAGE */}
+        <SkillPreviewStage heroId={activePreviewHero} />
 
         {/* Boss & Arena Picker */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -163,7 +190,7 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
           </div>
         </div>
 
-        <div className="sticky bottom-0 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 px-4 sm:px-5 py-2.5 bg-[#0d1017]/95 border-t border-[#d6ad5e]/35 flex items-center justify-between gap-2 backdrop-blur-sm">
+        <div className="sticky -bottom-4 sm:-bottom-5 z-10 -mx-4 sm:-mx-5 -mb-4 sm:-mb-5 px-4 sm:px-5 py-2.5 bg-[#0d1017]/98 border-t border-[#d6ad5e]/40 flex items-center justify-between gap-2 backdrop-blur-sm">
           <span className="text-[11px] text-[#cfc2aa] hidden sm:inline">{diff.desc}</span>
           <button
             type="button"

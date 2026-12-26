@@ -38,10 +38,19 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
               {snap.arenaShortName} • {snap.diffName}
             </div>
             <div className="text-[11px] text-[#9eb4cc]">
-              {snap.waveText} • Địch: {snap.enemiesCount} • Hạ gục: {snap.kills}
+              {snap.waveText} • Địch: {snap.enemiesCount} • Hạ gục: {snap.kills} •{' '}
+              <span className="font-mono text-[#7cf5c4]">{snap.fps} FPS</span>
             </div>
           </div>
           <div className="flex items-center gap-1 border-l border-white/15 pl-2">
+            <button
+              type="button"
+              onClick={() => gameController.togglePerfMode()}
+              className={`wx-btn ${snap.perfMode === 'smooth' ? 'wx-btn-gold' : ''} !py-1 !px-2 text-[11px]`}
+              title="Đổi chế độ đồ họa Cao (Bloom) / Mượt (Tối đa FPS)"
+            >
+              {snap.perfMode === 'high' ? '⚡ Cao' : '⚡ Mượt'}
+            </button>
             <button
               type="button"
               onClick={() => gameController.toggleAudio()}

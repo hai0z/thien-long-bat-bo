@@ -15,15 +15,23 @@ export function TitleScreen({ snap }: TitleScreenProps) {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="seal px-2.5 py-1 text-xs">天龍八部 v5.6 PRO</span>
+          <span className="seal px-2.5 py-1 text-xs">天龍八部 v5.7 PRO</span>
           <span className="text-xs tracking-[0.2em] text-[#f0c766] uppercase hidden sm:inline">
-            6 Đại Cao Thủ • Âm Thanh Cổ Trang Sắc Nét • PixiJS WebGL Bloom
+            6 Đại Cao Thủ • Preview Combo Trực Tiếp • Tối Ưu 60FPS WebGL
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap justify-end">
           <span className="text-xs font-mono px-2.5 py-1 bg-black/65 border border-[#d6ad5e]/45 text-[#ffeaad]">
             Chân Khí: {snap.save.qi.toLocaleString()}
           </span>
+          <button
+            type="button"
+            onClick={() => gameController.togglePerfMode()}
+            className={`wx-btn ${snap.perfMode === 'smooth' ? 'wx-btn-gold' : ''} !py-1.5 !px-3 text-xs`}
+            title="Chuyển giữa Đồ Họa Cao (WebGL Bloom) và Mượt (Siêu Nhẹ, tối đa FPS)"
+          >
+            {snap.perfMode === 'high' ? '⚡ Đồ Họa: Cao' : '⚡ Đồ Họa: Mượt'}
+          </button>
           <button
             type="button"
             onClick={() => gameController.toggleAudio()}
@@ -38,7 +46,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
       <div className="max-w-2xl space-y-4 my-auto">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="seal px-2 py-0.5 text-xs">MỚI: MỘ DUNG PHỤC &amp; DU THẢN CHI</span>
+            <span className="seal px-2 py-0.5 text-xs">MỚI: PREVIEW CHIÊU &amp; COMBO • TỐI ƯU 60FPS</span>
             <span className="text-xs text-[#7ce3ff] tracking-widest font-bold">
               6 TƯỚNG • ÂM THANH SẮC NÉT • TỐC BIẾN [D] • SOLO PVP ONLINE
             </span>
@@ -55,10 +63,11 @@ export function TitleScreen({ snap }: TitleScreenProps) {
             Võ Lâm Huyền Thoại • Luận Kiếm Đỉnh Cao
           </div>
           <p className="text-xs sm:text-sm text-[#e0d5be] leading-relaxed m-0 pt-1">
-            Phiên bản <strong>v5.6 PRO</strong> tối ưu <strong>âm thanh cổ trang sắc nét, êm mượt</strong> (Đàn Tranh,
-            Sáo Trúc &amp; Trống Trận không giật rè), giao diện chiến đấu gọn chuẩn LoL (<code>Q W E R • D F</code>)
-            cùng 2 tướng mới cực cháy: <strong>Mộ Dung Phục</strong> (<em>Đẩu Chuyển Tinh Di • Cửu Thiên Tinh Trận</em>
-            ) &amp; <strong>Du Thản Chi</strong> (<em>Mặt Nạ Sắt • Băng Tằm Hàn Độc • Dịch Cân Kinh</em>)!
+            Phiên bản <strong>v5.7 PRO</strong> bổ sung <strong>Sân Tập Preview Chiêu Thức &amp; Combo mẫu trực tiếp</strong>{' '}
+            ngay khi chọn tướng (Võ Đài &amp; Solo PvP), đại tu hiệu năng WebGL (<code>Cao / Mượt</code>, 1 vòng lặp
+            đồng bộ, giảm tới 80% băng thông đồ họa) cùng 6 Đại Cao Thủ cực cháy: <strong>Tiêu Phong</strong>,{' '}
+            <strong>Đoàn Dự</strong>, <strong>Hư Trúc</strong>, <strong>Cưu Ma Trí</strong>,{' '}
+            <strong>Mộ Dung Phục</strong> &amp; <strong>Du Thản Chi</strong>!
           </p>
         </div>
 

@@ -65,6 +65,7 @@ class WuxiaAudioEngine {
   private lastPlayed = new Map<string, number>();
   private activeSfxVoices = 0;
   private readonly maxSfxVoices = 16;
+  private sfxSuppressed = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -328,6 +329,7 @@ class WuxiaAudioEngine {
     // Generous 280ms lookahead on a relaxed 110ms timer -> immune to frame drops!
     this.schedTimer = window.setInterval(() => {
       if (!this.ac || this.ac.state !== 'running') return;
+      if (typeof document !== 'undefined' && document.hidden) return;
       const now = this.ac.currentTime;
       if (this.nextNoteTime < now - 0.5) this.nextNoteTime = now + 0.05;
       while (this.nextNoteTime < now + 0.28) {
@@ -341,6 +343,10 @@ class WuxiaAudioEngine {
 
   setIntensity(mode: MusicIntensity) {
     this.intensity = mode;
+  }
+
+  setSfxSuppressed(muted: boolean) {
+    this.sfxSuppressed = muted;
   }
 
   unlock() {
@@ -454,6 +460,7 @@ class WuxiaAudioEngine {
   }
 
   play(kind: string) {
+    if (this.sfxSuppressed) return;
     if (!this.unlocked) this.unlock();
     if (!this.ac || this.ac.state !== 'running') return;
 
