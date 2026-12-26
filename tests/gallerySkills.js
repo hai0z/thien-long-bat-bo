@@ -45,9 +45,9 @@ for (const id of GALLERY_IDS) for(let i=0;i<4;i++){
     assert(!cast(i),'cooldown');
     tick(14);
     assert(world.effects.some(e=>e.kind==='art'),id+' '+i);
-    tick(100);
+    tick(230);
     assert.equal(world.delayedActions.length,0);
-    if(id==='ly_thu_thuy' && i===1) assert(hero.mirror);
+    if(id==='ly_thu_thuy' && i===1) assert(hero.mirror && hero.mirror.until<world.time);
     else assert(foe.hp < foe.maxHp,id+' '+i);
     const dodge=duel(id,flip);
     dodge.foe.invulnTimer=2;
@@ -86,3 +86,32 @@ for (const flip of [false,true]) {
   assert(!d.hero.mirror);
 }
 console.log('16 arts: damage, dodge, cooldown, P1/P2 symmetry and 4 combos passed.');
+
+for(const flip of [false,true]){
+  for(const id of GALLERY_IDS){
+    const c=duel(id,flip)
+    c.hero.stunTimer=c.hero.freezeTimer=c.hero.pullT=0.5
+    assert(!c.cast(0))
+    assert(c.cast(1))
+    assert(!c.hero.freezeTimer && !c.hero.stunTimer && !c.hero.pullT)
+    assert(!c.cast(1))
+  }
+  const m=duel('mo_dung_bac',flip)
+  m.cast(1);m.tick(15);m.cast(0)
+  assert.equal(m.world.effects.filter(e=>e.text==='mdb_q').length,2)
+  const t=duel('tieu_vien_son',flip)
+  t.cast(2);t.tick(23)
+  assert(t.foe.faultUntil>t.world.time)
+  t.cast(0);t.tick(18)
+  assert.equal(t.foe.faultUntil,0)
+  assert(t.hero.shield>0 && t.hero.cds[2]<3)
+  const f=duel('thien_son_dong_lao',flip)
+  f.cast(2);f.tick(18);f.cast(0);f.tick(25);f.cast(1)
+  assert.equal(f.hero.cds[0],0)
+  assert(f.hero.orchard && f.hero.cds[2]<6)
+  const l=duel('ly_thu_thuy',flip)
+  l.cast(0);l.tick(9);l.cast(1)
+  assert.equal(l.world.effects.filter(e=>e.text==='ltt_q').length,2)
+  assert(l.hero.cds[0]<2)
+}
+console.log('Branch combos and defensive timing passed.')

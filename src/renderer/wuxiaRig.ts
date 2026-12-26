@@ -325,6 +325,14 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
   const giantMult = u.giantTimer && u.giantTimer > 0 ? 1.28 : 1;
   ctx.save();
   ctx.scale(scale * giantMult, scale * giantMult);
+  if ((u.faultUntil ?? 0)>world.time) {
+    ctx.save();
+    ctx.strokeStyle='#ffae43';ctx.lineWidth=2;
+    for (const side of [-1,1]) {
+      ctx.beginPath();ctx.moveTo(side*12,20);ctx.lineTo(side*3,25);ctx.lineTo(side*9,28);ctx.lineTo(0,35);ctx.stroke();
+    }
+    ctx.restore();
+  }
   if (u.swallow || u.petals) {
     for (const mark of [u.swallow, u.petals]) {
       if (!mark || mark.until <= world.time) continue;

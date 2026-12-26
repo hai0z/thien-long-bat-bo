@@ -1261,6 +1261,15 @@ export class GameController {
           passiveText = '🛡 DỊCH CÂN CƯỜNG HÓA SẴN SÀNG! Đòn đánh kế tiếp gây +32% ST & 2 tầng Băng Tằm Hàn Độc!';
         }
       }
+      if (hero.def.id === 'tieu_vien_son') {
+        passiveText = 'Thiết quyền ' + (hero.ironHits ?? 0) + '/3 • E đặt dấu rạn, Q hoặc R phá dấu. R trúng tâm hồi Q.';
+      } else if (hero.def.id === 'ly_thu_thuy' && (hero.moonUntil ?? 0) > w.time) {
+        passiveText = 'Nguyệt nhận đang bay • Dùng W ngay để phóng thêm một lưỡi.';
+      } else if (hero.swallowNest && hero.swallowNest.until > w.time) {
+        passiveText = 'Bóng yến còn ' + (hero.swallowNest.until-w.time).toFixed(1) + ' giây • Q song chỉ, E nối chỉ làm chậm.';
+      } else if (hero.orchard && hero.orchard.until > w.time) {
+        passiveText = 'Mai Hoa còn ' + (hero.orchard.until-w.time).toFixed(1) + ' giây • W xuyên hoa để chuyển trận.';
+      }
       playerSnap = {
         id: hero.def.id,
         name: hero.name,

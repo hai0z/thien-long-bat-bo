@@ -145,8 +145,9 @@ export function castSkill(
 ): boolean {
   const { world, save, cb } = ctx;
   if (!hero || hero.dead || !hero.def.skills || !hero.def.skills[idx]) return false;
-  if (hero.stunTimer > 0 || hero.freezeTimer > 0 || hero.jumpT > 0 || hero.dashT > 0) return false;
   const sk = hero.def.skills[idx];
+  const escape = ['mdb_w','tvs_w','tsdl_w','ltt_w'].includes(sk.kind);
+  if (((hero.stunTimer > 0 || hero.freezeTimer > 0) && !escape) || hero.jumpT > 0 || hero.dashT > 0) return false;
   if (hero.cds[idx] > 0) return false;
   if (hero.qi < sk.qi) {
     if (hero === world.player && world.mode === 'play') {

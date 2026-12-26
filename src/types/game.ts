@@ -256,6 +256,7 @@ export interface Unit {
   starStacks: number;
   venomStacks: number;
   venomTimer: number;
+  venomBurstUntil?: number;
   empNextAA: boolean;
   shaolinIdx: number;
   shaolinCount: number;
@@ -267,6 +268,12 @@ export interface Unit {
   speedBoostTimer: number;
   hitFlash: number;
   attackAnim: number;
+  // Combo windows, in simulation seconds
+  swallowNest?: Vec2 & { until: number };
+  faultUntil?: number;
+  ironHits?: number;
+  orchard?: Vec2 & { until: number };
+  moonUntil?: number;
   swallow?: { count: number; until: number };
   petals?: { count: number; until: number };
   mirror?: Vec2 & { until: number };

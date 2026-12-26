@@ -786,6 +786,13 @@ export class PvpManager {
       aa: +u.attackAnim.toFixed(2),
       cp: +u.castPose.toFixed(2),
       pose: u.castPose > 0 ? u.castSkill : undefined,
+      fault: (u.faultUntil??0)>this.hooks.world.time ? 1 : undefined,
+      nest: u.swallowNest && u.swallowNest.until > this.hooks.world.time
+        ? [u.swallowNest.x, u.swallowNest.y, u.swallowNest.until - this.hooks.world.time] : undefined,
+      grove: u.orchard && u.orchard.until > this.hooks.world.time
+        ? [u.orchard.x, u.orchard.y, u.orchard.until - this.hooks.world.time] : undefined,
+      moon: u.moonUntil && u.moonUntil > this.hooks.world.time ? u.moonUntil - this.hooks.world.time : undefined,
+      punches: u.ironHits || undefined,
       sw: u.swallow && u.swallow.until > this.hooks.world.time ? u.swallow.count : undefined,
       fl: u.petals && u.petals.until > this.hooks.world.time ? u.petals.count : undefined,
       mir: u.mirror && u.mirror.until > this.hooks.world.time ? [u.mirror.x, u.mirror.y] : undefined,
@@ -920,6 +927,12 @@ export class PvpManager {
     u.castPose = Number(s.cp);
     u.castSkill = s.pose === 'Q' || s.pose === 'W' || s.pose === 'E' || s.pose === 'R' ? s.pose : undefined;
     const until = this.hooks.world.time + 0.4;
+    u.faultUntil = s.fault ? until : 0;
+    const now = this.hooks.world.time;
+    u.swallowNest = Array.isArray(s.nest) ? {x: Number(s.nest[0]), y: Number(s.nest[1]), until: now + Number(s.nest[2])} : undefined;
+    u.orchard = Array.isArray(s.grove) ? {x: Number(s.grove[0]), y: Number(s.grove[1]), until: now + Number(s.grove[2])} : undefined;
+    u.moonUntil = s.moon ? now + Number(s.moon) : undefined;
+    u.ironHits = Number(s.punches || 0);
     u.swallow = s.sw ? {count: Math.min(2, Number(s.sw)), until} : undefined;
     u.petals = s.fl ? {count: Math.min(3, Number(s.fl)), until} : undefined;
     u.mirror = Array.isArray(s.mir) ? {x: Number(s.mir[0]), y: Number(s.mir[1]), until} : undefined;

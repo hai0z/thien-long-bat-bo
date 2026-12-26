@@ -644,6 +644,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
         }
         p.hitSet.add(tgt.uid);
         const dealt = dealDamage(world, save, cb, p.owner, tgt, p.dmg, {
+          basic: p.kind === 'aa_bolt' && !p.reflected,
           crit: !!p.forceCrit,
           applyDragon: p.applyDragon,
           dragonCount: p.dragonCount || 1,

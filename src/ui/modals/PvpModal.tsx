@@ -1,3 +1,4 @@
+import { duelStats } from '../../data/duelStats';
 import { useState } from 'react';
 import { ARENA_LIST } from '../../data/arenas';
 import { CHAMPIONS, PLAYABLE_HERO_IDS, GALLERY_IDS } from '../../data/champions';
@@ -50,7 +51,7 @@ function HeroThumbRow({
               <div className="font-bold text-xs text-[#fff2d6] truncate">{c.name}</div>
               <div className="text-[10px] text-[#7ce3ff] truncate">{c.role?.split('•')[0].trim()}</div>
               <div className="text-[10px] font-mono text-[#8ef7c0] truncate">
-                ♥ {Math.round(c.hp * 1.65)} • ⚔ {c.atk}
+                ♥ {duelStats(c).hp} • ⚔ {duelStats(c).atk}
               </div>
             </div>
           </button>
@@ -132,7 +133,7 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
             <div className="text-xs text-[#ffe28a]">
               {CHAMPIONS[p1Hero].name}{' '}
               <span className="text-[10px] font-mono text-[#8ef7c0]">
-                ({Math.round(CHAMPIONS[p1Hero].hp * 1.65)} HP)
+                ({duelStats(CHAMPIONS[p1Hero]).hp} HP)
               </span>
             </div>
           </div>
@@ -153,7 +154,7 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
             <div className="font-bold text-sm text-[#fff2d6] truncate">{p2Label}</div>
             <div className="text-xs text-[#ffbe85]">
               <span className="text-[10px] font-mono text-[#8ef7c0]">
-                ({Math.round(CHAMPIONS[p2Hero].hp * 1.65)} HP){' '}
+                ({duelStats(CHAMPIONS[p2Hero]).hp} HP){' '}
               </span>
               {CHAMPIONS[p2Hero].name}
             </div>

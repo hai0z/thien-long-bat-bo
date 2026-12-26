@@ -32,49 +32,51 @@ export interface ChampionComboGuide {
 
 export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
   mo_dung_bac: {
-    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'Q và E đặt Yến Ấn trong 5 giây. R tiêu hao mỗi ấn để tăng sát thương, tối đa hai ấn.',
+    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'Đánh thường lên mục tiêu có Yến Ấn tăng 32% sát thương mỗi ấn và giảm 0,36 giây hồi Q. Tối đa 2 ấn trong 5 giây.',
     stats: { hp: 68, dmg: 89, range: 93, mobility: 57 },
     combos: [
-      { title: 'Chỉ lực xuyên huyệt', tag: 'Liên chiêu', steps: ["E","Q","R"], tip: 'Khóa đối thủ bằng E, bồi Q để tích hai ấn trước khi sao hội tụ.' },
-      { title: 'Thoát vây', tag: 'Biến chiêu', steps: ["W","Q","E"], tip: 'Lùi tránh đòn, điểm chỉ rồi phong huyệt ngay trên đường đối thủ truy đuổi.' },
+      { title: 'Chỉ lực xuyên huyệt', tag: 'Liên chiêu', steps: ['W','E','Q','R'], tip: 'Lùi tạo bóng, nối chỉ làm chậm bằng E. Bắn Q từ hai phía rồi dùng R tiêu ấn.' },
+      { title: 'Thoát vây', tag: 'Biến chiêu', steps: ['W','E','Q','R','Q'], tip: 'Lùi tránh đòn, điểm chỉ rồi phong huyệt ngay trên đường đối thủ truy đuổi.' },
     ],
     previewSequence: [
+      { skillIdx: 1, delayAfter: 0.3, label: 'W • Yến Phản' },
       { skillIdx: 2, delayAfter: 0.46, label: 'E • Phong Huyệt' },
       { skillIdx: 0, delayAfter: 0.58, label: 'Q • Tham Hợp Chỉ' },
-      { skillIdx: 1, delayAfter: 0.56, label: 'W • Yến Phản' },
       { skillIdx: 3, delayAfter: 2.1, label: 'R • Tinh Hà Quy Yến' },
     ],
   },
   tieu_vien_son: {
-    id: 'tieu_vien_son', difficulty: 'Trung Bình', playstyle: 'Đẩy đối thủ chạm biên bằng Q sẽ tăng sát thương và làm choáng. W chuyển sát thương khiên hấp thụ thành phản chấn.',
+    id: 'tieu_vien_son', difficulty: 'Trung Bình', playstyle: 'Đòn thường trúng thứ ba gây 255% sát thương, hồi 4% máu tối đa và giảm 1,45 giây hồi W. E và phản chấn W đánh dấu rạn trong 4 giây.',
     stats: { hp: 98, dmg: 84, range: 45, mobility: 78 },
     combos: [
-      { title: 'Xung trận', tag: 'Liên chiêu', steps: ["W","Q","E"], tip: 'Dựng khiên trước khi lao tới, tung Liệt Địa theo hướng đẩy lùi.' },
+      { title: 'Xung trận', tag: 'Liên chiêu', steps: ["W","Q","E"], tip: 'Dựng khiên, đặt vết rạn bằng E. Dùng Q phá dấu, đáp R trúng tâm rồi truy kích bằng Q.' },
       { title: 'Khóa góc', tag: 'Biến chiêu', steps: ["E","R","Q"], tip: 'Làm chậm bằng E, đáp R sát mục tiêu rồi dùng Q ép vào vách.' },
     ],
     previewSequence: [
       { skillIdx: 1, delayAfter: 0.46, label: 'W • Kim Cang Hộ Thể' },
-      { skillIdx: 0, delayAfter: 0.58, label: 'Q • Thiết Kỵ Xung Phong' },
-      { skillIdx: 2, delayAfter: 0.56, label: 'E • Liệt Địa Quyền' },
-      { skillIdx: 3, delayAfter: 2.1, label: 'R • Nhạn Môn Chấn Sơn' },
+      { skillIdx: 2, delayAfter: 0.52, label: 'E • Liệt Địa Quyền' },
+      { skillIdx: 0, delayAfter: 0.42, label: 'Q • Phá dấu rạn' },
+      { skillIdx: 3, delayAfter: 0.85, label: 'R • Nhạn Môn Chấn Sơn' },
+      { skillIdx: 0, delayAfter: 1.5, label: 'Q • Truy kích' },
     ],
   },
   thien_son_dong_lao: {
-    id: 'thien_son_dong_lao', difficulty: 'Trung Bình', playstyle: 'Q và E gieo tối đa ba phù trong 6 giây. R thu phù để kéo dài đóng băng và hồi 30 máu mỗi phù trong PvP, 40 trong PvE (tối đa 6 phù).',
+    id: 'thien_son_dong_lao', difficulty: 'Trung Bình', playstyle: 'Đánh thường lên địch có phù gây thêm 19% sát thương mỗi tầng, làm chậm và giảm 0,42 giây hồi E. Tối đa 3 phù trong 6 giây.',
     stats: { hp: 65, dmg: 73, range: 89, mobility: 81 },
     combos: [
-      { title: 'Mai tuyết liên hoàn', tag: 'Liên chiêu', steps: ["E","Q","W","R"], tip: 'Đặt hoa dưới chân đối thủ, tung Q rồi lướt vào tầm thu phù.' },
+      { title: 'Mai tuyết liên hoàn', tag: 'Liên chiêu', steps: ['E','Q','W','Q','R'], tip: 'Đặt hoa, phóng băng rồi lướt qua hoa và đối thủ. Dùng Q vừa hồi, thu phù để phóng trả băng.' },
       { title: 'Cắt đường đuổi', tag: 'Biến chiêu', steps: ["W","E","Q"], tip: 'Lướt xuyên đối thủ và đặt hoa trên đường truy đuổi trước khi phóng phiến băng.' },
     ],
     previewSequence: [
       { skillIdx: 2, delayAfter: 0.46, label: 'E • Mai Hoa Cấm' },
       { skillIdx: 0, delayAfter: 0.58, label: 'Q • Sinh Tử Phù' },
       { skillIdx: 1, delayAfter: 0.56, label: 'W • Đạp Tuyết Vô Ngân' },
+      { skillIdx: 0, delayAfter: 0.45, label: 'Q • Phiến băng thứ hai' },
       { skillIdx: 3, delayAfter: 2.1, label: 'R • Bát Hoang Lục Hợp' },
     ],
   },
   ly_thu_thuy: {
-    id: 'ly_thu_thuy', difficulty: 'Kỹ Thuật Cao', playstyle: 'W để lại ảo ảnh trong 3,5 giây. E và R xuất thêm kiếm từ bóng, gây sát thương phụ khi trúng chéo.',
+    id: 'ly_thu_thuy', difficulty: 'Kỹ Thuật Cao', playstyle: 'Bóng W tồn tại 3,5 giây. Đánh thường khi địch gần bóng gây thêm 80% sát thương và giảm hồi Q. Giữ bóng để đánh lâu hoặc tiêu bóng bằng R.',
     stats: { hp: 61, dmg: 92, range: 71, mobility: 96 },
     combos: [
       { title: 'Song ảnh hợp kích', tag: 'Liên chiêu', steps: ["Q","W","E","R"], tip: 'Phóng nguyệt nhận, lướt lệch góc để đón đường về. Dùng E và R trước khi bóng tan.' },

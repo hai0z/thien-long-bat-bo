@@ -6,6 +6,7 @@ import { getMeridianStats } from './save';
 import { addScreenJuice, spawnEffect, spawnFloater, spawnParticles, triggerGpuShockwave } from './world';
 
 export interface DamageOptions {
+  basic?: boolean;
   ignoreInvuln?: boolean;
   crit?: boolean;
   noCrit?: boolean;
@@ -169,6 +170,41 @@ export function dealDamage(
     mult *= 1 + tpMissingRatio * (isPvpHit ? 0.25 : 0.30);
   }
 
+  // Only confirmed basic hits advance the new styles. Delayed strikes never proc themselves.
+  if (attacker && opts.basic && !attacker.dead) {
+    const id = attacker.def.id;
+    const reduce = (index: number, sec: number) => {
+      attacker.cds[index] = Math.max(0, attacker.cds[index] - sec);
+    };
+    if (id === 'mo_dung_bac' && target.swallow && target.swallow.until > world.time) {
+      mult *= 1 + 0.32 * target.swallow.count;
+      reduce(0, 0.36);
+    }
+    if (id === 'tieu_vien_son') {
+      attacker.ironHits = ((attacker.ironHits ?? 0) + 1) % 3;
+      if (!attacker.ironHits) {
+        mult *= 2.55;
+        reduce(1, 1.45);
+        attacker.hp = Math.min(attacker.maxHp, attacker.hp + Math.round(attacker.maxHp * 0.04));
+        spawnEffect(world, {kind: 'art', text: 'fracture', x: target.x, y: target.y, radius: 92, dur: 0.38, color: '#ff8432'});
+      }
+    }
+    if (id === 'thien_son_dong_lao' && target.petals && target.petals.until > world.time) {
+      mult *= 1 + 0.19 * target.petals.count;
+      reduce(2, 0.42);
+      target.slowTimer = Math.max(target.slowTimer, 0.7);
+    }
+    if (id === 'ly_thu_thuy') {
+      const echo = attacker.mirror;
+      if (echo && echo.until > world.time && dist2D(echo.x,echo.y,target.x,target.y) < 480) {
+        mult *= 1.8;
+        reduce(0, 0.28);
+        spawnEffect(world, {kind:'art', text:'mirror_cut', x:echo.x,y:echo.y,x2:target.x,y2:target.y,
+          angle: angleTo(echo.x,echo.y,target.x,target.y), radius:22, color:'#68dccc',dur:0.22});
+      }
+    }
+  }
+
   // Global PvP damage pacing (0.88x) so Solo rounds feel like tactical back-and-forth LoL duels
   if (isPvpHit) {
     mult *= 0.88;
@@ -282,7 +318,13 @@ export function dealDamage(
       target.venomStacks = (target.venomStacks || 0) + (opts.venomCount || 1);
       target.venomTimer = 6.2;
       target.slowTimer = Math.max(target.slowTimer, 2.2);
+      // Multiple worms can arrive on the same frame. Preserve excess pressure
+      // as stacks, but leave a window to act between frost detonations.
+      if (target.isPvp && (target.venomBurstUntil ?? 0) > world.time) {
+        target.venomStacks = Math.min(3, target.venomStacks);
+      }
       if (target.venomStacks >= 4) {
+        if (target.isPvp) target.venomBurstUntil = world.time + 1.08;
         target.venomStacks = 0;
         const burst = Math.round((attacker.atk * 1.25 + Math.min(190, target.maxHp * 0.022)) * (isPvpHit ? 0.88 : 1));
         target.hp = Math.max(0, target.hp - burst);
@@ -445,6 +487,7 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
         );
         if (diff <= (isBerserk ? 1.55 : 1.25) || d < 75) {
           const dealt = dealDamage(world, save, cb, u, t, empDtc ? u.atk * 1.32 : isBerserk ? u.atk * 1.12 : u.atk, {
+            basic: true,
             applyDragon: id === 'tieu_phong',
             applyIce: id === 'hu_truc',
             applyStar: id === 'mo_dung_phuc',

@@ -88,6 +88,62 @@ export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number)
     }
   }
   switch (e.text) {
+    case 'nest':
+      c.translate(0,-30);
+      c.globalAlpha*=0.66;
+      for (let i=0;i<2;i++) {
+        const a=tau*(p*2+i/2);
+        at(42*Math.cos(a),18*Math.sin(a),Math.cos(a)>0?Math.PI:0,0.5,swallow);
+      }
+      c.scale(1,0.41);
+      ring(48,col,2,true);
+      break;
+    case 'thread': {
+      c.translate(0,-24); c.rotate(e.angle??0);
+      const tip=length*Math.min(1,0.1+3*p);
+      for(const sign of [-1,1]){
+        const path=[];
+        for(let i=0;i<=18;i++) {
+          const t=i/18;
+          path.push(tip*t,sign*13*Math.sin(t*Math.PI)*Math.cos(t*8-p*9));
+        }
+        trail(path,2.4,sign===1?'#d5a7ff':'#9277f3');
+      }
+      at(tip,0,p*4,0.88,star);
+      break;
+    }
+    case 'fault':
+      ring(r*rise,col,2);
+      for(let i=0;i<8;i++) at(0,0,tau*i/8,1,()=>{
+        const d=r*rise;
+        trail([d*0.28,0,d*0.7,7,d*0.78,-2,d,4],3);
+        at(d*0.9, -Math.sin(p*Math.PI)*23,i+p*5,0.65+0.45*Math.sin(i),()=>{
+          glyph('M-11 4L-4 -12L12 -5L8 8L-3 10Z','#572723','#ffb25c');
+          glyph('M-11 4L-4 -12L2 -2Z','#ffc578');
+        });
+      });
+      break;
+    case 'bloom':
+      c.globalAlpha*=0.78;
+      ring(r,col,1.8,true);
+      for(let i=0;i<10;i++)at(0,0,tau*i/10+0.55*p,1,()=>{
+        const d=r*(0.25+rise*0.69);
+        at(d,0,Math.PI/2+p*2,0.7,petal);
+        if(i%2===0)at(d*0.76,0,Math.PI,0.54,crystal);
+      });
+      break;
+    case 'mirror_cut':
+      c.translate(0,-31); c.rotate(e.angle??0);
+      for(const side of [-1,1]){
+        const path=[];
+        for(let i=0;i<=24;i++){
+          const a=i/24;
+          path.push(length*a,side*58*Math.sin(Math.PI*a)*Math.cos(Math.PI*p));
+        }
+        trail(path,3,side>0?'#69ffe8':'#68b4ff');
+        at(length*rise,side*58*Math.sin(Math.PI*rise)*Math.cos(Math.PI*p),0,1,()=>sword(1.3));
+      }
+      break;
     case 'mdb_q':
       c.translate(0,-32); c.rotate(e.angle ?? 0);
       trail([0,0,length,0],7*(1-p)+1);
@@ -131,6 +187,16 @@ export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number)
     case 'tvs_e':
     case 'fracture':
       ring(r*rise,col,4,true);
+      if(e.text==='fracture') {
+        const height=105*Math.sin(p*Math.PI);
+        for(let i=-2;i<=2;i++)at(i*r*0.29,0,0,1,()=>{
+          const h=height*(1-0.19*Math.abs(i));
+          const g=c.createLinearGradient(0,0,0,-h);
+          g.addColorStop(0,'#ffb7399a');g.addColorStop(1,'#ff6e1900');
+          c.fillStyle=g;c.fillRect(-19,-h,38,h);
+          trail([-10,0,0,-h*0.44,8,-h*0.75],1.5);
+        });
+      }
       if(e.text==='fracture') for(let j=0;j<10;j++) {
         at(0,0,j*tau/10,1,()=>at(r*rise*0.86,0,0,1-p,()=>{
           glyph('M-28 0L20 -10L49 1L20 7Z','#e18139aa','#ffeb91');
@@ -198,7 +264,15 @@ export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number)
       break;
     case 'ltt_r':
       c.translate(0,-22); c.rotate(e.angle ?? 0);
-      trail([0,0,length,0],19*(1-p)+1);
+      trail([0,0,length,0],13*(1-p)+1);
+      for (const side of [-1,1]){
+        c.beginPath();
+        c.moveTo(0,0);
+        c.quadraticCurveTo(length*0.5,side*115*p,length,0);
+        c.quadraticCurveTo(length*0.5,side*92*p,0,0);
+        c.fillStyle=side>0?'#8ef1e787':'#96b3ff92';
+        c.fill(); c.strokeStyle=light; c.lineWidth=1; c.stroke();
+      }
       for(let i=0;i<6;i++)at(length*i/5,(i%2?1:-1)*p*65,0,1-p,star);
       at(length*rise,0,0,1,()=>sword(1.8));
       break;

@@ -549,7 +549,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     },
     style: 'broad',
     passive:
-      'Băng Tằm Độc Sương: Đòn đánh & chiêu cấy Hàn Độc Băng Tằm (tối đa 4 tầng) làm chậm mục tiêu; đủ 4 tầng tự ĐÓNG BĂNG, nổ Độc Băng & hồi 4.2% HP tối đa!',
+      'Băng Tằm Độc Sương: Đòn đánh & chiêu cấy Hàn Độc Băng Tằm (tối đa 4 tầng) làm chậm mục tiêu; đủ 4 tầng tự ĐÓNG BĂNG, nổ Độc Băng và hồi máu. Trong PvP hai lần nổ cách nhau tối thiểu 1,08 giây.',
     skills: [
       {
         key: 'Q',
@@ -607,113 +607,113 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
   },
   mo_dung_bac: {
     id: 'mo_dung_bac', name: 'Mộ Dung Bác', seal: '博', playable: true, style: 'noble',
-    role: 'Chỉ pháp • Tích ấn', summary: 'Khóa đối thủ bằng E, bồi Q để tích hai ấn trước khi sao hội tụ.', passive: 'Q và E đặt Yến Ấn trong 5 giây. R tiêu hao mỗi ấn để tăng sát thương, tối đa hai ấn.',
+    role: 'Chỉ pháp • Tích ấn', summary: 'Khóa đối thủ bằng E, bồi Q để tích hai ấn trước khi sao hội tụ.', passive: 'Đánh thường lên mục tiêu có Yến Ấn tăng 32% sát thương mỗi ấn và giảm 0,36 giây hồi Q. Tối đa 2 ấn trong 5 giây.',
     hp: 1960, atk: 121, speed: 353, range: 274, aaCd: 0.46, maxQi: 110,
     col: { robe: '#34214f', inner: '#8763ac', sash: '#d0a063', aura: '#bd8aff', glow: '#ffdfa4', skin: '#dfad86', hair: '#384464' },
     skills: [
       {
         key: 'Q', kind: 'mdb_q', name: 'Tham Hợp Chỉ', short: 'Tham Hợp', icon: '博',
         aim: 'line', range: 535, cd: 2.65, qi: 14,
-        desc: 'Điểm một tia chỉ lực xuyên hàng. Trúng địch sẽ đặt một Yến Ấn.',
+        desc: 'Chỉ lực xuyên hàng, đặt ấn. Đủ hai ấn nhận khiên. Nếu còn bóng yến, bóng cùng bắn về điểm ngắm.',
       },
       {
         key: 'W', kind: 'mdb_w', name: 'Yến Phản', short: 'Yến Phản', icon: '博',
         aim: 'dash', range: 175, radius: 105, cd: 7, qi: 18,
-        desc: 'Lùi ngược hướng ngắm, được miễn thương ngắn. Bóng yến nổ ở chỗ cũ sau 0,45 giây.',
+        desc: 'Giải khống chế, lùi và tạo khiên. Bóng nổ sau 0,45 giây, đặt ấn rồi ở lại 3,6 giây để tiếp ứng Q và E. Giảm 1,3 giây hồi Q.',
       },
       {
         key: 'E', kind: 'mdb_e', name: 'Phong Huyệt', short: 'Phong Huyệt', icon: '博',
         aim: 'aoe', range: 430, radius: 126, cd: 7.8, qi: 22,
-        desc: 'Sau 0,35 giây, khóa huyệt trong vùng, gây choáng và đặt một Yến Ấn.',
+        desc: 'Khóa huyệt sau 0,35 giây. Nếu còn bóng, sợi chỉ nối bóng với tâm trận gây sát thương và làm chậm trước khi khóa.',
       },
       {
         key: 'R', kind: 'mdb_r', name: 'Tinh Hà Quy Yến', short: 'Quy Yến', icon: '博',
         aim: 'aoe', range: 480, radius: 172, cd: 21, qi: 0,
-        desc: 'Bảy sao hội tụ sau 0,65 giây. Yến Ấn tăng sát thương từng mục tiêu trong trận.',
+        desc: 'Bảy tia sao lần lượt quét vào tâm. Trận nổ sau 0,65 giây, tiêu ấn gây thêm sát thương. Đủ hai ấn giảm 3 giây hồi W và 1,4 giây hồi Q.',
       },
     ],
   },
   tieu_vien_son: {
     id: 'tieu_vien_son', name: 'Tiêu Viễn Sơn', seal: '遠', playable: true, style: 'broad',
-    role: 'Quyền cước • Phá trận', summary: 'Dựng khiên trước khi lao tới, tung Liệt Địa theo hướng đẩy lùi.', passive: 'Đẩy đối thủ chạm biên bằng Q sẽ tăng sát thương và làm choáng. W chuyển sát thương khiên hấp thụ thành phản chấn.',
+    role: 'Quyền cước • Phá trận', summary: 'Dựng khiên trước khi lao tới, tung Liệt Địa theo hướng đẩy lùi.', passive: 'Đòn thường trúng thứ ba gây 255% sát thương, hồi 4% máu tối đa và giảm 1,45 giây hồi W. E và phản chấn W đánh dấu rạn trong 4 giây.',
     hp: 2260, atk: 116, speed: 361, range: 149, aaCd: 0.46, maxQi: 110,
     col: { robe: '#38252a', inner: '#963c2a', sash: '#eeaa49', aura: '#ff853f', glow: '#ffe499', skin: '#cd9367', hair: '#332d32' },
     skills: [
       {
         key: 'Q', kind: 'tvs_q', name: 'Thiết Kỵ Xung Phong', short: 'Thiết Kỵ', icon: '遠',
         aim: 'dash', range: 355, cd: 4.3, qi: 16,
-        desc: 'Lao thẳng tới, hất địch về phía trước. Ép sát tường để làm choáng.',
+        desc: 'Xung phong đẩy lùi. Va tường hoặc phá dấu rạn sẽ gây choáng. Phá dấu bằng Q còn tạo khiên và giảm 3,2 giây hồi E.',
       },
       {
         key: 'W', kind: 'tvs_w', name: 'Kim Cang Hộ Thể', short: 'Hộ Thể', icon: '遠',
         aim: 'self', range: 188, cd: 8.8, qi: 18,
-        desc: 'Tạo khiên rồi tung phản chấn sau 1,1 giây. Khiên mất càng nhiều, chấn lực càng mạnh.',
+        desc: 'Giải khống chế, xóa độc, tăng tốc và dựng khiên. Sau 1,1 giây phản chấn theo sát thương khiên hấp thụ, đặt dấu rạn. Hấp thụ 150 trở lên giảm 2,2 giây hồi Q.',
       },
       {
         key: 'E', kind: 'tvs_e', name: 'Liệt Địa Quyền', short: 'Liệt Địa', icon: '遠',
         aim: 'line', range: 425, cd: 6.5, qi: 22,
-        desc: 'Đấm nứt mặt đất theo ba đoạn liên tiếp. Mỗi kẻ địch chỉ bị đánh một lần và chậm bước.',
+        desc: 'Ba đợt nứt đất nối nhau làm chậm và đặt dấu rạn. Dùng Q hoặc R để phá dấu trước khi hết hạn.',
       },
       {
         key: 'R', kind: 'tvs_r', name: 'Nhạn Môn Chấn Sơn', short: 'Chấn Sơn', icon: '遠',
         aim: 'aoe', range: 420, radius: 192, cd: 22, qi: 0,
-        desc: 'Phi thân giáng quyền. Tâm chấn gây thêm sát thương và choáng lâu hơn.',
+        desc: 'Đáp xuống phá dấu rạn, gây choáng và để lại ba dư chấn. Đánh trúng tâm lập tức hồi Q. Nhận khiên và tăng tốc khi tiếp đất.',
       },
     ],
   },
   thien_son_dong_lao: {
     id: 'thien_son_dong_lao', name: 'Thiên Sơn Đồng Lão', seal: '童', playable: true, style: 'monk',
-    role: 'Linh Thứu • Cấm chế', summary: 'Đặt hoa dưới chân đối thủ, tung Q rồi lướt vào tầm thu phù.', passive: 'Q và E gieo tối đa ba phù trong 6 giây. R thu phù để kéo dài đóng băng và hồi 30 máu mỗi phù trong PvP, 40 trong PvE (tối đa 6 phù).',
+    role: 'Linh Thứu • Cấm chế', summary: 'Đặt hoa dưới chân đối thủ, tung Q rồi lướt vào tầm thu phù.', passive: 'Đánh thường lên địch có phù gây thêm 19% sát thương mỗi tầng, làm chậm và giảm 0,42 giây hồi E. Tối đa 3 phù trong 6 giây.',
     hp: 1910, atk: 119, speed: 366, range: 252, aaCd: 0.46, maxQi: 110,
     col: { robe: '#811832', inner: '#e5435f', sash: '#ffca76', aura: '#ff7296', glow: '#ffe79b', skin: '#ffddbc', hair: '#39243d' },
     skills: [
       {
         key: 'Q', kind: 'tsdl_q', name: 'Sinh Tử Phù', short: 'Sinh Tử', icon: '童',
         aim: 'line', range: 495, cd: 2.7, qi: 13,
-        desc: 'Phóng ba phiến băng theo hình quạt. Một mục tiêu chỉ nhận một lần sát thương và một phù.',
+        desc: 'Phóng ba phiến băng. Mỗi địch trúng một lần, nhận thêm một phù. Đánh vào địch đã có hai phù sẽ tạo khiên và giảm hồi W.',
       },
       {
         key: 'W', kind: 'tsdl_w', name: 'Đạp Tuyết Vô Ngân', short: 'Đạp Tuyết', icon: '童',
         aim: 'dash', range: 280, cd: 6.9, qi: 18,
-        desc: 'Lướt trên tuyết, né đòn. Đường lướt làm chậm kẻ địch và hoàn lại 0,8 giây hồi Q nếu trúng.',
+        desc: 'Giải khống chế và lướt. Lướt trúng địch hồi ngay Q. Lướt qua hoa sẽ dời hoa tới điểm đáp, đóng băng địch gần đó và giảm hồi E.',
       },
       {
         key: 'E', kind: 'tsdl_e', name: 'Mai Hoa Cấm', short: 'Mai Hoa', icon: '童',
         aim: 'aoe', range: 450, radius: 132, cd: 8.1, qi: 24,
-        desc: 'Hoa mai khép cánh sau 0,65 giây. Kẻ còn trong hoa bị giữ chân bằng băng và nhận hai phù.',
+        desc: 'Đặt trận mai 3,2 giây. Lần nở đầu đóng băng và gài hai phù. Ba lần tiếp theo bồi thêm từng phù. Dùng W để chuyển trận.',
       },
       {
         key: 'R', kind: 'tsdl_r', name: 'Bát Hoang Lục Hợp', short: 'Bát Hoang', icon: '童',
         aim: 'self', range: 410, cd: 21, qi: 0,
-        desc: 'Thu phù trên địch xung quanh, đóng băng và hồi máu. Mục tiêu chưa có phù vẫn chịu sát thương cơ bản.',
+        desc: 'Thu phù trong vùng, tạo khiên và tăng tốc. Mỗi phù kéo dài đóng băng, hồi 30 máu PvP hoặc 40 máu PvE (tối đa 6 phù) và phóng trả một phiến băng.',
       },
     ],
   },
   ly_thu_thuy: {
     id: 'ly_thu_thuy', name: 'Lý Thu Thủy', seal: '李', playable: true, style: 'scholar',
-    role: 'Kiếm pháp • Ảo ảnh', summary: 'Phóng nguyệt nhận, lướt lệch góc để đón đường về. Dùng E và R trước khi bóng tan.', passive: 'W để lại ảo ảnh trong 3,5 giây. E và R xuất thêm kiếm từ bóng, gây sát thương phụ khi trúng chéo.',
+    role: 'Kiếm pháp • Ảo ảnh', summary: 'Phóng nguyệt nhận, lướt lệch góc để đón đường về. Dùng E và R trước khi bóng tan.', passive: 'Bóng W tồn tại 3,5 giây. Đánh thường khi địch gần bóng gây thêm 80% sát thương và giảm hồi Q. Giữ bóng để đánh lâu hoặc tiêu bóng bằng R.',
     hp: 1880, atk: 123, speed: 375, range: 168, aaCd: 0.43, maxQi: 110,
     col: { robe: '#28585f', inner: '#a5e5d8', sash: '#ffd777', aura: '#5dedd7', glow: '#dafffa', skin: '#ffdec3', hair: '#27304e' },
     skills: [
       {
         key: 'Q', kind: 'ltt_q', name: 'Bạch Hồng Chưởng', short: 'Bạch Hồng', icon: '李',
         aim: 'line', range: 480, cd: 2.9, qi: 14,
-        desc: 'Nguyệt nhận đi thẳng rồi quay về vị trí hiện tại của bạn. Di chuyển để đổi đường về.',
+        desc: 'Nguyệt nhận bay ra rồi quay về vị trí của bạn ở nhịp thứ hai. Đường về trúng địch tạo khiên và giảm 1,65 giây hồi W. Bóng phóng thêm một lưỡi.',
       },
       {
         key: 'W', kind: 'ltt_w', name: 'Lăng Ba Lưu Ảnh', short: 'Lưu Ảnh', icon: '李',
         aim: 'dash', range: 310, cd: 7.2, qi: 19,
-        desc: 'Lướt và né đòn, để lại một bóng tại điểm xuất phát trong 3,5 giây.',
+        desc: 'Giải khống chế, lướt và tạo bóng. Dùng khi Q còn bay để phóng thêm một lưỡi trên đường lướt và giảm 1,2 giây hồi Q.',
       },
       {
         key: 'E', kind: 'ltt_e', name: 'Hàn Ngọc Đoản Kiếm', short: 'Hàn Ngọc', icon: '李',
         aim: 'cone', range: 345, cd: 6.4, qi: 19,
-        desc: 'Chém hình quạt. Bóng cùng chém về điểm ngắm, đánh trúng từ hai phía gây choáng ngắn.',
+        desc: 'Chém quạt từ người và bóng về điểm ngắm. Địch trúng cả hai nhát bị choáng.',
       },
       {
         key: 'R', kind: 'ltt_r', name: 'Kính Hoa Thủy Nguyệt', short: 'Thủy Nguyệt', icon: '李',
         aim: 'aoe', range: 470, radius: 155, cd: 20, qi: 0,
-        desc: 'Ba nhát kiếm cắt qua điểm ngắm. Nếu còn bóng, bóng xuất thêm một đường kiếm và tan biến.',
+        desc: 'Ba nhát kiếm cắt chéo. Nếu còn bóng, lướt xuyên mục tiêu và tiêu bóng để thêm nhát thứ tư, giảm 3 giây hồi W.',
       },
     ],
   },

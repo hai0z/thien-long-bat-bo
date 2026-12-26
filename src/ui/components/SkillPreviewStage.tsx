@@ -201,7 +201,9 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
     hero.tpQStage = prevTpStage;
     hero.tpQWindow = prevTpWin;
     hero.ddQForm = prevDdForm;
-    hero.mirror = undefined;
+    hero.swallowNest = hero.orchard = hero.mirror = undefined;
+    hero.moonUntil = dummy.faultUntil = 0;
+    hero.ironHits = 0;
     dummy.petals = dummy.swallow = undefined;
     hero.castPose = 0;
     hero.attackAnim = 0;
