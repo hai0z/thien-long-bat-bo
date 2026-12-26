@@ -281,9 +281,10 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     ctx.restore();
   }
 
-  // Render Cel-Shaded Vector Hero
+  // Render Cel-Shaded Vector Hero (scaled up during Du Thản Chi Giant Form!)
+  const giantMult = u.giantTimer && u.giantTimer > 0 ? 1.28 : 1;
   ctx.save();
-  ctx.scale(scale, scale);
+  ctx.scale(scale * giantMult, scale * giantMult);
   technique(ctx, u);
   drawWuxiaRig(ctx, u.def, {
     time: world.time,
@@ -319,6 +320,137 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
   }
   ctx.restore();
 
+  // DU THẢN CHI [E] DỊCH CÂN CUỒNG HUYẾT & [R] KHỔNG LỒ HÓA AURA
+  if ((u.berserkTimer && u.berserkTimer > 0) || (u.giantTimer && u.giantTimer > 0)) {
+    ctx.save();
+    ctx.translate(0, -34 * scale);
+    ctx.globalCompositeOperation = 'lighter';
+    const auraR = (u.giantTimer && u.giantTimer > 0 ? 58 : 44) * scale;
+    const g = ctx.createRadialGradient(0, 0, auraR * 0.35, 0, 0, auraR);
+    g.addColorStop(0, 'transparent');
+    g.addColorStop(0.72, u.berserkTimer && u.berserkTimer > 0 ? 'rgba(255,214,82,0.34)' : 'rgba(60,240,190,0.32)');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.rotate(world.time * 4.2);
+    ctx.strokeStyle = u.berserkTimer && u.berserkTimer > 0 ? '#ffe066' : '#4cf5c8';
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([14, 10]);
+    ctx.beginPath();
+    ctx.arc(0, 0, auraR * 0.88, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // HƯ TRÚC [E] 3 ORBITING YIN-YANG PALM ORBS (Intercepts enemy projectiles!)
+  if (u.orbitOrbsTimer && u.orbitOrbsTimer > 0) {
+    ctx.save();
+    ctx.translate(0, -24 * scale);
+    ctx.globalCompositeOperation = 'lighter';
+    const orbR = 104;
+    ctx.strokeStyle = 'rgba(130, 245, 232, 0.25)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, orbR, orbR * 0.62, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let k = 0; k < 3; k++) {
+      const a = world.time * 4.6 + (k * Math.PI * 2) / 3;
+      const ox = Math.cos(a) * orbR;
+      const oy = Math.sin(a) * orbR * 0.62;
+      const isYang = k % 2 === 0;
+      const og = ctx.createRadialGradient(ox, oy, 2, ox, oy, 22);
+      og.addColorStop(0, '#ffffff');
+      og.addColorStop(0.45, isYang ? '#ff7a38' : '#58f2ff');
+      og.addColorStop(1, 'transparent');
+      ctx.fillStyle = og;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isYang ? '#ffe28a' : '#d6feff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 11, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // CƯU MA TRÍ [R] MINH VƯƠNG TRANSFORMATION — 3 GIANT BLAZING DHARMA WHEELS!
+  if (u.dharmaFormTimer && u.dharmaFormTimer > 0) {
+    ctx.save();
+    ctx.translate(0, -28 * scale);
+    ctx.globalCompositeOperation = 'lighter';
+    // Blazing golden radiance behind Minh Vương
+    const halo = ctx.createRadialGradient(0, -14, 8, 0, -14, 68 * scale);
+    halo.addColorStop(0, 'rgba(255, 244, 178, 0.55)');
+    halo.addColorStop(0.55, 'rgba(255, 118, 28, 0.34)');
+    halo.addColorStop(1, 'transparent');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, -14, 68 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3 Orbiting Giant Flame Dharma Wheels
+    const wheelOrbit = 132;
+    for (let k = 0; k < 3; k++) {
+      const a = world.time * 3.4 + (k * Math.PI * 2) / 3;
+      const wx = Math.cos(a) * wheelOrbit;
+      const wy = Math.sin(a) * wheelOrbit * 0.66;
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(-world.time * 9 + k);
+      const wg = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+      wg.addColorStop(0, '#fff7c2');
+      wg.addColorStop(0.5, '#ff7d24');
+      wg.addColorStop(1, 'transparent');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.arc(0, 0, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffdf75';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let sp = 0; sp < 6; sp++) {
+        const sa = (sp / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(sa) * 24, Math.sin(sa) * 24);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // DU THẢN CHI [Q] LIVING FROST-VENOM TETHER CHAIN
+  if (u.venomTetherTimer && u.venomTetherTimer > 0 && u.venomTetherTarget && !u.venomTetherTarget.dead) {
+    const tgt = u.venomTetherTarget;
+    const dx = tgt.x - u.x;
+    const dy = tgt.y - u.y;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = '#3cf0be';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    for (let s = 1; s < 8; s++) {
+      const f = s / 8;
+      const wave = Math.sin(world.time * 18 + s * 1.4) * 10;
+      ctx.lineTo(dx * f + wave, -24 + dy * f + wave * 0.5);
+    }
+    ctx.lineTo(dx, dy - 24);
+    ctx.stroke();
+    ctx.strokeStyle = '#e0fff8';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   // Active Parry / Reflect / Shield Bubble
   if (u.parryTimer > 0) {
     ctx.save();
@@ -343,17 +475,21 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     ctx.translate(0, -35 * scale);
     ctx.globalCompositeOperation = 'lighter';
     const isReflect = u.reflectTimer > 0;
+    const isMdpMirror = isReflect && u.def.id === 'mo_dung_phuc';
     const r = 43 * scale;
     const g = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r);
     g.addColorStop(0, 'transparent');
-    g.addColorStop(0.85, isReflect ? 'rgba(92,250,205,0.48)' : 'rgba(255,232,148,0.28)');
-    g.addColorStop(1, isReflect ? '#98ffe0' : '#fff0b3');
+    g.addColorStop(
+      0.85,
+      isMdpMirror ? 'rgba(155,188,255,0.58)' : isReflect ? 'rgba(92,250,205,0.48)' : 'rgba(255,232,148,0.28)'
+    );
+    g.addColorStop(1, isMdpMirror ? '#dceaff' : isReflect ? '#98ffe0' : '#fff0b3');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isReflect ? '#7cf7cf' : '#ffe38a';
-    ctx.lineWidth = isReflect ? 3 : 2;
+    ctx.strokeStyle = isMdpMirror ? '#b4d0ff' : isReflect ? '#7cf7cf' : '#ffe38a';
+    ctx.lineWidth = isReflect ? 3.2 : 2;
     ctx.stroke();
     ctx.restore();
   }

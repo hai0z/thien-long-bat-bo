@@ -2528,6 +2528,172 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (ef.kind === 'taiji_cannon') {
+    // HƯ TRÚC R: GIANT 780PX PIERCING YIN-YANG DOUBLE-HELIX BEAM CANNON!
+    const x1 = ef.x1 || 0;
+    const y1 = ef.y1 || 0;
+    const x2 = ef.x2 || 0;
+    const y2 = ef.y2 || 0;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const ang = Math.atan2(dy, dx);
+    const punch = p < 0.14 ? p / 0.14 : p > 0.72 ? (1 - p) / 0.28 : 1;
+    const halfW = (ef.width || 56) * (0.65 + 0.35 * punch);
+
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(ang);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0, Math.min(1, punch));
+
+    // Outer Yin-Yang split thermal glow (Crimson Yang top, Cyan Yin bottom)
+    const beamGrad = ctx.createLinearGradient(0, -halfW * 1.4, 0, halfW * 1.4);
+    beamGrad.addColorStop(0, 'rgba(255, 84, 34, 0)');
+    beamGrad.addColorStop(0.24, 'rgba(255, 102, 42, 0.78)');
+    beamGrad.addColorStop(0.5, 'rgba(255, 250, 232, 0.96)');
+    beamGrad.addColorStop(0.76, 'rgba(72, 238, 255, 0.78)');
+    beamGrad.addColorStop(1, 'rgba(64, 224, 255, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(0, -halfW * 1.4, len, halfW * 2.8);
+
+    // Blazing white-gold inner core
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, -halfW * 0.34, len, halfW * 0.68);
+
+    // Double-Helix Fire & Ice Coils racing along the entire 780px beam
+    const segs = 32;
+    for (let strand = 0; strand < 2; strand++) {
+      ctx.beginPath();
+      for (let s = 0; s <= segs; s++) {
+        const f = s / segs;
+        const bx = f * len;
+        const phase = f * 16 - world.time * 24 + strand * Math.PI;
+        const by = Math.sin(phase) * halfW * 0.92;
+        if (s === 0) ctx.moveTo(bx, by);
+        else ctx.lineTo(bx, by);
+      }
+      ctx.strokeStyle = strand === 0 ? '#ff6428' : '#58f2ff';
+      ctx.lineWidth = 6.5;
+      ctx.stroke();
+      ctx.strokeStyle = '#fff9df';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+    }
+
+    // Muzzle Yin-Yang Shock Rings pulsing along barrel
+    for (let k = 0; k < 4; k++) {
+      const rf = (p * 2.2 + k * 0.25) % 1;
+      const rx = 28 + rf * (len - 56);
+      ctx.strokeStyle = k % 2 === 0 ? '#ff9d4a' : '#8ef7ff';
+      ctx.lineWidth = 3.2 * (1 - rf * 0.4);
+      ctx.beginPath();
+      ctx.ellipse(rx, 0, 12, halfW * (0.9 + rf * 0.35), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Muzzle Flare Orb
+    const mg = ctx.createRadialGradient(14, 0, 6, 14, 0, halfW * 1.65);
+    mg.addColorStop(0, '#ffffff');
+    mg.addColorStop(0.42, '#ffe899');
+    mg.addColorStop(0.72, 'rgba(92, 240, 255, 0.55)');
+    mg.addColorStop(1, 'transparent');
+    ctx.fillStyle = mg;
+    ctx.beginPath();
+    ctx.arc(14, 0, halfW * 1.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (ef.kind === 'constellation_slash') {
+    // MỘ DUNG PHỤC R: BIG DIPPER STAR-NODE OMNISLASH CUT ACROSS SCREEN!
+    const x1 = ef.x1 || 0;
+    const y1 = ef.y1 || 0;
+    const x2 = ef.x2 || 0;
+    const y2 = ef.y2 || 0;
+    const fade = 1 - p;
+    const col = ef.color || '#a8c6ff';
+    const w = (ef.width || 16) * (0.45 + fade * 0.9);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0, fade);
+    ctx.lineCap = 'round';
+
+    // Outer starlight ribbon
+    ctx.strokeStyle = col;
+    ctx.lineWidth = w * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Inner blinding silver-white cut
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(2, w * 0.42);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // 4-point Big Dipper Star Flares at both nodes
+    const drawStar = (sx: number, sy: number, r: number) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - r);
+      ctx.lineTo(sx + r * 0.24, sy - r * 0.24);
+      ctx.lineTo(sx + r, sy);
+      ctx.lineTo(sx + r * 0.24, sy + r * 0.24);
+      ctx.lineTo(sx, sy + r);
+      ctx.lineTo(sx - r * 0.24, sy + r * 0.24);
+      ctx.lineTo(sx - r, sy);
+      ctx.lineTo(sx - r * 0.24, sy - r * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#ffe588';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+    drawStar(x1, y1, (14 + w * 0.7) * fade);
+    drawStar(x2, y2, (20 + w * 0.9) * fade);
+    ctx.restore();
+  } else if (ef.kind === 'lotus_chain') {
+    // CƯU MA TRÍ W: GOLDEN LOTUS BUDDHIST CHAIN ARC!
+    const x1 = ef.x1 || 0;
+    const y1 = ef.y1 || 0;
+    const x2 = ef.x2 || 0;
+    const y2 = ef.y2 || 0;
+    const fade = 1 - p;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0, fade);
+    ctx.strokeStyle = '#ffbe38';
+    ctx.lineWidth = 6 * fade + 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    const steps = 6;
+    for (let k = 1; k < steps; k++) {
+      const f = k / steps;
+      const j = (k % 2 === 0 ? 1 : -1) * 14 * Math.sin(p * 12 + k);
+      ctx.lineTo(x1 + (x2 - x1) * f + j, y1 + (y2 - y1) * f - j * 0.6);
+    }
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.strokeStyle = '#fff7cc';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Blooming golden lotus halo at destination
+    ctx.translate(x2, y2);
+    ctx.rotate(world.time * 3);
+    ctx.strokeStyle = '#ffe16b';
+    ctx.lineWidth = 2.4;
+    for (let pet = 0; pet < 6; pet++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.ellipse(18 * (0.5 + p * 0.6), 0, 12, 5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   ctx.restore();

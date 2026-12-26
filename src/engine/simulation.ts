@@ -20,7 +20,11 @@ export function updatePlayerControl(world: WorldState, save: SaveData, cb: Comba
     hero.moving = false;
     return;
   }
-  const spd = hero.speed * (hero.speedBoostTimer > 0 ? 1.35 : 1) * (hero.slowTimer > 0 ? 0.72 : 1);
+  const spd =
+    hero.speed *
+    (hero.speedBoostTimer > 0 || (hero.berserkTimer && hero.berserkTimer > 0) ? 1.35 : 1) *
+    (hero.dharmaFormTimer && hero.dharmaFormTimer > 0 ? 1.28 : 1) *
+    (hero.slowTimer > 0 && !(hero.unstoppableTimer && hero.unstoppableTimer > 0) ? 0.72 : 1);
 
   let kx = 0;
   let ky = 0;
@@ -109,6 +113,11 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
   if (u.speedBoostTimer > 0) u.speedBoostTimer = Math.max(0, u.speedBoostTimer - dt);
   if (u.flashCd > 0) u.flashCd = Math.max(0, u.flashCd - dt);
   if (u.healCd > 0) u.healCd = Math.max(0, u.healCd - dt);
+  if (u.orbitOrbsTimer && u.orbitOrbsTimer > 0) u.orbitOrbsTimer = Math.max(0, u.orbitOrbsTimer - dt);
+  if (u.dharmaFormTimer && u.dharmaFormTimer > 0) u.dharmaFormTimer = Math.max(0, u.dharmaFormTimer - dt);
+  if (u.berserkTimer && u.berserkTimer > 0) u.berserkTimer = Math.max(0, u.berserkTimer - dt);
+  if (u.giantTimer && u.giantTimer > 0) u.giantTimer = Math.max(0, u.giantTimer - dt);
+  if (u.unstoppableTimer && u.unstoppableTimer > 0) u.unstoppableTimer = Math.max(0, u.unstoppableTimer - dt);
   if (u.bossWindup) {
     u.bossWindup.t += dt;
     if (u.bossWindup.t >= u.bossWindup.dur) u.bossWindup = null;
@@ -125,7 +134,11 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
     u.venomTimer -= dt;
     if (u.venomTimer <= 0) u.venomStacks = 0;
   }
-  for (let i = 0; i < 4; i++) if (u.cds[i] > 0) u.cds[i] = Math.max(0, u.cds[i] - dt);
+  // Cưu Ma Trí R Minh Vương Form grants +45% faster cooldown recovery on Q/W/E!
+  const cdRate = u.dharmaFormTimer && u.dharmaFormTimer > 0 ? 1.82 : 1;
+  for (let i = 0; i < 4; i++) {
+    if (u.cds[i] > 0) u.cds[i] = Math.max(0, u.cds[i] - dt * (i < 3 ? cdRate : 1));
+  }
 
   if (u.team === 'player' || u.isPvp) {
     const regen = u.isPvp ? 14 : 13 * getMeridianStats(save).qiRegenMult;
@@ -186,6 +199,144 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
   }
 }
 
+/* ---- ACTIVE CHAMPION SIGNATURE AURAS (HƯ TRÚC ORBS, CƯU MA TRÍ MINH VƯƠNG, DU THẢN CHI TETHER) ---- */
+export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: CombatCallbacks, u: Unit, dt: number) {
+  if (u.dead) return;
+  const foes = u.team === 'player' ? world.enemies : world.player ? [world.player] : [];
+
+  // 1. HƯ TRÚC [E]: 3 Orbiting Yin-Yang Orbs — intercept enemy projectiles & slash nearby foes!
+  if (u.orbitOrbsTimer && u.orbitOrbsTimer > 0) {
+    const orbR = 104;
+    for (let k = 0; k < 3; k++) {
+      const a = world.time * 4.6 + (k * Math.PI * 2) / 3;
+      const ox = u.x + Math.cos(a) * orbR;
+      const oy = u.y + Math.sin(a) * orbR * 0.62;
+      // Intercept non-ult enemy projectiles passing near an orbiting Yin-Yang orb
+      for (let pi = world.projectiles.length - 1; pi >= 0; pi--) {
+        const pr = world.projectiles[pi];
+        if (pr.team === u.team || pr.isUlt || pr.kind === 'dragon_ult') continue;
+        if (dist2D(ox, oy, pr.x, pr.y) <= 38 + pr.radius) {
+          world.projectiles.splice(pi, 1);
+          AudioFX.play('ht_w');
+          spawnEffect(world, { kind: 'shockwave', x: ox, y: oy, r0: 8, r1: 58, color: '#7cf7dc', width: 7, dur: 0.25 });
+          spawnFloater(world, ox, oy - 12, '☯ CHẶN ĐẠN!', '#8efae2', 14);
+        }
+      }
+    }
+    u.orbitOrbsTick = (u.orbitOrbsTick || 0) + dt;
+    if (u.orbitOrbsTick >= 0.34) {
+      u.orbitOrbsTick = 0;
+      for (let i = 0; i < foes.length; i++) {
+        const e = foes[i];
+        if (e.dead) continue;
+        if (dist2D(u.x, u.y, e.x, e.y) <= 135 + e.radius) {
+          dealDamage(world, save, cb, u, e, u.atk * 0.44, {
+            applyIce: true,
+            iceCount: 1,
+            color: '#7cf5e0',
+            silent: true,
+          });
+        }
+      }
+    }
+  }
+
+  // 2. CƯU MA TRÍ [R]: Minh Vương Transformation — 3 Giant Flame Wheels scorch + auto-launch Hỏa Diễm Đao!
+  if (u.dharmaFormTimer && u.dharmaFormTimer > 0) {
+    u.dharmaWheelTick = (u.dharmaWheelTick || 0) + dt;
+    if (u.dharmaWheelTick >= 0.42) {
+      u.dharmaWheelTick = 0;
+      for (let i = 0; i < foes.length; i++) {
+        const e = foes[i];
+        if (e.dead) continue;
+        if (dist2D(u.x, u.y, e.x, e.y) <= 165 + e.radius) {
+          dealDamage(world, save, cb, u, e, u.atk * 0.56, {
+            color: '#ffae38',
+            silent: true,
+          });
+        }
+      }
+    }
+    u.dharmaFireTick = (u.dharmaFireTick || 0) + dt;
+    if (u.dharmaFireTick >= 0.58) {
+      u.dharmaFireTick = 0;
+      let nearest: Unit | null = null;
+      let bestD = 540;
+      for (let i = 0; i < foes.length; i++) {
+        const e = foes[i];
+        if (e.dead) continue;
+        const d = dist2D(u.x, u.y, e.x, e.y);
+        if (d < bestD) {
+          bestD = d;
+          nearest = e;
+        }
+      }
+      if (nearest) {
+        const a = angleTo(u.x, u.y, nearest.x, nearest.y);
+        AudioFX.play('cmt_w');
+        world.projectiles.push({
+          kind: 'flame_blade',
+          team: u.team,
+          owner: u,
+          x: u.x + Math.cos(a) * 36,
+          y: u.y + Math.sin(a) * 36,
+          vx: Math.cos(a) * 820,
+          vy: Math.sin(a) * 820,
+          radius: 30,
+          bladeR: 38,
+          dmg: Math.round(u.atk * 0.72),
+          color: '#ff7d24',
+          lightR: 80,
+          life: 0.72,
+          t: 0,
+          pierce: true,
+          hitSet: new Set(),
+          fireTimer: 0,
+        });
+      }
+    }
+  }
+
+  // 3. DU THẢN CHI [Q]: Living Frost-Venom Tether — drains HP, stacks Venom, freezes if unbroken!
+  if (u.venomTetherTimer && u.venomTetherTimer > 0) {
+    const tgt = u.venomTetherTarget;
+    if (!tgt || tgt.dead || dist2D(u.x, u.y, tgt.x, tgt.y) > 470) {
+      u.venomTetherTimer = 0;
+      u.venomTetherTarget = null;
+    } else {
+      u.venomTetherTimer -= dt;
+      u.venomTetherTick = (u.venomTetherTick || 0) + dt;
+      if (u.venomTetherTick >= 0.52) {
+        u.venomTetherTick = 0;
+        tgt.slowTimer = Math.max(tgt.slowTimer, 1.0);
+        const dealt = dealDamage(world, save, cb, u, tgt, u.atk * 0.42, {
+          applyVenom: true,
+          venomCount: 1,
+          color: '#5cf7cc',
+          silent: true,
+        });
+        if (dealt > 0) {
+          u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * 0.35));
+        }
+      }
+      if (u.venomTetherTimer <= 0) {
+        u.venomTetherTarget = null;
+        if (!tgt.dead) {
+          AudioFX.play('ht_e');
+          spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: tgt.x, y: tgt.y, dur: 0.85 });
+          dealDamage(world, save, cb, u, tgt, u.atk * 0.88, {
+            freeze: 1.05,
+            applyVenom: true,
+            venomCount: 1,
+            color: '#6effd2',
+          });
+          spawnFloater(world, tgt.x, tgt.y - 36, '❄ XÍCH ĐỘC ĐÓNG BĂNG!', '#6effd2', 16, true);
+        }
+      }
+    }
+  }
+}
+
 export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatCallbacks, dt: number) {
   for (let i = world.projectiles.length - 1; i >= 0; i--) {
     const p = world.projectiles[i];
@@ -195,12 +346,57 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
       continue;
     }
 
+    // Boomerang return (Hư Trúc Q — returns to caster for True Damage + Qi!)
+    if (p.boomerang && !p.returning && p.t >= (p.returnDelay || 0.36)) {
+      p.returning = true;
+      p.hitSet.clear();
+      p.dmg = Math.round(p.dmg * 1.25);
+      p.color = '#ffe899';
+    }
+    if (p.boomerang && p.returning && p.owner && !p.owner.dead) {
+      const a = angleTo(p.x, p.y, p.owner.x, p.owner.y);
+      const spd = Math.max(920, Math.hypot(p.vx, p.vy));
+      p.vx = Math.cos(a) * spd;
+      p.vy = Math.sin(a) * spd;
+      if (dist2D(p.x, p.y, p.owner.x, p.owner.y) <= 34) {
+        p.owner.qi = Math.min(p.owner.maxQi, p.owner.qi + 6);
+        world.projectiles.splice(i, 1);
+        continue;
+      }
+    }
+
+    // Curved converging blades (Cưu Ma Trí Q X-Slash Flame Sabers!)
+    if (p.curveSign && p.curveRate) {
+      const curA = Math.atan2(p.vy, p.vx);
+      const spd = Math.hypot(p.vx, p.vy);
+      const nextA = curA + p.curveSign * p.curveRate * dt;
+      p.vx = Math.cos(nextA) * spd;
+      p.vy = Math.sin(nextA) * spd;
+    }
+
+    // Living Silkworm Swarm Ult (Du Thản Chi R): curves out briefly then hunts nearest enemy!
+    if (p.isWormUlt && p.t >= 0.36 && (!p.homing || p.homing.dead)) {
+      const foes = p.team === 'player' ? world.enemies : world.player ? [world.player] : [];
+      let best: Unit | null = null;
+      let bestD = Infinity;
+      for (let k = 0; k < foes.length; k++) {
+        if (foes[k].dead) continue;
+        const d = dist2D(p.x, p.y, foes[k].x, foes[k].y);
+        if (d < bestD) {
+          bestD = d;
+          best = foes[k];
+        }
+      }
+      if (best) p.homing = best;
+    }
+
     if (p.homing && !p.homing.dead) {
       const desired = angleTo(p.x, p.y, p.homing.x, p.homing.y);
       const cur = Math.atan2(p.vy, p.vx);
       const spd = Math.hypot(p.vx, p.vy);
       const diff = Math.atan2(Math.sin(desired - cur), Math.cos(desired - cur));
-      const nextA = cur + clamp(diff, -8 * dt, 8 * dt);
+      const turnRate = p.isWormUlt ? 11 : 8;
+      const nextA = cur + clamp(diff, -turnRate * dt, turnRate * dt);
       p.vx = Math.cos(nextA) * spd;
       p.vy = Math.sin(nextA) * spd;
     }
@@ -239,13 +435,29 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
         });
       }
     } else if (p.kind === 'venom_frost') {
-      const perp = (p.baseAngle ?? Math.atan2(p.vy, p.vx)) + Math.PI * 0.5;
-      const wave = Math.sin(p.t * 16 + (p.seed || 0)) * 125;
+      const perp = Math.atan2(p.vy, p.vx) + Math.PI * 0.5;
+      const wave = Math.sin(p.t * 16 + (p.seed || 0)) * (p.isWormUlt ? 165 : 105);
       p.x += (p.vx + Math.cos(perp) * wave) * dt;
       p.y += (p.vy + Math.sin(perp) * wave) * dt;
       if (p.trail) {
         p.trail.unshift({ x: p.x, y: p.y });
         if (p.trail.length > 10) p.trail.pop();
+      }
+      if (p.isWormUlt) {
+        p.fireTimer = (p.fireTimer || 0) + dt;
+        if (p.fireTimer >= 0.24) {
+          p.fireTimer = 0;
+          spawnDecal(world, {
+            kind: 'venom_frost_pool',
+            team: p.team,
+            owner: p.owner,
+            x: p.x,
+            y: p.y,
+            radius: 54,
+            dur: 2.0,
+            tickRate: 0.55,
+          });
+        }
       }
       p.vfxTimer = (p.vfxTimer || 0) + dt;
       if (p.vfxTimer >= 0.055) {
@@ -315,7 +527,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
       }
     }
 
-    if (p.x < 40 || p.x > world.arena.w - 40 || p.y < 40 || p.y > world.arena.h - 40) {
+    if (!p.boomerang && !p.isWormUlt && (p.x < 40 || p.x > world.arena.w - 40 || p.y < 40 || p.y > world.arena.h - 40)) {
       world.projectiles.splice(i, 1);
       continue;
     }
@@ -330,15 +542,16 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           p.reflected = true;
           p.team = tgt.team;
           p.owner = tgt;
-          p.vx = -p.vx * 1.18;
-          p.vy = -p.vy * 1.18;
-          p.dmg = Math.round(p.dmg * (tgt.team === 'player' ? 2.1 : 0.35));
+          p.vx = -p.vx * 1.24;
+          p.vy = -p.vy * 1.24;
+          p.dmg = Math.round(p.dmg * (tgt.team === 'player' ? 2.15 : 0.35));
           p.color = tgt.def.id === 'mo_dung_phuc' ? '#a8c4ff' : tgt.team === 'player' ? '#6ef7cc' : '#a8c8ff';
           p.hitSet.clear();
           p.life = p.t + 0.9;
           if (tgt.def.id === 'mo_dung_phuc') {
             tgt.starStacks = Math.min(3, (tgt.starStacks || 0) + 1);
             tgt.cds[0] = Math.max(0, tgt.cds[0] - 0.8);
+            tgt.reflectDamageStored = Math.min(1800, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.45));
           }
           if (!tgt.lastReflectPop || world.time - tgt.lastReflectPop > 0.45) {
             tgt.lastReflectPop = world.time;
@@ -348,7 +561,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
               world,
               tgt.x,
               tgt.y - 12,
-              tgt.def.id === 'mo_dung_phuc' ? '🪞 ĐẨU CHUYỂN TINH DI!' : '☯ PHẢN ĐÒN!',
+              tgt.def.id === 'mo_dung_phuc' ? '🪞 ĐẨU CHUYỂN TINH DI (x2.15)!' : '☯ PHẢN ĐÒN!',
               p.color,
               17,
               true
@@ -357,7 +570,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           break;
         }
         p.hitSet.add(tgt.uid);
-        dealDamage(world, save, cb, p.owner, tgt, p.dmg, {
+        const dealt = dealDamage(world, save, cb, p.owner, tgt, p.dmg, {
           applyDragon: p.applyDragon,
           dragonCount: p.dragonCount || 1,
           applyIce: p.applyIce,
@@ -365,9 +578,45 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           applyStar: p.applyStar,
           applyVenom: p.applyVenom,
           venomCount: p.venomCount || 1,
+          stun: p.stunDur,
           sparkColor: p.color,
           volleyId: p.volleyId,
         });
+        if (p.lifestealPct && p.owner && !p.owner.dead && dealt > 0) {
+          p.owner.hp = Math.min(p.owner.maxHp, p.owner.hp + Math.round(dealt * p.lifestealPct));
+        }
+        if (p.onHitReduceW && p.owner && !p.owner.dead) {
+          p.owner.cds[1] = Math.max(0, p.owner.cds[1] - p.onHitReduceW);
+          spawnFloater(world, p.owner.x, p.owner.y - 24, `✦ -${p.onHitReduceW.toFixed(1)}s HỒI [W]`, '#c4dcff', 13);
+        }
+        if (p.attachTether && p.owner && !p.owner.dead && !tgt.dead) {
+          p.owner.venomTetherTarget = tgt;
+          p.owner.venomTetherTimer = 2.2;
+          p.owner.venomTetherTick = 0.2;
+          spawnFloater(world, tgt.x, tgt.y - 32, '⛓ XÍCH BĂNG TẰM KHÓA HÚT!', '#5cf7cc', 15, true);
+        }
+        // Cưu Ma Trí W Chaining Golden Lotus Finger
+        if (p.chainLeft && p.chainLeft > 0) {
+          let nextTgt: Unit | null = null;
+          let bestD = 320;
+          for (let k = 0; k < targets.length; k++) {
+            const cand = targets[k];
+            if (cand.dead || cand.uid === tgt.uid || p.hitSet.has(cand.uid)) continue;
+            const d = dist2D(tgt.x, tgt.y, cand.x, cand.y);
+            if (d < bestD) {
+              bestD = d;
+              nextTgt = cand;
+            }
+          }
+          if (nextTgt) {
+            spawnEffect(world, { kind: 'lotus_chain', x1: tgt.x, y1: tgt.y - 18, x2: nextTgt.x, y2: nextTgt.y - 18, dur: 0.42 });
+            dealDamage(world, save, cb, p.owner, nextTgt, Math.round(p.dmg * 0.85), {
+              stun: p.stunDur,
+              color: '#ffe16b',
+            });
+            p.chainLeft--;
+          }
+        }
         if (p.kind === 'meridian_laser' || p.kind === 'star_sword') {
           spawnEffect(world, { kind: 'beam_laser', x1: tgt.x - 24, y1: tgt.y - 24, x2: tgt.x + 24, y2: tgt.y + 24, color: p.color, width: 7, dur: 0.22 });
           spawnEffect(world, { kind: 'beam_laser', x1: tgt.x + 24, y1: tgt.y - 24, x2: tgt.x - 24, y2: tgt.y + 24, color: '#ffffff', width: 5, dur: 0.22 });

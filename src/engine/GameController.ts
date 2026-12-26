@@ -29,6 +29,7 @@ import { PvpManager, normalizeRoomCode } from './pvp';
 import { getDiff, loadSave, persistSave } from './save';
 import {
   findEnemyAt,
+  stepUnitActiveAbilities,
   stepUnitPhysics,
   updateCamera,
   updateDecals,
@@ -1123,6 +1124,7 @@ export class GameController {
         w.player.moving = false;
       }
       stepUnitPhysics(w, this.save, w.player, dt);
+      stepUnitActiveAbilities(w, this.save, this.combatCb, w.player, dt);
     }
 
     for (let i = w.enemies.length - 1; i >= 0; i--) {
@@ -1147,6 +1149,7 @@ export class GameController {
         e.moving = false;
       }
       stepUnitPhysics(w, this.save, e, dt);
+      stepUnitActiveAbilities(w, this.save, this.combatCb, e, dt);
     }
 
     // Soft Unit Separation
@@ -1205,15 +1208,27 @@ export class GameController {
       const art = SHAOLIN_72[hero.shaolinIdx % SHAOLIN_72.length];
       let passiveText = hero.def.passive || '';
       if (hero.def.id === 'cuu_ma_tri') {
-        const nextEmp = 3 - (hero.shaolinCount % 3);
-        passiveText = `72 Tuyệt Kỹ: ${art.name} (${art.hanzi}) • Còn ${nextEmp} chiêu cường hóa +32%!`;
+        if (hero.dharmaFormTimer && hero.dharmaFormTimer > 0) {
+          passiveText = `☸ PHÁP TƯỚNG MINH VƯƠNG (${hero.dharmaFormTimer.toFixed(1)}s): 3 Đại Pháp Luân tự xả Hỏa Đao & giảm 45% hồi chiêu Q/W/E!`;
+        } else {
+          const nextEmp = 3 - (hero.shaolinCount % 3);
+          passiveText = `72 Tuyệt Kỹ: ${art.name} (${art.hanzi}) • Còn ${nextEmp} chiêu cường hóa +32% & -1.6s hồi chiêu!`;
+        }
+      } else if (hero.def.id === 'hu_truc' && hero.orbitOrbsTimer && hero.orbitOrbsTimer > 0) {
+        passiveText = `☯ TAM CHÂU ÂM DƯƠNG (${hero.orbitOrbsTimer.toFixed(1)}s): Tự động chắn tiêu hủy đạn địch & tích Sinh Tử Phù!`;
       } else if (hero.def.id === 'doan_du' && hero.empNextAA) {
         passiveText = '⚡ SONG KIẾM SẴN SÀNG! Đòn đánh thường kế tiếp bắn 2 tia & giảm 0.5s hồi Q!';
       } else if (hero.def.id === 'mo_dung_phuc') {
         const st = hero.starStacks || 0;
-        passiveText = `✦ Tinh Di Kiếm Ý: ${st}/3 Ấn Tinh Quang${st === 2 ? ' — ĐÒN KẾ PHÓNG HÀN TINH KIẾM ẢNH!' : ' • Phản đòn [E] nhân x1.8 sát thương!'}`;
-      } else if (hero.def.id === 'du_than_chi' && hero.empNextAA) {
-        passiveText = '🛡 DỊCH CÂN CƯỜNG HÓA SẴN SÀNG! Đòn đánh kế tiếp gây +45% ST & 2 tầng Băng Tằm Hàn Độc!';
+        passiveText = `✦ Tinh Di Kiếm Ý: ${st}/3 Ấn Tinh Quang${st === 2 ? ' — ĐÒN KẾ PHÓNG HÀN TINH XUYÊN GIÁP!' : ' • Phản kính [E] trả +150% sát thương chặn được!'}`;
+      } else if (hero.def.id === 'du_than_chi') {
+        if (hero.giantTimer && hero.giantTimer > 0) {
+          passiveText = `🦂 BĂNG TẰM VƯƠNG KHỔNG LỒ HÓA (${hero.giantTimer.toFixed(1)}s): Đàn 6 Băng Tằm truy sát hút 25% Máu!`;
+        } else if (hero.berserkTimer && hero.berserkTimer > 0) {
+          passiveText = `🛡 DỊCH CÂN CUỒNG HUYẾT (${hero.berserkTimer.toFixed(1)}s): +45% Tốc Đánh chém lan độc & hút 22% Máu!`;
+        } else if (hero.empNextAA) {
+          passiveText = '🛡 DỊCH CÂN CƯỜNG HÓA SẴN SÀNG! Đòn đánh kế tiếp gây +45% ST & 2 tầng Băng Tằm Hàn Độc!';
+        }
       }
       playerSnap = {
         id: hero.def.id,

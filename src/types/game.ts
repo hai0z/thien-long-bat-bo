@@ -280,6 +280,19 @@ export interface Unit {
   netTx?: number;
   netTy?: number;
   netTz?: number;
+  // Unique champion signature mechanics (v5.8)
+  orbitOrbsTimer?: number;
+  orbitOrbsTick?: number;
+  dharmaFormTimer?: number;
+  dharmaFireTick?: number;
+  dharmaWheelTick?: number;
+  berserkTimer?: number;
+  giantTimer?: number;
+  unstoppableTimer?: number;
+  reflectDamageStored?: number;
+  venomTetherTarget?: Unit | null;
+  venomTetherTimer?: number;
+  venomTetherTick?: number;
 }
 
 export interface Projectile {
@@ -320,6 +333,18 @@ export interface Projectile {
   trail?: Vec2[];
   fireTimer?: number;
   vfxTimer?: number;
+  // Creative projectile behaviors (v5.8)
+  boomerang?: boolean;
+  returning?: boolean;
+  returnDelay?: number;
+  curveSign?: number;
+  curveRate?: number;
+  chainLeft?: number;
+  stunDur?: number;
+  lifestealPct?: number;
+  onHitReduceW?: number;
+  attachTether?: boolean;
+  isWormUlt?: boolean;
 }
 
 export interface Telegraph {
@@ -375,7 +400,10 @@ export interface VisualEffect {
     | 'seal_stamp'
     | 'afterimage'
     | 'sky_sword'
-    | 'venom_ice_pillar';
+    | 'venom_ice_pillar'
+    | 'taiji_cannon'
+    | 'constellation_slash'
+    | 'lotus_chain';
   x?: number;
   y?: number;
   x1?: number;

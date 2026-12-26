@@ -113,6 +113,14 @@ export function dealDamage(
 
   let dmg = Math.round(rawDmg * mult);
   if (target.team === 'player' && world.mode === 'demo') dmg = Math.round(dmg * 0.4);
+
+  // Mộ Dung Phục Đẩu Chuyển Tinh Di Counter-Stance: absorbs 65% incoming dmg to unleash back!
+  if (target.def.id === 'mo_dung_phuc' && target.reflectTimer > 0 && !opts.ignoreInvuln) {
+    const absorbed = Math.round(dmg * 0.65);
+    dmg = Math.max(1, dmg - absorbed);
+    target.reflectDamageStored = Math.min(1800, (target.reflectDamageStored || 0) + absorbed);
+    spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 72, color: '#b4ceff', width: 7, dur: 0.24 });
+  }
   dmg = Math.max(1, dmg);
 
   const hadShield = target.shield > 0;
@@ -174,7 +182,7 @@ export function dealDamage(
       target.slowTimer = Math.max(target.slowTimer, 2.8);
     }
 
-    // Mộ Dung Phục Tinh Di Kiếm Ý (3-stack Starlight Armor-Pierce + 18 Qi)
+    // Mộ Dung Phục Tinh Di Kiếm Ý (3-stack Starlight Armor-Pierce + 18 Qi + Speed Burst)
     if (attacker.def.id === 'mo_dung_phuc' && opts.applyStar && !target.dead) {
       attacker.starStacks = (attacker.starStacks || 0) + 1;
       if (attacker.starStacks >= 3) {
@@ -182,6 +190,7 @@ export function dealDamage(
         const burst = Math.round(attacker.atk * 1.38 + Math.min(200, target.maxHp * 0.022));
         target.hp = Math.max(0, target.hp - burst);
         attacker.qi = Math.min(attacker.maxQi, attacker.qi + 18);
+        attacker.speedBoostTimer = Math.max(attacker.speedBoostTimer, 1.4);
         AudioFX.play('sword');
         spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 12, r1: 108, color: '#a8c4ff', width: 12, dur: 0.34 });
         spawnEffect(world, { kind: 'seal_stamp', x: target.x, y: target.y - 16, text: '星', color: '#dce8ff', dur: 0.68 });
@@ -211,13 +220,13 @@ export function dealDamage(
     }
   }
 
-  if (opts.stun && !target.dead) {
+  if (opts.stun && !target.dead && !(target.unstoppableTimer && target.unstoppableTimer > 0)) {
     target.stunTimer = Math.max(
       target.stunTimer,
       target.isBoss ? opts.stun * 0.5 : target.isPvp ? opts.stun * 0.7 : opts.stun
     );
   }
-  if (opts.freeze && !target.dead) {
+  if (opts.freeze && !target.dead && !(target.unstoppableTimer && target.unstoppableTimer > 0)) {
     target.freezeTimer = Math.max(
       target.freezeTimer,
       target.isBoss ? opts.freeze * 0.5 : target.isPvp ? opts.freeze * 0.7 : opts.freeze
@@ -310,7 +319,8 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
   if (!target || target.dead) return;
   u.facing = angleTo(u.x, u.y, target.x, target.y);
   u.attackAnim = 1.0;
-  u.aaTimer = u.aaCd;
+  const isBerserk = !!(u.berserkTimer && u.berserkTimer > 0);
+  u.aaTimer = isBerserk ? u.aaCd * 0.58 : u.aaCd;
   AudioFX.play('aa');
 
   const isPlayer = u.team === 'player';
@@ -321,15 +331,16 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
 
   const id = u.def.id;
   if (u.range <= 175) {
+    const cleaveR = isBerserk ? u.range * 1.18 : u.range * 0.85;
     spawnEffect(world, {
       kind: 'slash_arc',
       x: u.x,
       y: u.y,
       angle: u.facing,
-      radius: u.range * 0.85,
-      sweep: 1.55,
-      color: u.def.col.aura,
-      width: 16,
+      radius: cleaveR,
+      sweep: isBerserk ? 2.2 : 1.55,
+      color: isBerserk ? '#ffe16b' : u.def.col.aura,
+      width: isBerserk ? 22 : 16,
       dur: 0.22,
     });
     if (id === 'mo_dung_phuc') AudioFX.play('sword');
@@ -343,21 +354,25 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
     targets.forEach((t) => {
       if (t.dead) return;
       const d = dist2D(u.x, u.y, t.x, t.y);
-      if (d <= u.range + t.radius + 16) {
+      if (d <= (isBerserk ? u.range + 48 : u.range) + t.radius + 16) {
         const diff = Math.abs(
           Math.atan2(
             Math.sin(angleTo(u.x, u.y, t.x, t.y) - u.facing),
             Math.cos(angleTo(u.x, u.y, t.x, t.y) - u.facing)
           )
         );
-        if (diff <= 1.25 || d < 65) {
-          dealDamage(world, save, cb, u, t, empDtc ? u.atk * 1.45 : u.atk, {
+        if (diff <= (isBerserk ? 1.65 : 1.25) || d < 75) {
+          const dealt = dealDamage(world, save, cb, u, t, empDtc ? u.atk * 1.45 : isBerserk ? u.atk * 1.22 : u.atk, {
             applyDragon: id === 'tieu_phong',
             applyIce: id === 'hu_truc',
             applyStar: id === 'mo_dung_phuc',
             applyVenom: id === 'du_than_chi',
             venomCount: empDtc ? 2 : 1,
+            color: isBerserk ? '#7efad0' : undefined,
           });
+          if (isBerserk && dealt > 0 && !u.dead) {
+            u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * 0.22));
+          }
         }
       }
     });

@@ -237,7 +237,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
         mood: 'KHIÊM TỐN',
         speaker: 'Hư Trúc',
         role: 'Tiểu Vô Tướng • Thiên Sơn Lục Dương Chưởng',
-        text: '“Thiện tai! Tiểu tăng sẽ dùng Sinh Tử Phù [Q] kiềm tỏa, căn Tiểu Vô Tướng [W] phản ngược độc khí và Tốc Biến [D] né khi lão quái tụ độc!”',
+        text: '“Thiện tai! Tiểu tăng sẽ ném Boomerang Sinh Tử Phù [Q], lộn qua lưng bằng Chiết Mai [W] và gọi Tam Châu Tiểu Vô Tướng [E] chắn độc khí!”',
         choices: [
           {
             label: '70 năm nội lực Tiêu Dao bộc phát (Hồi R chỉ 3.5s & +12% sát thương)',

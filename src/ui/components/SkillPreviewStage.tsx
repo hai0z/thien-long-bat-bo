@@ -5,6 +5,7 @@ import { CHAMPIONS } from '../../data/champions';
 import { AIM_TYPE_VI, CHAMPION_COMBOS, type ComboStepKey } from '../../data/combos';
 import type { CombatCallbacks } from '../../engine/combat';
 import {
+  stepUnitActiveAbilities,
   stepUnitPhysics,
   updateDecals,
   updateEffectsAndParticles,
@@ -182,6 +183,14 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
     hero.freezeTimer = 0;
     hero.slowTimer = 0;
     hero.reflectTimer = 0;
+    hero.reflectDamageStored = 0;
+    hero.orbitOrbsTimer = 0;
+    hero.dharmaFormTimer = 0;
+    hero.berserkTimer = 0;
+    hero.giantTimer = 0;
+    hero.unstoppableTimer = 0;
+    hero.venomTetherTimer = 0;
+    hero.venomTetherTarget = null;
     hero.castPose = 0;
     hero.attackAnim = 0;
     for (let i = 0; i < hero.ribbon.length; i++) {
@@ -221,8 +230,8 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       const sk = hero.def.skills?.[skillIdx];
       if (!sk) return;
 
-      // For reflect skills (Hư Trúc W / Mộ Dung Phục E), fire mock enemy orbs so player sees the reflection!
-      const isReflectSkill = sk.kind === 'ht_w' || sk.kind === 'mdp_e' || forceIncomingOrb;
+      // For reflect / orb-intercept skills (Hư Trúc E Tam Châu / Mộ Dung Phục E Tinh Di), fire mock enemy orbs!
+      const isReflectSkill = sk.kind === 'ht_e' || sk.kind === 'mdp_e' || forceIncomingOrb;
       if (isReflectSkill) {
         spawnIncomingPreviewOrbs(world, dummy, hero);
       }
@@ -230,18 +239,25 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       // Compute ideal aim point for the preview showcase
       let aimX = dummy.x;
       let aimY = dummy.y;
-      if (sk.aim === 'dash') {
+      if (sk.kind === 'dd_w') {
         aimX = Math.min(dummy.x - 55, hero.x + 210);
         aimY = HERO_HOME_Y - 18;
+      } else if (sk.kind === 'mdp_w') {
+        // Dash right past the dummy so Echo Clone cuts straight through the dummy!
+        aimX = Math.min(PREVIEW_ARENA_W - 140, dummy.x + 70);
+        aimY = dummy.y;
+      } else if (sk.kind === 'ht_w' || sk.kind === 'dtc_w') {
+        aimX = dummy.x;
+        aimY = dummy.y;
       }
 
       const prevSuppressed = !audible;
       AudioFX.setSfxSuppressed(prevSuppressed);
       try {
         if (isReflectSkill) {
-          // Slight delay so incoming red orbs travel halfway before being reflected back!
+          // Slight delay so incoming red orbs travel halfway before being intercepted/reflected!
           world.delayedActions.push({
-            t: 0.22,
+            t: 0.16,
             fn: () => {
               AudioFX.setSfxSuppressed(prevSuppressed);
               try {
@@ -411,6 +427,7 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       const suppress = !sim.audible;
       AudioFX.setSfxSuppressed(suppress);
       try {
+        stepUnitActiveAbilities(w, PREVIEW_SAVE, NOOP_CB, h, dt);
         updateProjectiles(w, PREVIEW_SAVE, NOOP_CB, dt);
         updateTelegraphs(w, dt);
         updateDecals(w, PREVIEW_SAVE, NOOP_CB, dt);
