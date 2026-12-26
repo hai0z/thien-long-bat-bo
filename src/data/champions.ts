@@ -8,7 +8,10 @@ import type {
   ShaolinArt,
 } from '../types/game';
 
-export const PLAYABLE_HERO_IDS: PlayableHeroId[] = ['tieu_phong', 'doan_du', 'hu_truc', 'cuu_ma_tri'];
+export const GALLERY_IDS: PlayableHeroId[] = ["mo_dung_bac","tieu_vien_son","thien_son_dong_lao","ly_thu_thuy"];
+export const PLAYABLE_HERO_IDS: PlayableHeroId[] = [
+  'tieu_phong', 'doan_du', 'hu_truc', 'cuu_ma_tri', 'mo_dung_phuc', 'du_than_chi', ...GALLERY_IDS,
+];
 
 export const BOSS_IDS: ChampionId[] = [
   'cuu_ma_tri',
@@ -601,6 +604,118 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
       },
     ],
     bossMoves: ['ice_worm_volley', 'frost_venom_nova', 'yijin_blizzard'],
+  },
+  mo_dung_bac: {
+    id: 'mo_dung_bac', name: 'Mộ Dung Bác', seal: '博', playable: true, style: 'noble',
+    role: 'Chỉ pháp • Tích ấn', summary: 'Khóa đối thủ bằng E, bồi Q để tích hai ấn trước khi sao hội tụ.', passive: 'Q và E đặt Yến Ấn trong 5 giây. R tiêu hao mỗi ấn để tăng sát thương, tối đa hai ấn.',
+    hp: 1960, atk: 121, speed: 353, range: 274, aaCd: 0.46, maxQi: 110,
+    col: { robe: '#34214f', inner: '#8763ac', sash: '#d0a063', aura: '#bd8aff', glow: '#ffdfa4', skin: '#dfad86', hair: '#384464' },
+    skills: [
+      {
+        key: 'Q', kind: 'mdb_q', name: 'Tham Hợp Chỉ', short: 'Tham Hợp', icon: '博',
+        aim: 'line', range: 535, cd: 2.65, qi: 14,
+        desc: 'Điểm một tia chỉ lực xuyên hàng. Trúng địch sẽ đặt một Yến Ấn.',
+      },
+      {
+        key: 'W', kind: 'mdb_w', name: 'Yến Phản', short: 'Yến Phản', icon: '博',
+        aim: 'dash', range: 175, radius: 105, cd: 7, qi: 18,
+        desc: 'Lùi ngược hướng ngắm, được miễn thương ngắn. Bóng yến nổ ở chỗ cũ sau 0,45 giây.',
+      },
+      {
+        key: 'E', kind: 'mdb_e', name: 'Phong Huyệt', short: 'Phong Huyệt', icon: '博',
+        aim: 'aoe', range: 430, radius: 126, cd: 7.8, qi: 22,
+        desc: 'Sau 0,35 giây, khóa huyệt trong vùng, gây choáng và đặt một Yến Ấn.',
+      },
+      {
+        key: 'R', kind: 'mdb_r', name: 'Tinh Hà Quy Yến', short: 'Quy Yến', icon: '博',
+        aim: 'aoe', range: 480, radius: 172, cd: 21, qi: 0,
+        desc: 'Bảy sao hội tụ sau 0,65 giây. Yến Ấn tăng sát thương từng mục tiêu trong trận.',
+      },
+    ],
+  },
+  tieu_vien_son: {
+    id: 'tieu_vien_son', name: 'Tiêu Viễn Sơn', seal: '遠', playable: true, style: 'broad',
+    role: 'Quyền cước • Phá trận', summary: 'Dựng khiên trước khi lao tới, tung Liệt Địa theo hướng đẩy lùi.', passive: 'Đẩy đối thủ chạm biên bằng Q sẽ tăng sát thương và làm choáng. W chuyển sát thương khiên hấp thụ thành phản chấn.',
+    hp: 2260, atk: 116, speed: 361, range: 149, aaCd: 0.46, maxQi: 110,
+    col: { robe: '#38252a', inner: '#963c2a', sash: '#eeaa49', aura: '#ff853f', glow: '#ffe499', skin: '#cd9367', hair: '#332d32' },
+    skills: [
+      {
+        key: 'Q', kind: 'tvs_q', name: 'Thiết Kỵ Xung Phong', short: 'Thiết Kỵ', icon: '遠',
+        aim: 'dash', range: 355, cd: 4.3, qi: 16,
+        desc: 'Lao thẳng tới, hất địch về phía trước. Ép sát tường để làm choáng.',
+      },
+      {
+        key: 'W', kind: 'tvs_w', name: 'Kim Cang Hộ Thể', short: 'Hộ Thể', icon: '遠',
+        aim: 'self', range: 188, cd: 8.8, qi: 18,
+        desc: 'Tạo khiên rồi tung phản chấn sau 1,1 giây. Khiên mất càng nhiều, chấn lực càng mạnh.',
+      },
+      {
+        key: 'E', kind: 'tvs_e', name: 'Liệt Địa Quyền', short: 'Liệt Địa', icon: '遠',
+        aim: 'line', range: 425, cd: 6.5, qi: 22,
+        desc: 'Đấm nứt mặt đất theo ba đoạn liên tiếp. Mỗi kẻ địch chỉ bị đánh một lần và chậm bước.',
+      },
+      {
+        key: 'R', kind: 'tvs_r', name: 'Nhạn Môn Chấn Sơn', short: 'Chấn Sơn', icon: '遠',
+        aim: 'aoe', range: 420, radius: 192, cd: 22, qi: 0,
+        desc: 'Phi thân giáng quyền. Tâm chấn gây thêm sát thương và choáng lâu hơn.',
+      },
+    ],
+  },
+  thien_son_dong_lao: {
+    id: 'thien_son_dong_lao', name: 'Thiên Sơn Đồng Lão', seal: '童', playable: true, style: 'monk',
+    role: 'Linh Thứu • Cấm chế', summary: 'Đặt hoa dưới chân đối thủ, tung Q rồi lướt vào tầm thu phù.', passive: 'Q và E gieo tối đa ba phù trong 6 giây. R thu phù để kéo dài đóng băng và hồi 30 máu mỗi phù trong PvP, 40 trong PvE (tối đa 6 phù).',
+    hp: 1910, atk: 119, speed: 366, range: 252, aaCd: 0.46, maxQi: 110,
+    col: { robe: '#811832', inner: '#e5435f', sash: '#ffca76', aura: '#ff7296', glow: '#ffe79b', skin: '#ffddbc', hair: '#39243d' },
+    skills: [
+      {
+        key: 'Q', kind: 'tsdl_q', name: 'Sinh Tử Phù', short: 'Sinh Tử', icon: '童',
+        aim: 'line', range: 495, cd: 2.7, qi: 13,
+        desc: 'Phóng ba phiến băng theo hình quạt. Một mục tiêu chỉ nhận một lần sát thương và một phù.',
+      },
+      {
+        key: 'W', kind: 'tsdl_w', name: 'Đạp Tuyết Vô Ngân', short: 'Đạp Tuyết', icon: '童',
+        aim: 'dash', range: 280, cd: 6.9, qi: 18,
+        desc: 'Lướt trên tuyết, né đòn. Đường lướt làm chậm kẻ địch và hoàn lại 0,8 giây hồi Q nếu trúng.',
+      },
+      {
+        key: 'E', kind: 'tsdl_e', name: 'Mai Hoa Cấm', short: 'Mai Hoa', icon: '童',
+        aim: 'aoe', range: 450, radius: 132, cd: 8.1, qi: 24,
+        desc: 'Hoa mai khép cánh sau 0,65 giây. Kẻ còn trong hoa bị giữ chân bằng băng và nhận hai phù.',
+      },
+      {
+        key: 'R', kind: 'tsdl_r', name: 'Bát Hoang Lục Hợp', short: 'Bát Hoang', icon: '童',
+        aim: 'self', range: 410, cd: 21, qi: 0,
+        desc: 'Thu phù trên địch xung quanh, đóng băng và hồi máu. Mục tiêu chưa có phù vẫn chịu sát thương cơ bản.',
+      },
+    ],
+  },
+  ly_thu_thuy: {
+    id: 'ly_thu_thuy', name: 'Lý Thu Thủy', seal: '李', playable: true, style: 'scholar',
+    role: 'Kiếm pháp • Ảo ảnh', summary: 'Phóng nguyệt nhận, lướt lệch góc để đón đường về. Dùng E và R trước khi bóng tan.', passive: 'W để lại ảo ảnh trong 3,5 giây. E và R xuất thêm kiếm từ bóng, gây sát thương phụ khi trúng chéo.',
+    hp: 1880, atk: 123, speed: 375, range: 168, aaCd: 0.43, maxQi: 110,
+    col: { robe: '#28585f', inner: '#a5e5d8', sash: '#ffd777', aura: '#5dedd7', glow: '#dafffa', skin: '#ffdec3', hair: '#27304e' },
+    skills: [
+      {
+        key: 'Q', kind: 'ltt_q', name: 'Bạch Hồng Chưởng', short: 'Bạch Hồng', icon: '李',
+        aim: 'line', range: 480, cd: 2.9, qi: 14,
+        desc: 'Nguyệt nhận đi thẳng rồi quay về vị trí hiện tại của bạn. Di chuyển để đổi đường về.',
+      },
+      {
+        key: 'W', kind: 'ltt_w', name: 'Lăng Ba Lưu Ảnh', short: 'Lưu Ảnh', icon: '李',
+        aim: 'dash', range: 310, cd: 7.2, qi: 19,
+        desc: 'Lướt và né đòn, để lại một bóng tại điểm xuất phát trong 3,5 giây.',
+      },
+      {
+        key: 'E', kind: 'ltt_e', name: 'Hàn Ngọc Đoản Kiếm', short: 'Hàn Ngọc', icon: '李',
+        aim: 'cone', range: 345, cd: 6.4, qi: 19,
+        desc: 'Chém hình quạt. Bóng cùng chém về điểm ngắm, đánh trúng từ hai phía gây choáng ngắn.',
+      },
+      {
+        key: 'R', kind: 'ltt_r', name: 'Kính Hoa Thủy Nguyệt', short: 'Thủy Nguyệt', icon: '李',
+        aim: 'aoe', range: 470, radius: 155, cd: 20, qi: 0,
+        desc: 'Ba nhát kiếm cắt qua điểm ngắm. Nếu còn bóng, bóng xuất thêm một đường kiếm và tan biến.',
+      },
+    ],
   },
   dinh_xuan_thu: {
     id: 'dinh_xuan_thu',

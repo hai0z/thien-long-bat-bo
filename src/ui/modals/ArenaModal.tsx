@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ARENA_LIST } from '../../data/arenas';
-import { CHAMPIONS } from '../../data/champions';
+import { CHAMPIONS, PLAYABLE_HERO_IDS, GALLERY_IDS } from '../../data/champions';
 import { gameController } from '../../engine/GameController';
 import { getDiff } from '../../engine/save';
 import type { ChampionId, DuelConfig, PlayableHeroId, SaveData } from '../../types/game';
@@ -14,14 +14,6 @@ interface ArenaModalProps {
   cfg: DuelConfig;
 }
 
-const PLAYABLE_IDS: PlayableHeroId[] = [
-  'tieu_phong',
-  'doan_du',
-  'hu_truc',
-  'cuu_ma_tri',
-  'mo_dung_phuc',
-  'du_than_chi',
-];
 const TRIO_IDS: PlayableHeroId[] = ['tieu_phong', 'hu_truc', 'doan_du'];
 const BOSS_IDS: ChampionId[] = [
   'cuu_ma_tri',
@@ -37,7 +29,7 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
   const [trioPreviewHero, setTrioPreviewHero] = useState<PlayableHeroId>('tieu_phong');
 
   const modes: Array<{ id: DuelConfig['mode']; title: string; desc: string }> = [
-    { id: 'boss', title: '⚔ 1v1 Quyết Đấu Boss', desc: 'Solo Boss 3 Giai Đoạn giằng co (chọn đủ 6 Đại Cao Thủ!).' },
+    { id: 'boss', title: '⚔ 1v1 Quyết Đấu Boss', desc: 'Solo Boss 3 Giai Đoạn giằng co (chọn một trong 10 cao thủ).' },
     { id: 'trio', title: '☯ Tam Huynh Đệ Liên Chiến', desc: 'Đổi tự do 1/2/3 Tiêu Phong • Hư Trúc • Đoàn Dự vs 3 Boss!' },
     { id: 'survival', title: '🔥 Vô Lượng Sinh Tồn', desc: 'Càn quét hàng loạt quần địch & Boss vô tận cày Chân Khí!' },
   ];
@@ -45,7 +37,7 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
   const activePreviewHero: PlayableHeroId = cfg.mode === 'trio' ? trioPreviewHero : cfg.hero;
 
   return (
-    <ModalShell seal="VÕ ĐÀI TỰ DO" title="Chọn 6 Đại Cao Thủ & Xem Trước Combo Chiêu Thức" qi={save.qi}>
+    <ModalShell seal="VÕ ĐÀI TỰ DO" title="Chọn cao thủ và thử chiêu" qi={save.qi}>
       <div className="space-y-3">
         <DifficultyBar current={save.difficulty} />
 
@@ -66,17 +58,17 @@ export function ArenaModal({ save, cfg }: ArenaModalProps) {
           ))}
         </div>
 
-        {/* Champion Picker (6 Playable Champions OR Trio Selector) */}
+        {/* Champion Picker (10 Playable Champions OR Trio Selector) */}
         {cfg.mode !== 'trio' ? (
           <div>
             <div className="text-xs font-bold text-[#f0c464] uppercase tracking-wider mb-1.5">
-              1. Chọn Đại Cao Thủ Điều Khiển (6 Tướng — Bấm để xem demo chiêu &amp; combo!)
+              1. Chọn Đại Cao Thủ Điều Khiển (10 Tướng — Bấm để xem demo chiêu &amp; combo!)
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-              {PLAYABLE_IDS.map((id) => {
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              {PLAYABLE_HERO_IDS.map((id) => {
                 const c = CHAMPIONS[id];
                 const active = cfg.hero === id;
-                const isNew = id === 'mo_dung_phuc' || id === 'du_than_chi';
+                const isNew = GALLERY_IDS.includes(id);
                 return (
                   <button
                     key={id}

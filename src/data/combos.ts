@@ -31,6 +31,62 @@ export interface ChampionComboGuide {
 }
 
 export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
+  mo_dung_bac: {
+    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'Q và E đặt Yến Ấn trong 5 giây. R tiêu hao mỗi ấn để tăng sát thương, tối đa hai ấn.',
+    stats: { hp: 68, dmg: 89, range: 93, mobility: 57 },
+    combos: [
+      { title: 'Chỉ lực xuyên huyệt', tag: 'Liên chiêu', steps: ["E","Q","R"], tip: 'Khóa đối thủ bằng E, bồi Q để tích hai ấn trước khi sao hội tụ.' },
+      { title: 'Thoát vây', tag: 'Biến chiêu', steps: ["W","Q","E"], tip: 'Lùi tránh đòn, điểm chỉ rồi phong huyệt ngay trên đường đối thủ truy đuổi.' },
+    ],
+    previewSequence: [
+      { skillIdx: 2, delayAfter: 0.46, label: 'E • Phong Huyệt' },
+      { skillIdx: 0, delayAfter: 0.58, label: 'Q • Tham Hợp Chỉ' },
+      { skillIdx: 1, delayAfter: 0.56, label: 'W • Yến Phản' },
+      { skillIdx: 3, delayAfter: 2.1, label: 'R • Tinh Hà Quy Yến' },
+    ],
+  },
+  tieu_vien_son: {
+    id: 'tieu_vien_son', difficulty: 'Trung Bình', playstyle: 'Đẩy đối thủ chạm biên bằng Q sẽ tăng sát thương và làm choáng. W chuyển sát thương khiên hấp thụ thành phản chấn.',
+    stats: { hp: 98, dmg: 84, range: 45, mobility: 78 },
+    combos: [
+      { title: 'Xung trận', tag: 'Liên chiêu', steps: ["W","Q","E"], tip: 'Dựng khiên trước khi lao tới, tung Liệt Địa theo hướng đẩy lùi.' },
+      { title: 'Khóa góc', tag: 'Biến chiêu', steps: ["E","R","Q"], tip: 'Làm chậm bằng E, đáp R sát mục tiêu rồi dùng Q ép vào vách.' },
+    ],
+    previewSequence: [
+      { skillIdx: 1, delayAfter: 0.46, label: 'W • Kim Cang Hộ Thể' },
+      { skillIdx: 0, delayAfter: 0.58, label: 'Q • Thiết Kỵ Xung Phong' },
+      { skillIdx: 2, delayAfter: 0.56, label: 'E • Liệt Địa Quyền' },
+      { skillIdx: 3, delayAfter: 2.1, label: 'R • Nhạn Môn Chấn Sơn' },
+    ],
+  },
+  thien_son_dong_lao: {
+    id: 'thien_son_dong_lao', difficulty: 'Trung Bình', playstyle: 'Q và E gieo tối đa ba phù trong 6 giây. R thu phù để kéo dài đóng băng và hồi 30 máu mỗi phù trong PvP, 40 trong PvE (tối đa 6 phù).',
+    stats: { hp: 65, dmg: 73, range: 89, mobility: 81 },
+    combos: [
+      { title: 'Mai tuyết liên hoàn', tag: 'Liên chiêu', steps: ["E","Q","W","R"], tip: 'Đặt hoa dưới chân đối thủ, tung Q rồi lướt vào tầm thu phù.' },
+      { title: 'Cắt đường đuổi', tag: 'Biến chiêu', steps: ["W","E","Q"], tip: 'Lướt xuyên đối thủ và đặt hoa trên đường truy đuổi trước khi phóng phiến băng.' },
+    ],
+    previewSequence: [
+      { skillIdx: 2, delayAfter: 0.46, label: 'E • Mai Hoa Cấm' },
+      { skillIdx: 0, delayAfter: 0.58, label: 'Q • Sinh Tử Phù' },
+      { skillIdx: 1, delayAfter: 0.56, label: 'W • Đạp Tuyết Vô Ngân' },
+      { skillIdx: 3, delayAfter: 2.1, label: 'R • Bát Hoang Lục Hợp' },
+    ],
+  },
+  ly_thu_thuy: {
+    id: 'ly_thu_thuy', difficulty: 'Kỹ Thuật Cao', playstyle: 'W để lại ảo ảnh trong 3,5 giây. E và R xuất thêm kiếm từ bóng, gây sát thương phụ khi trúng chéo.',
+    stats: { hp: 61, dmg: 92, range: 71, mobility: 96 },
+    combos: [
+      { title: 'Song ảnh hợp kích', tag: 'Liên chiêu', steps: ["Q","W","E","R"], tip: 'Phóng nguyệt nhận, lướt lệch góc để đón đường về. Dùng E và R trước khi bóng tan.' },
+      { title: 'Kiếm chéo', tag: 'Biến chiêu', steps: ["W","E","Q"], tip: 'Lướt qua đối thủ và hướng E ngược về bóng để hai đường kiếm giao nhau.' },
+    ],
+    previewSequence: [
+      { skillIdx: 0, delayAfter: 0.18, label: 'Q • Bạch Hồng Chưởng' },
+      { skillIdx: 1, delayAfter: 0.58, label: 'W • Lăng Ba Lưu Ảnh' },
+      { skillIdx: 2, delayAfter: 0.56, label: 'E • Hàn Ngọc Đoản Kiếm' },
+      { skillIdx: 3, delayAfter: 2.1, label: 'R • Kính Hoa Thủy Nguyệt' },
+    ],
+  },
   tieu_phong: {
     id: 'tieu_phong',
     difficulty: 'Dễ Chơi',

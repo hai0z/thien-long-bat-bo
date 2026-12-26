@@ -201,6 +201,8 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
     hero.tpQStage = prevTpStage;
     hero.tpQWindow = prevTpWin;
     hero.ddQForm = prevDdForm;
+    hero.mirror = undefined;
+    dummy.petals = dummy.swallow = undefined;
     hero.castPose = 0;
     hero.attackAnim = 0;
     for (let i = 0; i < hero.ribbon.length; i++) {
@@ -249,7 +251,13 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       // Compute ideal aim point for the preview showcase
       let aimX = dummy.x;
       let aimY = dummy.y;
-      if (sk.kind === 'dd_w') {
+      if (sk.kind === 'ltt_w') {
+        aimX = dummy.x - 108;
+        aimY = dummy.y - 96;
+      } else if (sk.kind === 'tvs_w' && sim.mode === 'single') {
+        dummy.x = hero.x + 122;
+        dummy.stunTimer = 1.15;
+      } else if (sk.kind === 'dd_w') {
         // Flank diagonally so both the Bagua Decoy and stealthed Đoàn Dự are clearly visible!
         aimX = Math.min(dummy.x - 95, hero.x + 175);
         aimY = HERO_HOME_Y - 68;
@@ -332,6 +340,7 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
     resetPositions(sim.world, sim.hero, sim.dummy, true);
     if (first) {
       executePreviewSkill(first.skillIdx, true, !!first.spawnIncomingOrb);
+      sim.seqIdx = 1;
       sim.timer = first.delayAfter;
     }
   }, [executePreviewSkill, guide.previewSequence, resetPositions]);

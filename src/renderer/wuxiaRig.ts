@@ -88,6 +88,19 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     Math.hypot(u.x - world.player.x, u.y - world.player.y) > 120;
 
   ctx.save();
+  if (u.mirror && u.mirror.until > world.time && !hiddenOnlineEnemy) {
+    ctx.save();
+    ctx.translate(u.mirror.x, u.mirror.y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = 0.45;
+    drawWuxiaRig(ctx, u.def, {time: world.time, dir: Math.cos(u.facing) >= 0 ? 1 : -1});
+    ctx.strokeStyle = col.aura;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 36, 13, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.translate(u.x, u.y);
 
   // Truly invisible enemy in Online PvP (>120px away): only a whisper-faint shimmer!
@@ -312,6 +325,23 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
   const giantMult = u.giantTimer && u.giantTimer > 0 ? 1.28 : 1;
   ctx.save();
   ctx.scale(scale * giantMult, scale * giantMult);
+  if (u.swallow || u.petals) {
+    for (const mark of [u.swallow, u.petals]) {
+      if (!mark || mark.until <= world.time) continue;
+      const petals = mark === u.petals;
+      ctx.fillStyle = petals ? '#ff82a8' : '#ba97ff';
+      ctx.strokeStyle = '#fff4d4';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < mark.count; i++) {
+        ctx.save();
+        ctx.translate((i - (mark.count - 1) / 2) * 14, (petals ? 24 : 36) + Math.sin(world.time * 4 + i) * 2);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-4,-4,8,8);
+        ctx.strokeRect(-4,-4,8,8);
+        ctx.restore();
+      }
+    }
+  }
   technique(ctx, u);
   drawWuxiaRig(ctx, u.def, {
     time: world.time,

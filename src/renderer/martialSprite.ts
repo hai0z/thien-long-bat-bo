@@ -1,3 +1,4 @@
+import { drawGallerySprite } from './gallerySprite';
 import type { ChampionDef, SkillDef } from '../types/game';
 
 export interface RigPoseState {
@@ -270,6 +271,7 @@ function sleeve(b: Brush, def: ChampionDef, x: number, y: number, dx: number, dy
 // Local origin at the feet. Separate chains for each arm keep the grip attached
 // as the elbow folds, the torso twists and the front foot takes the weight.
 export function drawWuxiaRig(c: CanvasRenderingContext2D, def: ChampionDef, st: RigPoseState) {
+  if (drawGallerySprite(c, def.id, st)) return;
   const b = new Brush(c),
     { id, col } = def,
     t = st.time ?? 0,

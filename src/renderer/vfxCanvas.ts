@@ -1,3 +1,4 @@
+import { drawArt } from './skillArt';
 import { dragonHead, impact, wake } from './techniques';
 import { CHAMPIONS, SHAOLIN_72 } from '../data/champions';
 import type { Projectile, Telegraph, VisualEffect, WorldState } from '../types/game';
@@ -1796,7 +1797,8 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
   const p = Math.min(1, ef.t / Math.max(0.01, ef.dur));
   ctx.save();
 
-  if (ef.kind === 'shockwave') {
+  if (ef.kind === 'art') drawArt(ctx, ef, p);
+  else if (ef.kind === 'shockwave') {
     ctx.globalCompositeOperation = 'lighter';
     const fade = 1 - p;
     ctx.globalAlpha = fade * (ef.alpha || 0.92);

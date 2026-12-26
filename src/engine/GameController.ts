@@ -939,7 +939,15 @@ export class GameController {
       const p1 = this.world.player;
       const aimP1 = { x: p1.x, y: p1.y };
       if (code === 'KeyJ') { e.preventDefault(); castSkill(this.skillCtx, p2, 0, false, aimP1); return; }
-      if (code === 'KeyK') { e.preventDefault(); castSkill(this.skillCtx, p2, 1, false, aimP1); return; }
+      if (code === 'KeyK') {
+        e.preventDefault();
+        const dx = Number(!!this.world.keys.ArrowRight) - Number(!!this.world.keys.ArrowLeft);
+        const dy = Number(!!this.world.keys.ArrowDown) - Number(!!this.world.keys.ArrowUp);
+        const canSteer = p2.def.id === 'ly_thu_thuy' || p2.def.id === 'thien_son_dong_lao';
+        const aim = canSteer && (dx || dy) ? { x: p2.x + 340 * dx, y: p2.y + 340 * dy } : aimP1;
+        castSkill(this.skillCtx, p2, 1, false, aim);
+        return;
+      }
       if (code === 'KeyL') { e.preventDefault(); castSkill(this.skillCtx, p2, 2, false, aimP1); return; }
       if (code === 'KeyU') { e.preventDefault(); castSkill(this.skillCtx, p2, 3, false, aimP1); return; }
       if (code === 'KeyI') { e.preventDefault(); castFlash(this.skillCtx, p2, aimP1); return; }

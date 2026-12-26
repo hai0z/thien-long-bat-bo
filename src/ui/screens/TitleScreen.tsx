@@ -18,7 +18,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
         <div className="flex items-center gap-2.5">
           <span className="seal px-2.5 py-1 text-xs">天龍八部 v6.0 PRO</span>
           <span className="text-xs tracking-[0.2em] text-[#f0c766] uppercase hidden sm:inline">
-            Cân Bằng Đấu Trường Solo 1v1 • 6 Tuyệt Thế Cao Thủ Độc Bản
+            Cân Bằng Đấu Trường Solo 1v1 • 10 Đại Cao Thủ
           </span>
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -47,7 +47,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
       <div className="max-w-2xl space-y-4 my-auto">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="seal px-2 py-0.5 text-xs">MỚI v6.0: CÂN BẰNG SOLO PVP 1V1 TOÀN DIỆN</span>
+            <span className="seal px-2 py-0.5 text-xs">MỚI • 4 CAO THỦ VÀ 16 TUYỆT KỸ</span>
             <span className="text-xs text-[#7ce3ff] tracking-widest font-bold">
               CHUẨN MÁU &amp; SÁT THƯƠNG • KHÁNG CHUỖI CHOÁNG • P1=P2 CÔNG BẰNG
             </span>
@@ -64,9 +64,8 @@ export function TitleScreen({ snap }: TitleScreenProps) {
             Võ Lâm Huyền Thoại • Luận Kiếm Đỉnh Cao
           </div>
           <p className="text-xs sm:text-sm text-[#e0d5be] leading-relaxed m-0 pt-1">
-            Phiên bản <strong>v6.0 PRO</strong> tái cân bằng toàn diện <strong>Solo PvP 1v1</strong> cho cả 6 cao thủ:{' '}
-            thu hẹp chênh lệch Máu &amp; Giáp, chuẩn hóa sát thương giữa Đấu Sĩ – Xạ Thủ – Sát Thủ – Pháp Sư, thêm{' '}
-            <strong>Kháng Chuỗi Khống Chế (Tenacity)</strong> và sửa triệt để bất cân xứng P1/P2 để so trình bằng kỹ năng thuần túy!
+            <strong>Mộ Dung Bác, Tiêu Viễn Sơn, Thiên Sơn Đồng Lão và Lý Thu Thủy</strong> đã có mặt tại Võ Đài.
+            Chọn một cao thủ để thử từng chiêu và xem cách phối hợp trước khi vào trận.
           </p>
         </div>
 

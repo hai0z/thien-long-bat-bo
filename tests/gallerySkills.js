@@ -1,0 +1,88 @@
+// Run from the project root with the esbuild CLI installed by Vite:
+// npx esbuild tests/gallerySkills.js --bundle --platform=node --outfile=node_modules/.cache/gallery.cjs
+// node node_modules/.cache/gallery.cjs
+import assert from 'node:assert/strict';
+import { AudioFX } from '../src/audio/AudioFX';
+import { GALLERY_IDS } from '../src/data/champions';
+import { loadSave } from '../src/engine/save';
+import { createUnit, createInitialWorld } from '../src/engine/world';
+import { castSkill } from '../src/engine/skills';
+import { stepUnitPhysics, updateEffectsAndParticles } from '../src/engine/simulation';
+
+AudioFX.play = () => {};
+Math.random = () => 0.55;
+const save = loadSave();
+const cb = { onAnnounce() {}, onPvpRoundKO() {} };
+
+function duel(id, flip, d = 180) {
+  const world = createInitialWorld();
+  world.mode = 'play';
+  world.pvp.active = true;
+  const hero = createUnit(world, save, id, flip ? 'enemy' : 'player', 650, 490, {isPvp: true,uid:'hero'});
+  const foe = createUnit(world, save, 'tieu_phong', flip ? 'player' : 'enemy', 650+d,490,{isPvp:true,uid:'target'});
+  world.player = flip ? foe : hero;
+  world.enemies = [flip ? hero : foe];
+  const cast = (index, at = foe) => castSkill({world, save, cb}, hero, index, false, at);
+  function tick(frames) {
+    for(let f=0;f<frames;f++){
+      const dt = 1/60;
+      world.time += dt;
+      for(let i=world.delayedActions.length-1;i>=0;i--){
+        const action = world.delayedActions[i];
+        action.t -= dt;
+        if(action.t <= 0){world.delayedActions.splice(i,1); action.fn();}
+      }
+      for(const unit of [hero,foe]) stepUnitPhysics(world,save,unit,dt);
+      updateEffectsAndParticles(world,dt);
+    }
+  }
+  return {world,hero,foe,cast,tick};
+}
+for (const id of GALLERY_IDS) for(let i=0;i<4;i++){
+  const result = [false,true].map(flip=>{
+    const {hero,foe,cast,tick,world} = duel(id,flip,i===1?95:180);
+    assert(cast(i));
+    assert(!cast(i),'cooldown');
+    tick(14);
+    assert(world.effects.some(e=>e.kind==='art'),id+' '+i);
+    tick(100);
+    assert.equal(world.delayedActions.length,0);
+    if(id==='ly_thu_thuy' && i===1) assert(hero.mirror);
+    else assert(foe.hp < foe.maxHp,id+' '+i);
+    const dodge=duel(id,flip);
+    dodge.foe.invulnTimer=2;
+    assert(dodge.cast(i));
+    dodge.tick(105);
+    assert.equal(dodge.foe.hp,dodge.foe.maxHp);
+    assert(!dodge.foe.swallow && !dodge.foe.petals);
+    return [foe.hp,hero.hp,hero.qi,hero.x,foe.x];
+  });
+  assert.deepEqual(result[0],result[1]);
+}
+for (const flip of [false,true]) {
+  const a=duel('mo_dung_bac',flip);
+  a.cast(2);a.tick(25);a.cast(0);
+  assert.equal(a.foe.swallow.count,2);
+  a.cast(3);a.tick(44);
+  assert(!a.foe.swallow);
+  const b=duel('tieu_vien_son',flip);
+  b.hero.x=b.world.arena.w-310;
+  b.foe.x=b.world.arena.w-135;
+  b.cast(0);b.tick(22);
+  assert(b.foe.stunTimer>0 && b.foe.x<=b.world.arena.w-95);
+  const c=duel('thien_son_dong_lao',flip);
+  c.cast(0);c.tick(24);
+  assert.equal(c.foe.petals.count,1);
+  c.cast(2);c.tick(42);
+  assert.equal(c.foe.petals.count,3);
+  c.hero.hp-=200;
+  c.cast(3);c.tick(30);
+  assert(!c.foe.petals && c.hero.hp>=c.hero.maxHp-110 && c.foe.freezeTimer>0);
+  const d=duel('ly_thu_thuy',flip);
+  d.cast(1,{x:930,y:490});d.tick(13);
+  d.cast(2);
+  assert(d.foe.stunTimer>0);
+  d.cast(3);d.tick(40);
+  assert(!d.hero.mirror);
+}
+console.log('16 arts: damage, dodge, cooldown, P1/P2 symmetry and 4 combos passed.');

@@ -1,5 +1,6 @@
+import { castGallerySkill } from './gallerySkills';
 import { AudioFX } from '../audio/AudioFX';
-import { SHAOLIN_72 } from '../data/champions';
+import { GALLERY_IDS, SHAOLIN_72 } from '../data/champions';
 import type { SaveData, SkillDef, Unit, Vec2, WorldState } from '../types/game';
 import { type CombatCallbacks, breakStealthAmbush, dealDamage } from './combat';
 import { angleTo, clamp, dist2D, lerp } from './math';
@@ -217,6 +218,11 @@ export function castSkill(
         world.cam.targetZoom = 1.0;
       },
     });
+  }
+
+  if (GALLERY_IDS.some(id => id === hero.def.id)) {
+    castGallerySkill(ctx, hero, sk, foes, aim, addShield);
+    return true;
   }
 
   switch (sk.kind) {

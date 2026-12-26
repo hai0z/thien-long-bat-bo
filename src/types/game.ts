@@ -12,7 +12,11 @@ export type PlayableHeroId =
   | 'hu_truc'
   | 'cuu_ma_tri'
   | 'mo_dung_phuc'
-  | 'du_than_chi';
+  | 'du_than_chi'
+  | 'mo_dung_bac'
+  | 'tieu_vien_son'
+  | 'thien_son_dong_lao'
+  | 'ly_thu_thuy';
 
 export type ChampionId =
   | PlayableHeroId
@@ -263,6 +267,9 @@ export interface Unit {
   speedBoostTimer: number;
   hitFlash: number;
   attackAnim: number;
+  swallow?: { count: number; until: number };
+  petals?: { count: number; until: number };
+  mirror?: Vec2 & { until: number };
   castPose: number;
   castSkill?: SkillDef['key']; // Animation only during castPose.
   bossWindup: { t: number; dur: number; color: string; label?: string } | null;
@@ -419,7 +426,8 @@ export interface VisualEffect {
     | 'venom_ice_pillar'
     | 'taiji_cannon'
     | 'constellation_slash'
-    | 'lotus_chain';
+    | 'lotus_chain'
+    | 'art';
   x?: number;
   y?: number;
   x1?: number;

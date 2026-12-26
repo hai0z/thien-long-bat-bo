@@ -1,0 +1,206 @@
+import type { VisualEffect } from '../types/game';
+
+const tau = Math.PI * 2;
+const outlines = new Map<string, Path2D>();
+
+// The same effect coordinates and timing are sent to the PvP guest.
+export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number) {
+  const x = e.x ?? 0, y = e.y ?? 0, r = e.radius ?? 60;
+  const length = Math.hypot((e.x2 ?? x) - x, (e.y2 ?? y) - y);
+  const col = e.color ?? '#edb47a', light = '#fff8db';
+  const rise = 1 - (1 - p) ** 3;
+  c.translate(x, y);
+  c.lineJoin = c.lineCap = 'round';
+  c.globalAlpha *= Math.min(1, (1 - p) * 4);
+  function glyph(d: string, fill: string, stroke = light, w = 1.2) {
+    if (!outlines.has(d)) outlines.set(d, new Path2D(d));
+    const path = outlines.get(d)!;
+    c.fillStyle = fill; c.fill(path);
+    c.strokeStyle = stroke; c.lineWidth = w; c.stroke(path);
+  }
+  function at(x: number, y: number, a: number, size: number, fn: () => void) {
+    c.save(); c.translate(x,y); c.rotate(a); c.scale(size,size); fn(); c.restore();
+  }
+  function trail(points: number[], width: number, color = col) {
+    c.beginPath();
+    c.moveTo(points[0],points[1]);
+    for (let i = 2; i < points.length; i += 2) c.lineTo(points[i],points[i + 1]);
+    for (const [w, tint] of [[width * 2.4, color + '32'], [width, color], [width * 0.28, light]] as const) {
+      c.strokeStyle = tint; c.lineWidth = w; c.stroke();
+    }
+  }
+  function ring(size: number, tint: string, width = 2, fill = false) {
+    c.beginPath(); c.arc(0,0,size,0,tau);
+    if (fill) {c.fillStyle = tint + '19'; c.fill();}
+    c.strokeStyle = tint; c.lineWidth = width; c.stroke();
+  }
+  function star() {
+    glyph('M-4 -4L0 -19L4 -4L14 0L4 4L0 19L-4 4L-14 0Z', col);
+    glyph('M0 -9L3 0L0 9L-3 0Z',light);
+  }
+  function swallow() {
+    glyph('M18 0L7 -4Q-3 -30 -27 -36Q-12 -23 -14 -12L-6 -4L-31 -10L-18 0L-31 10L-6 4L-14 12Q-12 23 -27 36Q-3 30 7 4Z','#6644a9',col,2);
+    glyph('M12 0L-6 -3L-18 0L-6 3Z',light);
+    trail([-17,-27,-2,-6,8,0,-2,6,-17,27],2);
+  }
+  function petal() {
+    glyph('M0 0C-24 -17 -17 -38 -4 -36L0 -31L4 -36C17 -38 24 -17 0 0Z','#e04c79c9','#ffc5d4');
+    glyph('M0 -2L-4 -21L0 -14L4 -21Z','#ffe2c9');
+  }
+  function crystal() {
+    glyph('M26 0L-4 -9L-18 0L-4 9Z','#9df1ff');
+    glyph('M21 0L-7 -2L-13 1L-5 6Z','#4b84ca');
+  }
+  function fissure(size: number, n: number) {
+    for (let i=0;i<n;i++) {
+      const d = size * (0.83 + 0.16 * Math.sin(i * 25.7));
+      at(0,0,tau * i/n,1,()=>{
+        trail([0,0,0.31*d,7,0.5*d,-8,0.78*d,5,d,0],6);
+        trail([d*0.5,-8,d*0.63,-18,d*0.8,-20],2);
+        at(d*0.73, -12*p, i+3*p, 0.55+p, () => glyph('M-9 -6L2 -10L10 0L4 9L-11 3Z','#613325','#ffb657'));
+      });
+    }
+  }
+  function ribbon(size: number, width: number, sweep: number) {
+    c.beginPath();
+    c.arc(0,0,size,-sweep,sweep);
+    c.quadraticCurveTo(size*1.15,0,size*Math.cos(sweep),-size*Math.sin(sweep));
+    c.fillStyle = col+'45';
+    c.fill();
+    c.strokeStyle = col;
+    c.lineWidth = width;
+    c.stroke();
+  }
+  function sword(size: number) {
+    at(0,0,0,size,()=>{
+      glyph('M35 0L23 -5L-20 -4L-26 0L-20 4L23 5Z','#8df2eb');
+      glyph('M29 0H-19L21 4Z','#3287a4');
+      glyph('M-20 -12L-15 -6L-16 6L-20 12L-22 3H-34V-3H-22Z','#efbe62');
+    });
+  }
+  // The spark wake is anchored to the impact, with a separate travel speed for each style.
+  if (e.text === 'mdb_r' || e.text === 'tsdl_e' || e.text === 'tvs_r' || e.text === 'fracture') {
+    for (let i=0;i<26;i++) {
+      const u = (p + i * 0.618) % 1;
+      const a = i * 2.4 + p;
+      const d = r * (e.text==='fracture' ? u : 1-u);
+      at(d*Math.cos(a), d*Math.sin(a), a, 0.1 + 0.22*Math.sin(Math.PI*u), star);
+    }
+  }
+  switch (e.text) {
+    case 'mdb_q':
+      c.translate(0,-32); c.rotate(e.angle ?? 0);
+      trail([0,0,length,0],7*(1-p)+1);
+      for (let i=0;i<4;i++) at(length*(i+1)/5,0,p*2,0.68,star);
+      at(length*rise,0,0,0.85,swallow);
+      break;
+    case 'mdb_w':
+      at(0,-40-44*p,0,1.2+0.9*p,swallow);
+      for (let i=0;i<6;i++) at(0,-15,tau*i/6+p,1,()=>at(r*rise,0,0,0.42,swallow));
+      break;
+    case 'mdb_e':
+    case 'mdb_r': {
+      const ult=e.text==='mdb_r', n=ult?7:4, t=Math.min(1,p/(ult?0.62:0.52));
+      ring(r,col,1.6,true);
+      const radius=r*(1-t**4);
+      const points=[];
+      for(let i=0;i<=n;i++) {
+        const a=t*tau*0.35+tau*i*(ult?3:1)/n;
+        points.push(Math.cos(a)*radius,Math.sin(a)*radius);
+      }
+      trail(points,2.8);
+      for(let i=0;i<n;i++) at(points[i*2],points[i*2+1],tau*i/n+p,ult?1:0.7,star);
+      if (ult) at(0,-16,0,1.8,swallow);
+      if(t===1) ring(r*(p-0.5)*2,light,7);
+      break;
+    }
+    case 'tvs_q':
+      c.rotate(e.angle ?? 0);
+      at(length*Math.min(1,p*2),-14,0,1,()=>ribbon(61,3,1.25));
+      for (let j=-2;j<=2;j++) {
+        const d=length*Math.min(1,p*2);
+        trail([d*p,j*22,d,j*15,d+14,j*10],6);
+      }
+      break;
+    case 'tvs_w':
+      for(let i=0;i<8;i++) at(0,-34,tau*i/8+p,1,()=>at(0,-r*rise,0,1,()=>{
+        glyph('M-20 9L-19 -7L0 -15L19 -7L20 9L0 18Z','#7f3829','#ffda83',2);
+        glyph('M-9 0L0 -7L9 0L0 10Z','#ffaf40');
+      }));
+      break;
+    case 'tvs_e':
+    case 'fracture':
+      ring(r*rise,col,4,true);
+      if(e.text==='fracture') for(let j=0;j<10;j++) {
+        at(0,0,j*tau/10,1,()=>at(r*rise*0.86,0,0,1-p,()=>{
+          glyph('M-28 0L20 -10L49 1L20 7Z','#e18139aa','#ffeb91');
+        }));
+      }
+      fissure(r*rise,e.text==='fracture'?12:6);
+      break;
+    case 'tvs_r':
+      ring(r,col,2,true); ring(90,light,2);
+      for(let i=0;i<4;i++) at(0,0,i*tau/4,1,()=>at(r*(1-p),0,0,1,()=>glyph('M0 0L32 -15L23 0L32 15Z',col)));
+      break;
+    case 'tsdl_q':
+    case 'harvest':
+      c.translate(0,-26); c.rotate(e.angle ?? 0);
+      trail([length*Math.max(0,p-0.28),0,length*p,0],5,'#8ee4ff');
+      at(length*p,0,0,1,crystal);
+      for(let i=0;i<4;i++) at(length*p-i*21,11*Math.sin(i+p*9),p*4+i,0.34,petal);
+      break;
+    case 'tsdl_w':
+      c.rotate(e.angle ?? 0);
+      for(let i=0;i<8;i++) at(length*i/7,26*Math.cos(2*i+p),p*3+i,0.55,()=>{
+        for(let j=0;j<5;j++){c.rotate(tau/5);petal();}
+      });
+      break;
+    case 'tsdl_e':
+    case 'tsdl_r': {
+      const ult=e.text==='tsdl_r', n=ult?8:5, t=Math.min(1,p/(ult?0.43:0.68));
+      ring(r,col,2,true);
+      for(let i=0;i<n;i++) at(0,0,tau*i/n+p,1,()=>{
+        const extent=r*(1-t**3);
+        if(ult){
+          trail([0,0,extent,0],2,'#7ddcff');
+          at(extent,0,Math.PI,1.25,crystal);
+        }
+        at(0,-(ult ? 56 : 34)*(1-t),0,ult ? 1.6 : Math.max(0.15,extent/49),()=>{
+          c.globalAlpha*=0.76;
+          petal();
+        });
+      });
+      if(t===1)for(let i=0;i<12;i++)at(0,0,tau*i/12,1,()=>at((p-0.4)*r,0,0,0.84,crystal));
+      break;
+    }
+    case 'ltt_q':
+      c.translate(0,-26); c.rotate(e.angle ?? 0);
+      at(length*p,0,0,1,()=>{
+        glyph('M-27 -47Q70 0 -27 47Q25 0 -27 -47Z','#75ffe1b0','#dfffee',3);
+        trail([-78,0,13,0],4);
+      });
+      break;
+    case 'ltt_w':
+      c.rotate(e.angle ?? 0);
+      for(let j=-1;j<=1;j++){
+        const line=[];
+        for(let i=0;i<=20;i++)line.push(i*length/20,j*31*Math.sin(i*Math.PI/20)+12*Math.sin(i*0.5+6*p));
+        trail(line,3);
+      }
+      break;
+    case 'ltt_e':
+      c.rotate(e.angle ?? 0);
+      ribbon(r*rise,3,0.84);
+      for(let i=0;i<5;i++)at(0,0,(i-2)*0.42,1,()=>{
+        trail([0,0,r*rise,0],3);
+        at(r*rise,0,0,1,()=>sword(1));
+      });
+      break;
+    case 'ltt_r':
+      c.translate(0,-22); c.rotate(e.angle ?? 0);
+      trail([0,0,length,0],19*(1-p)+1);
+      for(let i=0;i<6;i++)at(length*i/5,(i%2?1:-1)*p*65,0,1-p,star);
+      at(length*rise,0,0,1,()=>sword(1.8));
+      break;
+  }
+}

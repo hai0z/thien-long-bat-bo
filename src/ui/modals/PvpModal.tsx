@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ARENA_LIST } from '../../data/arenas';
-import { CHAMPIONS } from '../../data/champions';
+import { CHAMPIONS, PLAYABLE_HERO_IDS, GALLERY_IDS } from '../../data/champions';
 import { gameController } from '../../engine/GameController';
 import type { PlayableHeroId, PvpLobbySnapshot, PvpTab } from '../../types/game';
 import { PortraitCanvas } from '../components/PortraitCanvas';
@@ -12,14 +12,6 @@ interface PvpModalProps {
   qi: number;
 }
 
-const PVP_PLAYABLE: PlayableHeroId[] = [
-  'tieu_phong',
-  'doan_du',
-  'hu_truc',
-  'cuu_ma_tri',
-  'mo_dung_phuc',
-  'du_than_chi',
-];
 
 function HeroThumbRow({
   selected,
@@ -30,10 +22,10 @@ function HeroThumbRow({
 }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-      {PVP_PLAYABLE.map((id) => {
+      {PLAYABLE_HERO_IDS.map((id) => {
         const c = CHAMPIONS[id];
         const active = selected === id;
-        const isNew = id === 'mo_dung_phuc' || id === 'du_than_chi';
+        const isNew = GALLERY_IDS.includes(id);
         return (
           <button
             key={id}

@@ -1,3 +1,4 @@
+import { GALLERY_IDS } from '../data/champions';
 import type { Projectile, Unit } from '../types/game';
 
 type Context = CanvasRenderingContext2D;
@@ -144,6 +145,7 @@ function crest(c: Context, id: Unit['def']['id'], phase: number, color: string) 
 
 // This is anchored to the caster, never the target. It does not show or alter hit ranges.
 export function technique(c: Context, u: Unit) {
+  if (GALLERY_IDS.some(id => id === u.def.id)) return;
   if (!u.castSkill || u.castPose <= 0 || u.freezeTimer > 0 || u.stunTimer > 0) return;
   const { aura, glow } = u.def.col;
   const p = 1 - Math.min(1, u.castPose / 0.42);

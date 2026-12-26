@@ -1,3 +1,4 @@
+import { waitForPortrait } from '../../renderer/gallerySprite';
 import { memo, useEffect, useRef } from 'react';
 import { drawPortrait } from '../../renderer/wuxiaRig';
 import type { ChampionId } from '../../types/game';
@@ -21,7 +22,9 @@ export const PortraitCanvas = memo(function PortraitCanvas({
 
   useEffect(() => {
     if (ref.current) {
-      drawPortrait(ref.current, charId, mood);
+      const redraw = () => drawPortrait(ref.current, charId, mood);
+      redraw();
+      return waitForPortrait(charId, redraw);
     }
   }, [charId, mood, width, height]);
 

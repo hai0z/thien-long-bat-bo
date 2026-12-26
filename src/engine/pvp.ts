@@ -786,6 +786,9 @@ export class PvpManager {
       aa: +u.attackAnim.toFixed(2),
       cp: +u.castPose.toFixed(2),
       pose: u.castPose > 0 ? u.castSkill : undefined,
+      sw: u.swallow && u.swallow.until > this.hooks.world.time ? u.swallow.count : undefined,
+      fl: u.petals && u.petals.until > this.hooks.world.time ? u.petals.count : undefined,
+      mir: u.mirror && u.mirror.until > this.hooks.world.time ? [u.mirror.x, u.mirror.y] : undefined,
       ds: u.dragonStacks || 0,
       is: u.iceStacks || 0,
       sc: u.shaolinCount || 0,
@@ -916,6 +919,10 @@ export class PvpManager {
     u.attackAnim = Number(s.aa);
     u.castPose = Number(s.cp);
     u.castSkill = s.pose === 'Q' || s.pose === 'W' || s.pose === 'E' || s.pose === 'R' ? s.pose : undefined;
+    const until = this.hooks.world.time + 0.4;
+    u.swallow = s.sw ? {count: Math.min(2, Number(s.sw)), until} : undefined;
+    u.petals = s.fl ? {count: Math.min(3, Number(s.fl)), until} : undefined;
+    u.mirror = Array.isArray(s.mir) ? {x: Number(s.mir[0]), y: Number(s.mir[1]), until} : undefined;
     u.dragonStacks = Number(s.ds);
     u.iceStacks = Number(s.is);
     u.shaolinCount = Number(s.sc);
