@@ -1,3 +1,4 @@
+import { PortraitGallery } from '../components/PortraitGallery';
 import { gameController } from '../../engine/GameController';
 import type { UiSnapshot } from '../../types/game';
 
@@ -99,6 +100,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
           >
             ✦ Kinh Mạch
           </button>
+          <PortraitGallery />
         </div>
 
         <div className="moba-panel p-3 text-xs text-[#dfd3bc] grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 max-w-xl">
