@@ -111,12 +111,12 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     playable: true,
     role: 'Đấu Sĩ Rồng Vàng • Tam Liên Chưởng & Hào Khí Cuồng Chiến',
     summary:
-      'Máu cao nhất (2380): Liên chiêu 3 Thức Giáng Long [Q], kéo nổ hố địa chấn [E+W], càng ít máu đánh càng đau & hút máu, [R] hóa Long Thần xả 5 Kim Long + Cự Long Trấn Sơn Hà!',
-    hp: 2380,
-    atk: 128,
-    speed: 362,
+      'Đấu sĩ cận chiến bền bỉ (2220 HP): Liên chiêu 3 Thức Giáng Long [Q], kéo nổ hố địa chấn [E+W], càng ít máu đánh càng đau & hút máu, [R] hóa Long Thần xả 5 Kim Long + Cự Long Trấn Sơn Hà!',
+    hp: 2220,
+    atk: 114,
+    speed: 356,
     range: 132,
-    aaCd: 0.43,
+    aaCd: 0.45,
     maxQi: 100,
     col: {
       robe: '#593520',
@@ -129,7 +129,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     },
     style: 'broad',
     passive:
-      'Long Hồn Hào Khí: Mỗi 3 đòn/chiêu nổ Long Hồn (sát thương chuẩn + hồi 5.5% Máu). Máu càng thấp càng nhận tới +34% Sát Thương & +22% Hút Máu!',
+      'Long Hồn Hào Khí: Mỗi 3 đòn/chiêu nổ Long Hồn (sát thương chuẩn + hồi 4.2% Máu). Máu càng thấp càng nhận tới +24% Sát Thương & +15% Hút Máu!',
     skills: [
       {
         key: 'Q',
@@ -137,11 +137,11 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         short: 'Tam Liên Q',
         icon: '🐉',
         qi: 10,
-        cd: 3.6,
+        cd: 4.2,
         aim: 'line',
         range: 460,
         kind: 'tp_q',
-        desc: 'Bấm liên hoàn 3 thức trong 3.6s: [1] Kiến Long (lướt 1 rồng) → [2] Song Long Thủ Thủy (2 rồng kẹp 2 cánh) → [3] Kháng Long Hữu Hối (Đại Kim Long choáng 0.65s + đẩy lùi + 2 Long Ấn)!',
+        desc: 'Bấm liên hoàn 3 thức trong 3.6s: [1] Kiến Long (lướt 1 rồng) → [2] Song Long Thủ Thủy (2 rồng kẹp 2 cánh) → [3] Kháng Long Hữu Hối (Đại Kim Long choáng 0.55s + đẩy lùi + 2 Long Ấn)!',
       },
       {
         key: 'W',
@@ -153,7 +153,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'cone',
         range: 390,
         kind: 'tp_w',
-        desc: 'Kéo địch hình nón về sát người, choáng 1.1s & nhận Giáp 440. Nếu kéo trúng địch gần hố địa chấn [E] sẽ KÍCH NỔ LONG MẠCH hồi 6% Máu & giảm 2.0s hồi [W]!',
+        desc: 'Kéo địch hình nón về sát người, choáng 0.9s & nhận Giáp 340. Nếu kéo trúng địch gần hố địa chấn [E] sẽ KÍCH NỔ LONG MẠCH hồi 4.5% Máu & giảm 1.8s hồi [W]!',
       },
       {
         key: 'E',
@@ -166,7 +166,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         range: 440,
         radius: 178,
         kind: 'tp_e',
-        desc: 'Nhảy vô địch tới điểm chuột giáng địa chấn hất tung choáng 1.0s, tích 2 Long Ấn & để lại Hố Long Viêm 4.6s đốt cháy làm chậm (kích nổ được bằng [W])!',
+        desc: 'Nhảy vô địch tới điểm chuột giáng địa chấn hất tung choáng 0.85s, tích 2 Long Ấn & để lại Hố Long Viêm 4.6s đốt cháy làm chậm (kích nổ được bằng [W])!',
       },
       {
         key: 'R',
@@ -179,7 +179,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         range: 700,
         kind: 'tp_r',
         quote: '“Kháng Long Hữu Hối — THẬP BÁT KIM LONG XUẤT HẢI CHẤN SƠN HÀ!”',
-        desc: '[CHIÊU CUỐI] Bá Thể + Giáp 350, xả 5 KIM LONG hình quạt rồi gọi CỰ LONG CHÍ TÔN khổng lồ choáng 0.75s! Kích hoạt Long Thần 4.8s (+25% tốc chạy, giảm 35% hồi chiêu [Q])!',
+        desc: '[CHIÊU CUỐI] Bá Thể + Giáp 280, xả 5 KIM LONG hình quạt rồi gọi CỰ LONG CHÍ TÔN khổng lồ choáng 0.6s! Kích hoạt Long Thần 4.2s (+25% tốc chạy, giảm 35% hồi chiêu [Q])!',
       },
     ],
   },
@@ -191,12 +191,12 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     playable: true,
     role: 'Xạ Thủ Ẩn Thân • Tàng Hình Bát Quái & Lục Mạch Biến Hóa',
     summary:
-      'Siêu cơ động & TÀNG HÌNH biến ảo (1680 HP): Lăng Ba Vi Bộ ẩn thân để lại Ảo Ảnh Bát Quái đánh lạc hướng Boss, [Q] luân chuyển 3 thế Lục Mạch & [R] tàng hình giáng 36 kiếm + 6 Đại Kiếm Hợp Nhất!',
-    hp: 1680,
-    atk: 114,
-    speed: 376,
+      'Xạ thủ siêu cơ động & TÀNG HÌNH biến ảo (1900 HP • 122 ATK): Lăng Ba Vi Bộ ẩn thân tạo khiên + Ảo Ảnh Bát Quái dụ địch, [Q] luân chuyển 3 thế Lục Mạch & [R] tàng hình giáng 36 kiếm + 6 Đại Kiếm Hợp Nhất!',
+    hp: 1900,
+    atk: 122,
+    speed: 374,
     range: 360,
-    aaCd: 0.43,
+    aaCd: 0.44,
     maxQi: 120,
     col: {
       robe: '#edf3f8',
@@ -233,7 +233,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'dash',
         range: 340,
         kind: 'dd_w',
-        desc: 'Lướt Bát Quái vô địch & TÀNG HÌNH 2.4s (+35% tốc chạy, Boss mất dấu!), để lại Ảo Ảnh Bát Quái hút đòn Boss & tự bắn kiếm! Né Hoàn Hảo: +1.0s Tàng Hình & giảm 50% hồi [W]!',
+        desc: 'Lướt Bát Quái vô địch, nhận Giáp 160 & TÀNG HÌNH 2.0s (+35% tốc chạy, địch mất dấu!), để lại Ảo Ảnh Bát Quái hút đòn & tự bắn kiếm! Né Hoàn Hảo: +0.8s Tàng Hình & giảm 50% hồi [W]!',
       },
       {
         key: 'E',
@@ -260,7 +260,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         radius: 265,
         kind: 'dd_r',
         quote: '“Lăng Ba Ẩn Ảnh — LỤC MẠCH TỀ PHÁT, VẠN KIẾM QUY TÔNG!”',
-        desc: '[CHIÊU CUỐI] Lập tức TÀNG HÌNH 2.8s + lộn ngược để lại Ảo Ảnh, khai mở Trận Pháp giáng 36 ĐẠO LỤC MẠCH rồi kết liễu bằng 6 ĐẠI KIẾM HỢP NHẤT kéo gom choáng 0.65s!',
+        desc: '[CHIÊU CUỐI] Lập tức TÀNG HÌNH 2.2s + lộn ngược để lại Ảo Ảnh, khai mở Trận Pháp giáng 36 ĐẠO LỤC MẠCH rồi kết liễu bằng 6 ĐẠI KIẾM HỢP NHẤT kéo gom choáng 0.55s!',
       },
     ],
   },
@@ -272,12 +272,12 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     playable: true,
     role: 'Tông Sư Tiêu Dao • Băng Hỏa & Đại Pháo Lưỡng Nghi',
     summary:
-      'Bền bỉ biến hóa (2120 HP): Boomerang Sinh Tử Phù đi-về, Cầm Nã lộn sau lưng hút máu, 3 Cầu Âm Dương quay quanh chắn đạn & Đại Pháo Lưỡng Nghi xuyên 780px!',
-    hp: 2120,
-    atk: 120,
+      'Bền bỉ biến hóa (2080 HP): Boomerang Sinh Tử Phù đi-về, Cầm Nã lộn sau lưng hút máu, 3 Cầu Âm Dương quay quanh chắn đạn & Đại Pháo Lưỡng Nghi xuyên 780px!',
+    hp: 2080,
+    atk: 116,
     speed: 358,
     range: 235,
-    aaCd: 0.44,
+    aaCd: 0.45,
     maxQi: 140,
     col: {
       robe: '#266152',
@@ -290,7 +290,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     },
     style: 'monk',
     passive:
-      'Sinh Tử Phù Ấn: Đòn đánh & chiêu gắn băng ấn Sinh Tử Phù (tối đa 5 tầng), làm chậm 35% & bị Đại Pháo [R] KÍCH NỔ toàn bản đồ hồi 5% HP/tầng!',
+      'Sinh Tử Phù Ấn: Đòn đánh & chiêu gắn băng ấn Sinh Tử Phù (tối đa 5 tầng), làm chậm 35% & bị Đại Pháo [R] KÍCH NỔ toàn bản đồ hồi 3% HP/tầng!',
     skills: [
       {
         key: 'Q',
@@ -298,7 +298,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         short: 'Hồi Phong',
         icon: '❄',
         qi: 14,
-        cd: 2.6,
+        cd: 2.8,
         aim: 'line',
         range: 490,
         kind: 'ht_q',
@@ -314,7 +314,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'dash',
         range: 340,
         kind: 'ht_w',
-        desc: 'Lướt vô địch 0.28s xuyên qua ra sau lưng kẻ địch, khóa khớp ĐÓNG BĂNG 0.95s, gắn 2 tầng Sinh Tử Phù & hút hồi ngay 13% Máu tối đa!',
+        desc: 'Lướt vô địch 0.28s xuyên qua ra sau lưng kẻ địch, khóa khớp ĐÓNG BĂNG 0.8s, gắn 2 tầng Sinh Tử Phù & hút hồi ngay 7.5% Máu tối đa!',
       },
       {
         key: 'E',
@@ -327,7 +327,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         range: 140,
         radius: 140,
         kind: 'ht_e',
-        desc: 'Triệu hồi 3 Quả Cầu Băng-Hỏa xoay quanh người suốt 4.5s + Giáp 320: tự động CHẶN TIÊU HỦY đạn địch bay trúng & chém gắn Sinh Tử Phù liên tục!',
+        desc: 'Triệu hồi 3 Quả Cầu Băng-Hỏa xoay quanh người suốt 4.0s + Giáp 270: tự động CHẶN TIÊU HỦY đạn địch bay trúng & chém gắn Sinh Tử Phù liên tục!',
       },
       {
         key: 'R',
@@ -340,7 +340,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         range: 760,
         kind: 'ht_r',
         quote: '“Chí Dương rực lửa, Chí Âm hàn băng — LƯỠNG NGHI ĐẾ QUANG XUYÊN PHÁ CÀN KHÔN!”',
-        desc: '[CHIÊU CUỐI] Đẩy thẳng ĐẠI PHÁO XOẮN ỐC BĂNG-HỎA dài 780px xuyên toàn đấu trường đẩy lùi đóng băng & KÍCH NỔ toàn bộ Sinh Tử Phù toàn sân (hồi 5% HP/tầng)!',
+        desc: '[CHIÊU CUỐI] Đẩy thẳng ĐẠI PHÁO XOẮN ỐC BĂNG-HỎA dài 780px xuyên toàn đấu trường đẩy lùi đóng băng & KÍCH NỔ toàn bộ Sinh Tử Phù toàn sân (hồi 3% HP/tầng)!',
       },
     ],
   },
@@ -353,15 +353,15 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     isBoss: true,
     role: 'Pháp Sư Pháp Tướng • 72 Tuyệt Kỹ Thiếu Lâm',
     summary:
-      'Pháp sư xả chiêu liên thanh (1820 HP): 2 Hỏa Diễm Đao vòng cung cắt chữ X, xích hoa sen choáng giật lùi, Bàn Tay Phật & BIẾN THÂN PHÁP TƯỚNG 6.5s giảm 45% hồi chiêu!',
-    hp: 1820,
-    atk: 114,
+      'Pháp sư xả chiêu liên thanh (1960 HP • 120 ATK): 2 Hỏa Diễm Đao vòng cung cắt chữ X, xích hoa sen choáng + Kim Cang Giáp, Bàn Tay Phật & BIẾN THÂN PHÁP TƯỚNG 5.5s giảm 35% hồi chiêu!',
+    hp: 1960,
+    atk: 120,
     bossHp: 7600,
     bossAtk: 98,
-    speed: 348,
+    speed: 352,
     bossSpeed: 280,
-    range: 280,
-    aaCd: 0.47,
+    range: 285,
+    aaCd: 0.46,
     bossAaCd: 1.12,
     maxQi: 130,
     col: {
@@ -375,7 +375,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     },
     style: 'lama',
     passive:
-      '72 Tuyệt Kỹ Thiếu Lâm: Mỗi chiêu xoay Pháp Luân đổi tuyệt kỹ — chiêu thứ 3 CƯỜNG HÓA +32% uy lực VÀ giảm ngay 1.6s hồi các chiêu cơ bản khác!',
+      '72 Tuyệt Kỹ Thiếu Lâm: Mỗi chiêu xoay Pháp Luân đổi tuyệt kỹ — chiêu thứ 3 CƯỜNG HÓA +26% uy lực VÀ giảm ngay 1.3s hồi các chiêu cơ bản khác!',
     skills: [
       {
         key: 'Q',
@@ -399,7 +399,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'line',
         range: 540,
         kind: 'cmt_w',
-        desc: 'Bắn Kim Chỉ siêu tốc nở hoa sen choáng 1.05s & nảy xích ánh sáng sang 2 địch lân cận, đồng thời đẩy Cưu Ma Trí lùi chiến thuật 105px!',
+        desc: 'Bắn Kim Chỉ siêu tốc nở hoa sen choáng 0.9s & nảy xích ánh sáng sang 2 địch lân cận, đồng thời đẩy lùi 105px & nhận +150 Kim Cang Giáp!',
       },
       {
         key: 'E',
@@ -412,7 +412,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         range: 460,
         radius: 178,
         kind: 'cmt_e',
-        desc: 'Giáng BÀN TAY PHẬT KIM QUANG (如來神掌) từ trên trời đập nứt mặt đất, choáng 1.0s & hất văng kẻ địch xung quanh ra rìa!',
+        desc: 'Giáng BÀN TAY PHẬT KIM QUANG (如來神掌) từ trên trời đập nứt mặt đất, choáng 0.9s & hất văng kẻ địch xung quanh ra rìa!',
       },
       {
         key: 'R',
@@ -426,7 +426,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         radius: 250,
         kind: 'cmt_r',
         quote: '“Niêm Hoa! Đa La Diệp! Bàn Nhược! ĐẠI LUÂN MINH VƯƠNG HIỂN THẾ — 72 TUYỆT KỸ VÔ TẬN!”',
-        desc: '[CHIÊU CUỐI] BIẾN THÂN PHÁP TƯỚNG 6.5s (+340 Giáp, +28% Tốc Chạy, GIẢM 45% HỒI CHIÊU Q/W/E): 3 Đại Pháp Luân Lửa xoay quanh người cưa địch & tự xả Hỏa Diễm Đao liên tục!',
+        desc: '[CHIÊU CUỐI] BIẾN THÂN PHÁP TƯỚNG 5.5s (+310 Giáp, +25% Tốc Chạy, GIẢM 35% HỒI CHIÊU Q/W/E): 3 Đại Pháp Luân Lửa xoay quanh người cưa địch & tự xả Hỏa Diễm Đao liên tục!',
       },
     ],
   },
@@ -439,15 +439,15 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     isBoss: true,
     role: 'Kiếm Sĩ Sát Thủ • Tàn Ảnh & Vô Ảnh Bắc Đẩu',
     summary:
-      'Sát thủ kiếm khách cực ảo (1940 HP): bắn tỉa Tham Hợp giảm hồi W, lướt để lại Tàn Ảnh tự chém nối, phản kính hấp thụ 65% ST chém trả & Vô Ảnh 7 Nhát Bắc Đẩu!',
-    hp: 1940,
+      'Sát thủ kiếm khách cực ảo (2000 HP • 122 ATK): bắn tỉa Tham Hợp giảm hồi W, lướt để lại Tàn Ảnh tự chém nối, phản kính hấp thụ 55% ST chém trả & Vô Ảnh 7 Nhát Bắc Đẩu!',
+    hp: 2000,
     bossHp: 8000,
     atk: 122,
     bossAtk: 102,
-    speed: 368,
+    speed: 366,
     bossSpeed: 295,
     range: 175,
-    aaCd: 0.42,
+    aaCd: 0.43,
     bossAaCd: 1.08,
     maxQi: 120,
     col: {
@@ -461,7 +461,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     },
     style: 'noble',
     passive:
-      'Tinh Di Kiếm Ý: Tích 3 ấn Tinh Quang phóng Hàn Tinh Xuyên Giáp, hồi 18 Nội Lực & bứt tốc chạy — phản đòn [E] tích ngay ấn & trả 150% sát thương chặn được!',
+      'Tinh Di Kiếm Ý: Tích 3 ấn Tinh Quang phóng Hàn Tinh Xuyên Giáp, hồi 18 Nội Lực & bứt tốc chạy — phản đòn [E] tích ngay ấn & trả lại sát thương chặn được!',
     skills: [
       {
         key: 'Q',
@@ -473,7 +473,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'line',
         range: 620,
         kind: 'mdp_q',
-        desc: 'Phóng 1 đạo Tham Hợp Chỉ Ngân Tinh siêu mảnh tầm cực xa 620px xuyên thẳng — đánh trúng địch tích ấn Tinh Quang & GIẢM NGAY 1.5s hồi chiêu [W]!',
+        desc: 'Phóng 1 đạo Tham Hợp Chỉ Ngân Tinh siêu mảnh tầm cực xa 620px xuyên thẳng — đánh trúng địch tích ấn Tinh Quang & GIẢM NGAY 1.3s hồi chiêu [W]!',
       },
       {
         key: 'W',
@@ -485,7 +485,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'dash',
         range: 330,
         kind: 'mdp_w',
-        desc: 'Lướt vô địch để lại Tàn Ảnh Kiếm Khách ở điểm cũ & chém làm chậm; 0.36s sau Tàn Ảnh tự phóng đường kiếm Bắc Đẩu nối thẳng tới bạn cắt kép mục tiêu ở giữa!',
+        desc: 'Lướt vô địch (+180 Giáp) để lại Tàn Ảnh Kiếm Khách ở điểm cũ & chém làm chậm; 0.36s sau Tàn Ảnh tự phóng đường kiếm Bắc Đẩu nối thẳng tới bạn cắt kép mục tiêu ở giữa!',
       },
       {
         key: 'E',
@@ -497,7 +497,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'line',
         range: 360,
         kind: 'mdp_e',
-        desc: 'Mở Phản Kính 1.45s: PHẢN NGƯỢC 100% đạn x2.15 ST & HẤP THỤ 65% sát thương nhận vào, rồi vung nhát kiếm ngân hà trả lại +150% sát thương vừa chặn!',
+        desc: 'Mở Phản Kính 1.25s (+220 Giáp): PHẢN NGƯỢC 100% đạn (x1.25 PvP / x1.85 PvE) & HẤP THỤ 55% sát thương nhận vào, rồi vung kiếm ngân hà trả lại toàn bộ sát thương vừa chặn!',
       },
       {
         key: 'R',
@@ -524,15 +524,15 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     isBoss: true,
     role: 'Chiến Binh Mặt Nạ Sắt • Khổng Lồ Hàn Độc & Dịch Cân',
     summary:
-      'Đấu sĩ Juggernaut bất tử (2260 HP): Xích Băng Tằm trói hút máu, lao húc miễn khống chế trải 4 đầm độc, Dịch Cân hiến máu cuồng đánh & Khổng Lồ Hóa thả 6 Băng Tằm Vương!',
-    hp: 2260,
+      'Đấu sĩ Juggernaut cận chiến (2200 HP): Xích Băng Tằm trói hút máu, lao húc miễn khống chế trải 4 đầm độc, Dịch Cân hiến máu cuồng đánh & Khổng Lồ Hóa thả 6 Băng Tằm Vương!',
+    hp: 2200,
     bossHp: 8400,
-    atk: 118,
+    atk: 112,
     bossAtk: 104,
     speed: 344,
     bossSpeed: 278,
     range: 165,
-    aaCd: 0.46,
+    aaCd: 0.47,
     bossAaCd: 1.06,
     maxQi: 125,
     col: {
@@ -546,7 +546,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
     },
     style: 'broad',
     passive:
-      'Băng Tằm Độc Sương: Đòn đánh & chiêu cấy Hàn Độc Băng Tằm (tối đa 4 tầng) làm chậm mục tiêu; đủ 4 tầng tự ĐÓNG BĂNG 1.2s, nổ Độc Băng & hồi 6% HP tối đa!',
+      'Băng Tằm Độc Sương: Đòn đánh & chiêu cấy Hàn Độc Băng Tằm (tối đa 4 tầng) làm chậm mục tiêu; đủ 4 tầng tự ĐÓNG BĂNG, nổ Độc Băng & hồi 4.2% HP tối đa!',
     skills: [
       {
         key: 'Q',
@@ -558,7 +558,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'line',
         range: 480,
         kind: 'dtc_q',
-        desc: 'Phóng Băng Tằm khóa XÍCH HÀN ĐỘC nối liền mục tiêu trong 2.2s — liên tục đốt độc, hút 35% sát thương thành Máu & ĐÓNG BĂNG 1.05s nếu địch không đứt xích!',
+        desc: 'Phóng Băng Tằm khóa XÍCH HÀN ĐỘC nối liền mục tiêu trong 2.2s — liên tục đốt độc, hút 25% sát thương thành Máu & ĐÓNG BĂNG 0.8s nếu địch không chạy thoát đứt xích!',
       },
       {
         key: 'W',
@@ -570,7 +570,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         aim: 'dash',
         range: 340,
         kind: 'dtc_w',
-        desc: 'MIỄN KHỐNG CHẾ lao húc 340px hất văng kẻ địch trên đường đi & rải 4 vũng Đầm Hàn Độc nối tiếp đốt sát thương, làm chậm 45% và cấy Hàn Độc!',
+        desc: 'MIỄN KHỐNG CHẾ lao húc 340px hất văng kẻ địch trên đường đi & rải 4 vũng Đầm Hàn Độc nối tiếp đốt sát thương, làm chậm và cấy Hàn Độc!',
       },
       {
         key: 'E',
@@ -583,7 +583,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         range: 200,
         radius: 200,
         kind: 'dtc_e',
-        desc: 'Giải khống chế & hiến 8% HP đổi ngay Giáp 460 + CUỒNG HUYẾT 4.2s: +45% Tốc Đánh (chém lan rộng + hút 22% Máu/đòn) & +35% Tốc Chạy!',
+        desc: 'Giải khống chế & hiến 8% HP đổi ngay Giáp 350 + CUỒNG HUYẾT 3.8s: +35% Tốc Đánh (chém lan rộng + hút 16% Máu/đòn) & +35% Tốc Chạy!',
       },
       {
         key: 'R',
@@ -597,7 +597,7 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
         radius: 230,
         kind: 'dtc_r',
         quote: '“Mặt Nạ Sắt bất diệt — BĂNG TẰM VƯƠNG HÓA THÂN, VẠN TẰM TRUY SÁT!”',
-        desc: '[CHIÊU CUỐI] KHỔNG LỒ HÓA 5s (+28% kích thước, +420 Giáp, giải khống chế) & thả ĐÀN 6 BĂNG TẰM VƯƠNG SỐNG tỏa ra rồi quay lại truy sát toàn sân, rải đầm độc & hút 25% sát thương thành Máu!',
+        desc: '[CHIÊU CUỐI] KHỔNG LỒ HÓA 4.6s (+28% kích thước, +300 Giáp, giải khống chế) & thả ĐÀN 6 BĂNG TẰM VƯƠNG SỐNG tỏa ra rồi quay lại truy sát toàn sân, rải đầm độc & hút 18% sát thương thành Máu!',
       },
     ],
     bossMoves: ['ice_worm_volley', 'frost_venom_nova', 'yijin_blizzard'],

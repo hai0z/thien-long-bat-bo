@@ -301,6 +301,7 @@ export interface Unit {
   tpQStage?: number;
   tpQWindow?: number;
   dragonRageTimer?: number;
+  ccTenacityTimer?: number;
 }
 
 export interface Projectile {

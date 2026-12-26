@@ -316,7 +316,11 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
                   type="button"
                   onClick={() => gameController.queuePlayerAction('heal', 0)}
                   className="lol-skill summoner !border-[#52d9a0]"
-                  title="Hồi Phục Chân Khí (F): Hồi ngay 28% Máu + 35 Nội Lực & Tăng Tốc Chạy!"
+                  title={
+                    pvp
+                      ? 'Hồi Phục Chân Khí (F): Hồi ngay 20% Máu (Solo PvP) + 35 Nội Lực & Tăng Tốc Chạy!'
+                      : 'Hồi Phục Chân Khí (F): Hồi ngay 28% Máu + 35 Nội Lực & Tăng Tốc Chạy!'
+                  }
                 >
                   <span className="text-base leading-none text-[#7cf5c4]">✦</span>
                   <span className="text-[9px] font-bold text-[#8cf7cb]">Hồi Máu</span>

@@ -35,19 +35,19 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
     id: 'tieu_phong',
     difficulty: 'Dễ Chơi',
     playstyle: 'Tam Liên Thức [Q1-Q2-Q3], kích nổ Long Mạch [E+W], càng ít máu càng trâu & Cự Long Chí Tôn!',
-    stats: { hp: 100, dmg: 96, range: 42, mobility: 80 },
+    stats: { hp: 96, dmg: 88, range: 42, mobility: 78 },
     combos: [
       {
         title: 'Combo Kích Nổ Long Mạch & Tam Liên Thức',
         tag: 'Trao đổi chiêu',
         steps: ['E', 'W', 'Q', 'Q', 'Q'],
-        tip: 'Nhảy Phi Long [E] tạo Hố Long Viêm → Kéo Cầm Long [W] KÍCH NỔ LONG MẠCH (hồi 6% HP, -2s CD W) → Xả trọn 3 thức [Q1→Q2→Q3] choáng & đẩy lùi!',
+        tip: 'Nhảy Phi Long [E] tạo Hố Long Viêm → Kéo Cầm Long [W] KÍCH NỔ LONG MẠCH (hồi 4.5% HP, -1.8s CD W) → Xả trọn 3 thức [Q1→Q2→Q3] choáng & đẩy lùi!',
       },
       {
         title: 'Combo Long Thần Bộc Phát Toàn Lực',
         tag: 'Dồn sát thương',
         steps: ['E', 'W', 'R', 'Q', 'Q', 'Q'],
-        tip: 'Kéo nổ Long Mạch [E→W] → Bật [R] Bá Thể thả 5 Kim Long + Cự Long Chí Tôn → tận dụng Long Thần (-35% CD Q) xả liên hoàn Tam Liên Thức!',
+        tip: 'Kéo nổ Long Mạch [E→W] → Bật [R] Bá Thể thả 5 Kim Long + Cự Long Chí Tôn → tận dụng Long Thần 4.2s (-35% CD Q) xả liên hoàn Tam Liên Thức!',
       },
     ],
     previewSequence: [
@@ -63,20 +63,20 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
   doan_du: {
     id: 'doan_du',
     difficulty: 'Kỹ Thuật Cao',
-    playstyle: 'TÀNG HÌNH Lăng Ba + Ảo Ảnh đánh lạc hướng Boss, luân chuyển 3 thế [Q] & Ẩn Kiếm Trận Pháp!',
-    stats: { hp: 64, dmg: 94, range: 100, mobility: 100 },
+    playstyle: 'TÀNG HÌNH Lăng Ba + Ảo Ảnh đánh lạc hướng địch, luân chuyển 3 thế [Q] & Ẩn Kiếm Trận Pháp!',
+    stats: { hp: 82, dmg: 96, range: 100, mobility: 100 },
     combos: [
       {
         title: 'Combo Lăng Ba Tàng Hình + Phá Ẩn Chí Mạng',
         tag: 'Ám sát cấu rỉa',
         steps: ['W', 'Q', 'E', 'Q', 'Q'],
-        tip: 'Lướt [W] TÀNG HÌNH 2.4s (để lại Ảo Ảnh dụ Boss) → Bắn [Q] PHÁ ẨN CHÍ MẠNG + 2 kiếm truy đuổi → Mở Hố Đen [E] rồi bắn [Q] xuyên qua kích KHÚC XẠ +3 kiếm!',
+        tip: 'Lướt [W] nhận Giáp 160 & TÀNG HÌNH 2.0s (để lại Ảo Ảnh dụ địch) → Bắn [Q] PHÁ ẨN CHÍ MẠNG + 2 kiếm truy đuổi → Mở Hố Đen [E] rồi bắn [Q] xuyên qua kích KHÚC XẠ +3 kiếm!',
       },
       {
         title: 'Combo Hố Đen Ẩn Thân + Ẩn Kiếm Trận Pháp',
         tag: 'Dồn sát thương',
         steps: ['E', 'R', 'Q', 'W'],
-        tip: 'Đặt Hố Đen [E] gom địch (bước vào vòng để tự Tàng Hình) → Bật [R] TÀNG HÌNH 2.8s giáng 36 kiếm + 6 Đại Kiếm Hợp Nhất → Chờ địch bị gom tung [Q] Phá Ẩn Chí Mạng!',
+        tip: 'Đặt Hố Đen [E] gom địch (bước vào vòng để tự Tàng Hình) → Bật [R] TÀNG HÌNH 2.2s giáng 36 kiếm + 6 Đại Kiếm Hợp Nhất → Chờ địch bị gom tung [Q] Phá Ẩn Chí Mạng!',
       },
     ],
     previewSequence: [
@@ -93,7 +93,7 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
     id: 'hu_truc',
     difficulty: 'Trung Bình',
     playstyle: 'Boomerang Sinh Tử Phù 2 chiều, lộn sau lưng cầm nã, 3 Cầu Âm Dương & Đại Pháo 780px',
-    stats: { hp: 88, dmg: 90, range: 74, mobility: 84 },
+    stats: { hp: 90, dmg: 90, range: 74, mobility: 84 },
     combos: [
       {
         title: 'Combo Boomerang 2 Chiều & Lộn Sau Lưng',
@@ -119,26 +119,26 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
   cuu_ma_tri: {
     id: 'cuu_ma_tri',
     difficulty: 'Kỹ Thuật Cao',
-    playstyle: 'Hỏa Đao chữ X, Xích Hoa Sen, Bàn Tay Phật & BIẾN THÂN PHÁP TƯỚNG giảm 45% CD!',
-    stats: { hp: 72, dmg: 98, range: 86, mobility: 74 },
+    playstyle: 'Hỏa Đao chữ X, Xích Hoa Sen + Kim Cang Giáp, Bàn Tay Phật & BIẾN THÂN PHÁP TƯỚNG giảm 35% CD!',
+    stats: { hp: 85, dmg: 95, range: 88, mobility: 78 },
     combos: [
       {
         title: 'Combo Hỏa Đao Chữ X + Khóa Sen Giật Lùi',
         tag: 'Cấu rỉa & giữ tầm',
         steps: ['W', 'Q', 'E'],
-        tip: 'Khóa choáng bằng Niêm Hoa [W] (đồng thời lùi 105px giữ tầm) → Chém 2 Hỏa Đao vòng cung [Q] cắt giao điểm chữ X → Đập Bàn Tay Phật [E] ở mốc 3/3 (+32% ST & -1.6s CD)!',
+        tip: 'Khóa choáng bằng Niêm Hoa [W] (+150 Giáp & lùi 105px giữ tầm) → Chém 2 Hỏa Đao vòng cung [Q] cắt chữ X → Đập Bàn Tay Phật [E] ở mốc 3/3 (+26% ST & -1.3s CD)!',
       },
       {
-        title: 'Combo Pháp Tướng Minh Vương Xả Chiêu Vô Tận',
-        tag: 'Biến thân 6.5s',
+        title: 'Combo Pháp Tướng Minh Vương Xả Chiêu Liên Hoàn',
+        tag: 'Biến thân 5.5s',
         steps: ['R', 'W', 'Q', 'E'],
-        tip: 'Hóa Pháp Tướng Minh Vương [R] gọi 3 Đại Pháp Luân tự xả Hỏa Đao & giảm 45% hồi chiêu → Spam liên hoàn [W] → [Q] → [E] dìm địch trong biển lửa!',
+        tip: 'Hóa Pháp Tướng Minh Vương [R] gọi 3 Đại Pháp Luân tự xả Hỏa Đao & giảm 35% hồi chiêu → Spam liên hoàn [W] → [Q] → [E] dìm địch trong biển lửa!',
       },
     ],
     previewSequence: [
       { skillIdx: 0, delayAfter: 0.72, label: 'Q • 2 Hỏa Diễm Đao vòng cung cắt chữ X' },
-      { skillIdx: 1, delayAfter: 0.75, label: 'W • Niêm Hoa khóa choáng & giật lùi' },
-      { skillIdx: 2, delayAfter: 1.05, label: 'E • Bàn Tay Phật (+32% ST mốc 3/3!)' },
+      { skillIdx: 1, delayAfter: 0.75, label: 'W • Niêm Hoa khóa choáng, +Giáp & giật lùi' },
+      { skillIdx: 2, delayAfter: 1.05, label: 'E • Bàn Tay Phật (+26% ST mốc 3/3!)' },
       { skillIdx: 3, delayAfter: 1.75, label: 'R • Biến Thân Minh Vương 3 Đại Pháp Luân!' },
     ],
   },
@@ -146,14 +146,14 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
   mo_dung_phuc: {
     id: 'mo_dung_phuc',
     difficulty: 'Kỹ Thuật Cao',
-    playstyle: 'Kiếm khách sát thủ cực ảo: Tàn Ảnh chém nối, Phản Kính trả 150% ST & Omnislash 7 nhát!',
-    stats: { hp: 78, dmg: 97, range: 64, mobility: 98 },
+    playstyle: 'Kiếm khách sát thủ cực ảo: Tàn Ảnh chém nối, Phản Kính hấp thụ 55% trả ST & Omnislash 7 nhát!',
+    stats: { hp: 86, dmg: 96, range: 64, mobility: 96 },
     combos: [
       {
         title: 'Combo Tham Hợp Giảm CD + Tàn Ảnh Cắt Kép',
         tag: 'Sát thủ trao đổi',
         steps: ['Q', 'W', 'E', 'Q'],
-        tip: 'Bắn tỉa Tham Hợp [Q] xuyên 620px (giảm 1.5s hồi W) → Lướt [W] xuyên qua địch để Tàn Ảnh phía sau tự chém nối dây kiếm → Bật Phản Kính [E] hấp thụ & chém trả!',
+        tip: 'Bắn tỉa Tham Hợp [Q] xuyên 620px (giảm 1.3s hồi W) → Lướt [W] xuyên qua địch để Tàn Ảnh phía sau tự chém nối dây kiếm → Bật Phản Kính [E] hấp thụ & chém trả!',
       },
       {
         title: 'Combo Bắc Đẩu Thất Tinh Vô Ảnh Kết Liễu',
@@ -163,9 +163,9 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
       },
     ],
     previewSequence: [
-      { skillIdx: 0, delayAfter: 0.62, label: 'Q • Tham Hợp Chỉ xuyên 620px (-1.5s hồi W)' },
+      { skillIdx: 0, delayAfter: 0.62, label: 'Q • Tham Hợp Chỉ xuyên 620px (-1.3s hồi W)' },
       { skillIdx: 1, delayAfter: 0.85, label: 'W • Lướt để Tàn Ảnh tự chém dây kiếm Bắc Đẩu' },
-      { skillIdx: 2, delayAfter: 1.15, label: 'E • Phản Kính x2.15 & chém trả sát thương!', spawnIncomingOrb: true },
+      { skillIdx: 2, delayAfter: 1.15, label: 'E • Phản Kính bật đạn & chém trả sát thương!', spawnIncomingOrb: true },
       { skillIdx: 3, delayAfter: 1.65, label: 'R • Vô Ảnh Thất Tinh 7 Nhát Omnislash!' },
     ],
   },
@@ -174,25 +174,25 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
     id: 'du_than_chi',
     difficulty: 'Dễ Chơi',
     playstyle: 'Juggernaut Mặt Nạ Sắt: Xích Hàn Độc hút máu, Lao húc trải đầm, Dịch Cân cuồng đánh & Khổng Lồ Hóa!',
-    stats: { hp: 96, dmg: 92, range: 54, mobility: 80 },
+    stats: { hp: 95, dmg: 87, range: 54, mobility: 76 },
     combos: [
       {
         title: 'Combo Xích Độc + Lao Húc Miễn Khống Chế',
         tag: 'Áp sát càn quét',
         steps: ['Q', 'W', 'E', 'AA'],
-        tip: 'Khóa Xích Băng Tằm [Q] hút máu → Lao húc Miễn Khống Chế [W] trải 4 đầm độc → Bật Dịch Cân Cuồng Huyết [E] (+460 Giáp, +45% Tốc Đánh lan độc) chém nát đội hình!',
+        tip: 'Khóa Xích Băng Tằm [Q] hút máu → Lao húc Miễn Khống Chế [W] trải 4 đầm độc → Bật Dịch Cân Cuồng Huyết [E] (+350 Giáp, +35% Tốc Đánh lan độc) chém nát đội hình!',
       },
       {
-        title: 'Combo Khổng Lồ Hóa & Đàn 6 Băng Tằm Bất Tử',
-        tag: 'Càn quét bất tử',
+        title: 'Combo Khổng Lồ Hóa & Đàn 6 Băng Tằm Truy Sát',
+        tag: 'Càn quét giao tranh',
         steps: ['W', 'Q', 'R', 'E'],
-        tip: 'Lao húc [W] thẳng vào giữa sân → Trói Xích Độc [Q] → Bật Khổng Lồ Hóa [R] thả đàn 6 Băng Tằm truy sát hút 25% Máu → Bật Cuồng Huyết [E] chém không thể ngăn cản!',
+        tip: 'Lao húc [W] thẳng vào giữa sân → Trói Xích Độc [Q] → Bật Khổng Lồ Hóa [R] thả đàn 6 Băng Tằm truy sát hút máu → Bật Cuồng Huyết [E] áp đảo cự ly gần!',
       },
     ],
     previewSequence: [
       { skillIdx: 0, delayAfter: 0.92, label: 'Q • Xích Băng Tằm khóa hút & đóng băng' },
       { skillIdx: 1, delayAfter: 0.88, label: 'W • Lao húc miễn khống chế trải 4 đầm độc' },
-      { skillIdx: 2, delayAfter: 0.82, label: 'E • Dịch Cân Bạo Huyết (+460 Giáp • +45% Tốc Đánh)' },
+      { skillIdx: 2, delayAfter: 0.82, label: 'E • Dịch Cân Bạo Huyết (+350 Giáp • +35% Tốc Đánh)' },
       { skillIdx: 3, delayAfter: 1.85, label: 'R • Khổng Lồ Hóa + Đàn 6 Băng Tằm Vương Truy Sát!' },
     ],
   },

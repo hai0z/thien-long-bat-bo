@@ -57,6 +57,9 @@ function HeroThumbRow({
             <div className="min-w-0 pr-5">
               <div className="font-bold text-xs text-[#fff2d6] truncate">{c.name}</div>
               <div className="text-[10px] text-[#7ce3ff] truncate">{c.role?.split('•')[0].trim()}</div>
+              <div className="text-[10px] font-mono text-[#8ef7c0] truncate">
+                ♥ {Math.round(c.hp * 1.65)} • ⚔ {c.atk}
+              </div>
             </div>
           </button>
         );
@@ -105,7 +108,7 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
     lobby.tab === 'local' ? (localPreviewSlot === 1 ? lobby.localP1Hero : lobby.localP2Hero) : lobby.myHero;
 
   return (
-    <ModalShell seal="SOLO PVP 1V1" title="Luận Kiếm So Trình — Online P2P & 2P Chung Máy" qi={qi}>
+    <ModalShell seal="SOLO PVP 1V1" title="Luận Kiếm So Trình — Cân Bằng Đấu Trường v6.0" qi={qi}>
       {/* Tabs */}
       <div className="grid grid-cols-3 gap-2">
         {tabs.map((t) => (
@@ -134,7 +137,12 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
           <div className="min-w-0">
             <div className="text-[10px] font-mono text-[#7ce3ff] uppercase">P1 • CHỦ ĐÀI</div>
             <div className="font-bold text-sm text-[#fff2d6] truncate">{p1Label}</div>
-            <div className="text-xs text-[#ffe28a]">{CHAMPIONS[p1Hero].name}</div>
+            <div className="text-xs text-[#ffe28a]">
+              {CHAMPIONS[p1Hero].name}{' '}
+              <span className="text-[10px] font-mono text-[#8ef7c0]">
+                ({Math.round(CHAMPIONS[p1Hero].hp * 1.65)} HP)
+              </span>
+            </div>
           </div>
         </div>
 
@@ -144,13 +152,19 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
             BO{lobby.bestOf}
             {lobby.connected && lobby.pingMs > 0 ? ` • ${lobby.pingMs}ms` : ''}
           </div>
+          <div className="text-[9px] text-[#7cf5c4] font-bold">⚖ Chuẩn Solo v6.0</div>
         </div>
 
         <div className="flex items-center gap-2.5 min-w-0 text-right">
           <div className="min-w-0">
             <div className="text-[10px] font-mono text-[#ff9d80] uppercase">P2 • THÁCH ĐẤU</div>
             <div className="font-bold text-sm text-[#fff2d6] truncate">{p2Label}</div>
-            <div className="text-xs text-[#ffbe85]">{CHAMPIONS[p2Hero].name}</div>
+            <div className="text-xs text-[#ffbe85]">
+              <span className="text-[10px] font-mono text-[#8ef7c0]">
+                ({Math.round(CHAMPIONS[p2Hero].hp * 1.65)} HP){' '}
+              </span>
+              {CHAMPIONS[p2Hero].name}
+            </div>
           </div>
           <PortraitCanvas
             charId={p2Hero}

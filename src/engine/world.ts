@@ -119,9 +119,9 @@ export function createUnit(
   const diff = !isPvp && team === 'enemy' && world.mode !== 'demo' ? getDiff(save) : { hpMult: 1, atkMult: 1 };
 
   const baseHp =
-    overrides.hp || (isPvp ? Math.round(def.hp * 1.45) : isBoss && def.bossHp ? def.bossHp : def.hp);
+    overrides.hp || (isPvp ? Math.round(def.hp * 1.65) : isBoss && def.bossHp ? def.bossHp : def.hp);
   const baseAtk =
-    overrides.atk || (isPvp ? Math.round(def.atk * 1.02) : isBoss && def.bossAtk ? def.bossAtk : def.atk);
+    overrides.atk || (isPvp ? Math.round(def.atk * 1.0) : isBoss && def.bossAtk ? def.bossAtk : def.atk);
   const baseSpd =
     overrides.speed || (isPvp ? def.speed : isBoss && def.bossSpeed ? def.bossSpeed : def.speed);
   const baseAaCd =

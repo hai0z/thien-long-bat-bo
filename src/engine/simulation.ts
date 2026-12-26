@@ -121,6 +121,7 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
   if (u.giantTimer && u.giantTimer > 0) u.giantTimer = Math.max(0, u.giantTimer - dt);
   if (u.unstoppableTimer && u.unstoppableTimer > 0) u.unstoppableTimer = Math.max(0, u.unstoppableTimer - dt);
   if (u.dragonRageTimer && u.dragonRageTimer > 0) u.dragonRageTimer = Math.max(0, u.dragonRageTimer - dt);
+  if (u.ccTenacityTimer && u.ccTenacityTimer > 0) u.ccTenacityTimer = Math.max(0, u.ccTenacityTimer - dt);
   if (u.stealthLockout && u.stealthLockout > 0) u.stealthLockout = Math.max(0, u.stealthLockout - dt);
   if (u.stealthTimer && u.stealthTimer > 0) {
     u.stealthTimer = Math.max(0, u.stealthTimer - dt);
@@ -149,8 +150,8 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
     u.venomTimer -= dt;
     if (u.venomTimer <= 0) u.venomStacks = 0;
   }
-  // Cưu Ma Trí R Minh Vương Form (+45% CDR Q/W/E) & Tiêu Phong R Long Thần (+35% CDR Q)!
-  const cdRate = u.dharmaFormTimer && u.dharmaFormTimer > 0 ? 1.82 : 1;
+  // Cưu Ma Trí R Minh Vương Form (+35% faster CDs Q/W/E) & Tiêu Phong R Long Thần (+35% CDR Q)!
+  const cdRate = u.dharmaFormTimer && u.dharmaFormTimer > 0 ? 1.55 : 1;
   const tpQRate = u.dragonRageTimer && u.dragonRageTimer > 0 ? 1.54 : 1;
   for (let i = 0; i < 4; i++) {
     const rate = i === 0 ? Math.max(cdRate, tpQRate) : i < 3 ? cdRate : 1;
@@ -190,7 +191,8 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
     u.y = clamp(lerp(u.pullStartY, u.pullEndY, ease), 92, world.arena.h - 92);
     if (p >= 1) u.pullT = 0;
   } else {
-    const slowMult = u.slowTimer > 0 && u.team === 'enemy' ? 0.65 : 1;
+    // Only apply physics slow to PvE enemies (PvP P1 & P2 already apply symmetric 0.72x slow in their controllers!)
+    const slowMult = u.slowTimer > 0 && u.team === 'enemy' && !u.isPvp ? 0.65 : 1;
     u.x = clamp(u.x + u.vx * slowMult * dt, 92, world.arena.w - 92);
     u.y = clamp(u.y + u.vy * slowMult * dt, 92, world.arena.h - 92);
   }
@@ -241,13 +243,13 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
       }
     }
     u.orbitOrbsTick = (u.orbitOrbsTick || 0) + dt;
-    if (u.orbitOrbsTick >= 0.34) {
+    if (u.orbitOrbsTick >= 0.38) {
       u.orbitOrbsTick = 0;
       for (let i = 0; i < foes.length; i++) {
         const e = foes[i];
         if (e.dead) continue;
         if (dist2D(u.x, u.y, e.x, e.y) <= 135 + e.radius) {
-          dealDamage(world, save, cb, u, e, u.atk * 0.44, {
+          dealDamage(world, save, cb, u, e, u.atk * 0.36, {
             applyIce: true,
             iceCount: 1,
             color: '#7cf5e0',
@@ -261,13 +263,13 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
   // 2. CƯU MA TRÍ [R]: Minh Vương Transformation — 3 Giant Flame Wheels scorch + auto-launch Hỏa Diễm Đao!
   if (u.dharmaFormTimer && u.dharmaFormTimer > 0) {
     u.dharmaWheelTick = (u.dharmaWheelTick || 0) + dt;
-    if (u.dharmaWheelTick >= 0.42) {
+    if (u.dharmaWheelTick >= 0.48) {
       u.dharmaWheelTick = 0;
       for (let i = 0; i < foes.length; i++) {
         const e = foes[i];
         if (e.dead) continue;
         if (dist2D(u.x, u.y, e.x, e.y) <= 165 + e.radius) {
-          dealDamage(world, save, cb, u, e, u.atk * 0.56, {
+          dealDamage(world, save, cb, u, e, u.atk * 0.38, {
             color: '#ffae38',
             silent: true,
           });
@@ -275,13 +277,13 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
       }
     }
     u.dharmaFireTick = (u.dharmaFireTick || 0) + dt;
-    if (u.dharmaFireTick >= 0.58) {
+    if (u.dharmaFireTick >= 0.68) {
       u.dharmaFireTick = 0;
       let nearest: Unit | null = null;
       let bestD = 540;
       for (let i = 0; i < foes.length; i++) {
         const e = foes[i];
-        if (e.dead) continue;
+        if (e.dead || (e.stealthTimer && e.stealthTimer > 0 && dist2D(u.x, u.y, e.x, e.y) > 120)) continue;
         const d = dist2D(u.x, u.y, e.x, e.y);
         if (d < bestD) {
           bestD = d;
@@ -301,7 +303,7 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
           vy: Math.sin(a) * 820,
           radius: 30,
           bladeR: 38,
-          dmg: Math.round(u.atk * 0.72),
+          dmg: Math.round(u.atk * 0.56),
           color: '#ff7d24',
           lightR: 80,
           life: 0.72,
@@ -323,17 +325,17 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
     } else {
       u.venomTetherTimer -= dt;
       u.venomTetherTick = (u.venomTetherTick || 0) + dt;
-      if (u.venomTetherTick >= 0.52) {
+      if (u.venomTetherTick >= 0.55) {
         u.venomTetherTick = 0;
         tgt.slowTimer = Math.max(tgt.slowTimer, 1.0);
-        const dealt = dealDamage(world, save, cb, u, tgt, u.atk * 0.42, {
+        const dealt = dealDamage(world, save, cb, u, tgt, u.atk * 0.36, {
           applyVenom: true,
           venomCount: 1,
           color: '#5cf7cc',
           silent: true,
         });
         if (dealt > 0) {
-          u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * 0.35));
+          u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * (u.isPvp ? 0.2 : 0.25)));
         }
       }
       if (u.venomTetherTimer <= 0) {
@@ -341,8 +343,8 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
         if (!tgt.dead) {
           AudioFX.play('ht_e');
           spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: tgt.x, y: tgt.y, dur: 0.85 });
-          dealDamage(world, save, cb, u, tgt, u.atk * 0.88, {
-            freeze: 1.05,
+          dealDamage(world, save, cb, u, tgt, u.atk * 0.76, {
+            freeze: 0.8,
             applyVenom: true,
             venomCount: 1,
             color: '#6effd2',
@@ -406,6 +408,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           const alive = foes.filter((e) => !e.dead);
           const refCols = ['#ff5268', '#52e0ff', '#c87dff'];
           const baseA = Math.atan2(p.vy, p.vx);
+          const refVolley = 'dd_ref_' + Math.random().toString(36).slice(2, 7);
           for (let r = 0; r < 3; r++) {
             const tgt = alive.length > 0 ? alive[r % alive.length] : null;
             const ra = tgt ? angleTo(dec.x, dec.y, tgt.x, tgt.y) + (r - 1) * 0.16 : baseA + (r - 1) * 0.42;
@@ -413,12 +416,13 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
               kind: 'meridian_laser',
               team: p.team,
               owner: p.owner,
+              volleyId: refVolley,
               x: dec.x,
               y: dec.y,
               vx: Math.cos(ra) * 1050,
               vy: Math.sin(ra) * 1050,
               radius: 15,
-              dmg: Math.round(p.owner.atk * 0.48),
+              dmg: Math.round(p.owner.atk * 0.4),
               color: refCols[r],
               len: 66,
               width: 10,
@@ -611,14 +615,16 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           p.owner = tgt;
           p.vx = -p.vx * 1.24;
           p.vy = -p.vy * 1.24;
-          p.dmg = Math.round(p.dmg * (tgt.team === 'player' ? 2.15 : 0.35));
+          const refMult = tgt.isPvp ? 1.25 : tgt.team === 'player' ? 1.85 : 0.35;
+          p.dmg = Math.round(p.dmg * refMult);
           p.color = tgt.def.id === 'mo_dung_phuc' ? '#a8c4ff' : tgt.team === 'player' ? '#6ef7cc' : '#a8c8ff';
           p.hitSet.clear();
           p.life = p.t + 0.9;
           if (tgt.def.id === 'mo_dung_phuc') {
             tgt.starStacks = Math.min(3, (tgt.starStacks || 0) + 1);
             tgt.cds[0] = Math.max(0, tgt.cds[0] - 0.8);
-            tgt.reflectDamageStored = Math.min(1800, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.45));
+            const cap = tgt.isPvp ? 820 : 1600;
+            tgt.reflectDamageStored = Math.min(cap, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.35));
           }
           if (!tgt.lastReflectPop || world.time - tgt.lastReflectPop > 0.45) {
             tgt.lastReflectPop = world.time;
@@ -628,7 +634,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
               world,
               tgt.x,
               tgt.y - 12,
-              tgt.def.id === 'mo_dung_phuc' ? '🪞 ĐẨU CHUYỂN TINH DI (x2.15)!' : '☯ PHẢN ĐÒN!',
+              tgt.def.id === 'mo_dung_phuc' ? `🪞 ĐẨU CHUYỂN TINH DI (x${refMult.toFixed(2)})!` : '☯ PHẢN ĐÒN!',
               p.color,
               17,
               true
@@ -732,8 +738,8 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
         spawnParticles(world, d.x, d.y - 18, 20, { color: ['#64ebff', '#ffffff', '#6ef5c8'], speedMin: 60, speedMax: 220 });
         foes.forEach((e) => {
           if (!e.dead && dist2D(d.x, d.y, e.x, e.y) <= 138 + e.radius) {
-            e.slowTimer = Math.max(e.slowTimer, 1.6);
-            dealDamage(world, save, cb, owner, e, owner.atk * 0.78, { color: '#78f0ff' });
+            e.slowTimer = Math.max(e.slowTimer, 1.4);
+            dealDamage(world, save, cb, owner, e, owner.atk * 0.65, { color: '#78f0ff' });
           }
         });
       }
@@ -779,12 +785,12 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
         const foes = d.team === 'player' ? world.enemies : world.player ? [world.player] : [];
         const owner = d.owner;
 
-        // Bagua Decoy periodically fires a homing Lục Mạch sword at nearest foe!
+        // Bagua Decoy periodically fires a homing Lục Mạch sword at nearest visible foe!
         if (d.kind === 'bagua_decoy' && !owner.dead) {
           let best: Unit | null = null;
           let bestD = 540;
           for (let k = 0; k < foes.length; k++) {
-            if (foes[k].dead) continue;
+            if (foes[k].dead || (foes[k].stealthTimer && foes[k].stealthTimer! > 0 && dist2D(d.x, d.y, foes[k].x, foes[k].y) > 120)) continue;
             const dist = dist2D(d.x, d.y, foes[k].x, foes[k].y);
             if (dist < bestD) {
               bestD = dist;
@@ -804,7 +810,7 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
               vx: Math.cos(a) * 980,
               vy: Math.sin(a) * 980,
               radius: 15,
-              dmg: Math.round(owner.atk * 0.48),
+              dmg: Math.round(owner.atk * 0.4),
               color: '#64ebff',
               len: 64,
               width: 10,
@@ -823,22 +829,22 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
           if (e.dead) return;
           if (dist2D(d.x, d.y, e.x, e.y) <= d.radius + e.radius * 0.7) {
             if (d.kind === 'blackhole') {
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.34, { color: '#78e8ff', silent: true });
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.3, { color: '#78e8ff', silent: true });
               spawnEffect(world, { kind: 'pull_tether', x1: e.x, y1: e.y, x2: owner.x, y2: owner.y, color: '#68ecff', dur: 0.25 });
               if (!owner.dead) {
-                owner.hp = Math.min(owner.maxHp, owner.hp + 22);
+                owner.hp = Math.min(owner.maxHp, owner.hp + (owner.isPvp ? 14 : 20));
                 owner.qi = Math.min(owner.maxQi, owner.qi + 6);
               }
             } else if (d.kind === 'crater' && owner.def.id === 'tieu_phong') {
               e.slowTimer = Math.max(e.slowTimer, 0.9);
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.26, { color: '#ff9638', silent: true, noCrit: true });
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.22, { color: '#ff9638', silent: true, noCrit: true });
             } else if (d.kind === 'fire_pool') {
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.22, { color: '#ff8a38', silent: true, noCrit: true });
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.2, { color: '#ff8a38', silent: true, noCrit: true });
             } else if (d.kind === 'poison_pool') {
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.35, { color: '#58f092', silent: true, noCrit: true });
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.32, { color: '#58f092', silent: true, noCrit: true });
             } else if (d.kind === 'venom_frost_pool') {
-              e.slowTimer = Math.max(e.slowTimer, 1.1);
-              dealDamage(world, save, cb, owner, e, owner.atk * 0.34, {
+              e.slowTimer = Math.max(e.slowTimer, 1.0);
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.28, {
                 applyVenom: owner.def.id === 'du_than_chi',
                 venomCount: 1,
                 color: '#5cf7cc',

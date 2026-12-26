@@ -50,10 +50,11 @@ export function breakStealthAmbush(world: WorldState, hero: Unit, aimAngle: numb
   });
   spawnFloater(world, hero.x, hero.y - 34, '✦ PHÁ ẨN THẦN KIẾM! (CHÍ MẠNG)', '#8ef8ff', 17, true);
 
-  // Fire 2 bonus homing rainbow Lục Mạch swords on Ambush break!
+  // Fire 2 bonus homing rainbow Lục Mạch swords on Ambush break (shared volleyId prevents PvP burst spike)
   const foes = hero.team === 'player' ? world.enemies : world.player ? [world.player] : [];
   const alive = foes.filter((e) => !e.dead);
   const ambushCols = ['#ff5268', '#52e0ff'];
+  const ambushVolley = 'dd_ambush_' + Math.random().toString(36).slice(2, 7);
   for (let i = 0; i < 2; i++) {
     const tgt = alive.length > 0 ? alive[i % alive.length] : null;
     const a = aimAngle + (i === 0 ? -0.34 : 0.34);
@@ -61,14 +62,15 @@ export function breakStealthAmbush(world: WorldState, hero: Unit, aimAngle: numb
       kind: 'meridian_laser',
       team: hero.team,
       owner: hero,
+      volleyId: ambushVolley,
       x: hero.x + Math.cos(a) * 24,
       y: hero.y + Math.sin(a) * 24,
       vx: Math.cos(a) * 1020,
       vy: Math.sin(a) * 1020,
       radius: 16,
-      dmg: Math.round(hero.atk * 0.62),
+      dmg: Math.round(hero.atk * 0.48),
       color: ambushCols[i],
-      len: 70,
+      len: 68,
       width: 11,
       life: 0.78,
       t: 0,
@@ -130,13 +132,13 @@ export function dealDamage(
       addScreenJuice(world, 0.22, 0.025, '#8ef4ff', 0.16);
       spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 12, r1: 95, color: '#7cf4ff', width: 10, dur: 0.3 });
       if (target.def.id === 'doan_du') {
-        target.stealthTimer = Math.max(target.stealthTimer || 0, 1.4) + 1.0;
+        target.stealthTimer = Math.max(target.stealthTimer || 0, 1.2) + 0.8;
         target.stealthAmbushReady = true;
         target.cds[1] = target.cds[1] * 0.5;
         target.qi = Math.min(target.maxQi, target.qi + 10);
-        spawnFloater(world, target.x, target.y - 24, '☯ LĂNG BA HOÀN MỸ! (+1s ẨN THÂN • -50% CD W)', '#8af4ff', 17, true);
+        spawnFloater(world, target.x, target.y - 24, '☯ LĂNG BA HOÀN MỸ! (+0.8s ẨN THÂN • -50% CD W)', '#8af4ff', 17, true);
       } else {
-        spawnFloater(world, target.x, target.y - 24, '⚡ NÉ HOÀN HẢO! (+40% ST)', '#8af4ff', 17, true);
+        spawnFloater(world, target.x, target.y - 24, '⚡ NÉ HOÀN HẢO! (+30% ST)', '#8af4ff', 17, true);
       }
     } else {
       spawnFloater(world, target.x, target.y, 'MIỄN THƯƠNG!', '#8cefff', 14, false);
@@ -144,25 +146,32 @@ export function dealDamage(
     return 0;
   }
 
-  // Crit roll for player / PvP unit
+  const isPvpHit = !!(target.isPvp || (attacker && attacker.isPvp));
+
+  // Crit roll for player / PvP unit (PvP crits moderated to 1.35x to curb RNG spikes)
   let crit = !!opts.crit;
   if (attacker && (attacker.team === 'player' || attacker.isPvp) && !crit && !opts.noCrit) {
-    const cc = attacker.isPvp ? 0.14 : getMeridianStats(save).critChance;
+    const cc = attacker.isPvp ? 0.12 : getMeridianStats(save).critChance;
     if (Math.random() < cc) crit = true;
   }
-  let mult = crit ? 1.48 : 1;
+  let mult = crit ? (isPvpHit ? 1.35 : 1.48) : 1;
 
   if (attacker && attacker.counterBuffTimer > 0 && !opts.silent) {
-    mult *= 1.4;
+    mult *= isPvpHit ? 1.28 : 1.38;
     attacker.counterBuffTimer = 0;
     crit = true;
   }
 
-  // Tiêu Phong Hào Khí Bất Khuất: lower HP -> up to +34% damage & +22% lifesteal!
+  // Tiêu Phong Hào Khí Bất Khuất: lower HP -> up to +24% damage & +15% lifesteal (balanced bruiser scaling)
   let tpMissingRatio = 0;
   if (attacker && attacker.def.id === 'tieu_phong') {
     tpMissingRatio = Math.min(0.8, Math.max(0, 1 - attacker.hp / Math.max(1, attacker.maxHp)));
-    mult *= 1 + tpMissingRatio * 0.42;
+    mult *= 1 + tpMissingRatio * (isPvpHit ? 0.25 : 0.30);
+  }
+
+  // Global PvP damage pacing (0.88x) so Solo rounds feel like tactical back-and-forth LoL duels
+  if (isPvpHit) {
+    mult *= 0.88;
   }
 
   // Boss Inner-Force Armor (18% reduction; broken while Stunned/Frozen)
@@ -173,17 +182,18 @@ export function dealDamage(
   if ((target.isBoss || target.isPvp) && opts.volleyId) {
     const prevHits = target.volleyHits[opts.volleyId] || 0;
     target.volleyHits[opts.volleyId] = prevHits + 1;
-    if (prevHits >= 1) mult *= target.isPvp ? 0.5 : 0.44;
+    if (prevHits >= 1) mult *= target.isPvp ? 0.52 : 0.44;
   }
 
   let dmg = Math.round(rawDmg * mult);
   if (target.team === 'player' && world.mode === 'demo') dmg = Math.round(dmg * 0.4);
 
-  // Mộ Dung Phục Đẩu Chuyển Tinh Di Counter-Stance: absorbs 65% incoming dmg to unleash back!
+  // Mộ Dung Phục Đẩu Chuyển Tinh Di Counter-Stance: absorbs 55% incoming dmg to unleash back!
   if (target.def.id === 'mo_dung_phuc' && target.reflectTimer > 0 && !opts.ignoreInvuln) {
-    const absorbed = Math.round(dmg * 0.65);
+    const absorbed = Math.round(dmg * 0.55);
     dmg = Math.max(1, dmg - absorbed);
-    target.reflectDamageStored = Math.min(1800, (target.reflectDamageStored || 0) + absorbed);
+    const storeCap = target.isPvp ? 820 : 1600;
+    target.reflectDamageStored = Math.min(storeCap, (target.reflectDamageStored || 0) + absorbed);
     spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 72, color: '#b4ceff', width: 7, dur: 0.24 });
   }
   dmg = Math.max(1, dmg);
@@ -215,23 +225,25 @@ export function dealDamage(
     sizeMax: 4.5,
   });
 
+  const pvpHealMult = isPvpHit ? 0.72 : 1.0;
+
   if (attacker && (attacker.team === 'player' || attacker.isPvp)) {
     if (attacker === world.player) world.dmgDealt += dmg;
-    const baseVamp = attacker.isPvp ? 0.04 : getMeridianStats(save).omnivamp;
-    const vampRate = baseVamp + tpMissingRatio * 0.28;
+    const baseVamp = attacker.isPvp ? 0.03 : getMeridianStats(save).omnivamp;
+    const vampRate = baseVamp + tpMissingRatio * (isPvpHit ? 0.14 : 0.19);
     const vamp = Math.round(dmg * vampRate);
     if (vamp > 0 && attacker.hp < attacker.maxHp) {
       attacker.hp = Math.min(attacker.maxHp, attacker.hp + vamp);
     }
 
-    // Tiêu Phong Long Ấn (3-stack True Damage Explosion + 5.5% MaxHP Heal)
+    // Tiêu Phong Long Ấn (3-stack True Damage Explosion + 4.2% MaxHP Heal)
     if (attacker.def.id === 'tieu_phong' && opts.applyDragon && !target.dead) {
       target.dragonStacks = (target.dragonStacks || 0) + (opts.dragonCount || 1);
       if (target.dragonStacks >= 3) {
         target.dragonStacks = 0;
-        const burst = Math.round(attacker.atk * 1.48 + Math.min(250, target.maxHp * 0.028));
+        const burst = Math.round((attacker.atk * 1.28 + Math.min(200, target.maxHp * 0.022)) * (isPvpHit ? 0.88 : 1));
         target.hp = Math.max(0, target.hp - burst);
-        const healAmt = Math.round(attacker.maxHp * 0.055);
+        const healAmt = Math.round(attacker.maxHp * 0.042 * pvpHealMult);
         attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
         AudioFX.play('crit');
         spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 118, color: '#ffcf48', width: 14, dur: 0.36 });
@@ -245,7 +257,7 @@ export function dealDamage(
     if (attacker.def.id === 'hu_truc' && opts.applyIce && !target.dead) {
       target.iceStacks = Math.min(5, (target.iceStacks || 0) + (opts.iceCount || 1));
       target.iceTimer = 6.5;
-      target.slowTimer = Math.max(target.slowTimer, 2.8);
+      target.slowTimer = Math.max(target.slowTimer, 2.4);
     }
 
     // Mộ Dung Phục Tinh Di Kiếm Ý (3-stack Starlight Armor-Pierce + 18 Qi + Speed Burst)
@@ -253,10 +265,10 @@ export function dealDamage(
       attacker.starStacks = (attacker.starStacks || 0) + 1;
       if (attacker.starStacks >= 3) {
         attacker.starStacks = 0;
-        const burst = Math.round(attacker.atk * 1.38 + Math.min(200, target.maxHp * 0.022));
+        const burst = Math.round((attacker.atk * 1.28 + Math.min(180, target.maxHp * 0.02)) * (isPvpHit ? 0.88 : 1));
         target.hp = Math.max(0, target.hp - burst);
         attacker.qi = Math.min(attacker.maxQi, attacker.qi + 18);
-        attacker.speedBoostTimer = Math.max(attacker.speedBoostTimer, 1.4);
+        attacker.speedBoostTimer = Math.max(attacker.speedBoostTimer, 1.35);
         AudioFX.play('sword');
         spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 12, r1: 108, color: '#a8c4ff', width: 12, dur: 0.34 });
         spawnEffect(world, { kind: 'seal_stamp', x: target.x, y: target.y - 16, text: '星', color: '#dce8ff', dur: 0.68 });
@@ -265,38 +277,42 @@ export function dealDamage(
       }
     }
 
-    // Du Thản Chi Băng Tằm Độc Sương (4-stack Frost-Venom Detonation + Freeze + 6% MaxHP Heal)
+    // Du Thản Chi Băng Tằm Độc Sương (4-stack Frost-Venom Detonation + Freeze + 4.2% MaxHP Heal)
     if (attacker.def.id === 'du_than_chi' && opts.applyVenom && !target.dead) {
       target.venomStacks = (target.venomStacks || 0) + (opts.venomCount || 1);
       target.venomTimer = 6.2;
-      target.slowTimer = Math.max(target.slowTimer, 2.6);
+      target.slowTimer = Math.max(target.slowTimer, 2.2);
       if (target.venomStacks >= 4) {
         target.venomStacks = 0;
-        const burst = Math.round(attacker.atk * 1.46 + Math.min(220, target.maxHp * 0.025));
+        const burst = Math.round((attacker.atk * 1.25 + Math.min(190, target.maxHp * 0.022)) * (isPvpHit ? 0.88 : 1));
         target.hp = Math.max(0, target.hp - burst);
-        target.freezeTimer = Math.max(target.freezeTimer, target.isBoss ? 0.65 : target.isPvp ? 0.85 : 1.2);
-        const healAmt = Math.round(attacker.maxHp * 0.06);
+        const passiveFrz = target.isBoss ? 0.6 : target.isPvp ? (target.ccTenacityTimer && target.ccTenacityTimer > 0 ? 0.42 : 0.65) : 1.05;
+        if (!(target.unstoppableTimer && target.unstoppableTimer > 0)) {
+          target.freezeTimer = Math.max(target.freezeTimer, passiveFrz);
+          if (target.isPvp) target.ccTenacityTimer = Math.max(target.ccTenacityTimer || 0, passiveFrz + 2.2);
+        }
+        const healAmt = Math.round(attacker.maxHp * 0.042 * pvpHealMult);
         attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
         AudioFX.play('ht_e');
         spawnEffect(world, { kind: 'venom_ice_pillar', layer: 'sorted', x: target.x, y: target.y, dur: 0.95 });
         spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 120, color: '#3cf0be', width: 14, dur: 0.38 });
-        spawnFloater(world, target.x, fltY - 18, `BĂNG TẰM BẠO ĐỘC -${burst}!`, '#6effd2', 20, true);
+        spawnFloater(world, target.x, fltY - 18, `BĂNG TẰM BẠO ĐỘC -${burst}! (+${healAmt} HP)`, '#6effd2', 20, true);
         addScreenJuice(world, 0.3, 0.032);
       }
     }
   }
 
+  // PvP Anti-Chain-CC Tenacity: back-to-back hard CC within 2.2s is reduced by 45% so nobody gets permastunned!
+  const pvpCcMult = target.isPvp ? (target.ccTenacityTimer && target.ccTenacityTimer > 0 ? 0.42 : 0.72) : 1;
   if (opts.stun && !target.dead && !(target.unstoppableTimer && target.unstoppableTimer > 0)) {
-    target.stunTimer = Math.max(
-      target.stunTimer,
-      target.isBoss ? opts.stun * 0.5 : target.isPvp ? opts.stun * 0.7 : opts.stun
-    );
+    const dur = target.isBoss ? opts.stun * 0.5 : target.isPvp ? opts.stun * pvpCcMult : opts.stun;
+    target.stunTimer = Math.max(target.stunTimer, dur);
+    if (target.isPvp) target.ccTenacityTimer = Math.max(target.ccTenacityTimer || 0, dur + 2.2);
   }
   if (opts.freeze && !target.dead && !(target.unstoppableTimer && target.unstoppableTimer > 0)) {
-    target.freezeTimer = Math.max(
-      target.freezeTimer,
-      target.isBoss ? opts.freeze * 0.5 : target.isPvp ? opts.freeze * 0.7 : opts.freeze
-    );
+    const dur = target.isBoss ? opts.freeze * 0.5 : target.isPvp ? opts.freeze * pvpCcMult : opts.freeze;
+    target.freezeTimer = Math.max(target.freezeTimer, dur);
+    if (target.isPvp) target.ccTenacityTimer = Math.max(target.ccTenacityTimer || 0, dur + 2.2);
   }
 
   if (crit) AudioFX.play('crit');
@@ -386,7 +402,7 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
   u.facing = angleTo(u.x, u.y, target.x, target.y);
   u.attackAnim = 1.0;
   const isBerserk = !!(u.berserkTimer && u.berserkTimer > 0);
-  u.aaTimer = isBerserk ? u.aaCd * 0.58 : u.aaCd;
+  u.aaTimer = isBerserk ? u.aaCd * 0.65 : u.aaCd;
   AudioFX.play('aa');
 
   const isPlayer = u.team === 'player';
@@ -397,14 +413,14 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
 
   const id = u.def.id;
   if (u.range <= 175) {
-    const cleaveR = isBerserk ? u.range * 1.18 : u.range * 0.85;
+    const cleaveR = isBerserk ? u.range * 1.15 : u.range * 0.85;
     spawnEffect(world, {
       kind: 'slash_arc',
       x: u.x,
       y: u.y,
       angle: u.facing,
       radius: cleaveR,
-      sweep: isBerserk ? 2.2 : 1.55,
+      sweep: isBerserk ? 2.1 : 1.55,
       color: isBerserk ? '#ffe16b' : u.def.col.aura,
       width: isBerserk ? 22 : 16,
       dur: 0.22,
@@ -420,15 +436,15 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
     targets.forEach((t) => {
       if (t.dead) return;
       const d = dist2D(u.x, u.y, t.x, t.y);
-      if (d <= (isBerserk ? u.range + 48 : u.range) + t.radius + 16) {
+      if (d <= (isBerserk ? u.range + 42 : u.range) + t.radius + 16) {
         const diff = Math.abs(
           Math.atan2(
             Math.sin(angleTo(u.x, u.y, t.x, t.y) - u.facing),
             Math.cos(angleTo(u.x, u.y, t.x, t.y) - u.facing)
           )
         );
-        if (diff <= (isBerserk ? 1.65 : 1.25) || d < 75) {
-          const dealt = dealDamage(world, save, cb, u, t, empDtc ? u.atk * 1.45 : isBerserk ? u.atk * 1.22 : u.atk, {
+        if (diff <= (isBerserk ? 1.55 : 1.25) || d < 75) {
+          const dealt = dealDamage(world, save, cb, u, t, empDtc ? u.atk * 1.32 : isBerserk ? u.atk * 1.12 : u.atk, {
             applyDragon: id === 'tieu_phong',
             applyIce: id === 'hu_truc',
             applyStar: id === 'mo_dung_phuc',
@@ -437,7 +453,8 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
             color: isBerserk ? '#7efad0' : undefined,
           });
           if (isBerserk && dealt > 0 && !u.dead) {
-            u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * 0.22));
+            const ls = u.isPvp ? 0.13 : 0.16;
+            u.hp = Math.min(u.maxHp, u.hp + Math.round(dealt * ls));
           }
         }
       }

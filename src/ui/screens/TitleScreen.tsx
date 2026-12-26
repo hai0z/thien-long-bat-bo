@@ -15,9 +15,9 @@ export function TitleScreen({ snap }: TitleScreenProps) {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="seal px-2.5 py-1 text-xs">天龍八部 v5.9 PRO</span>
+          <span className="seal px-2.5 py-1 text-xs">天龍八部 v6.0 PRO</span>
           <span className="text-xs tracking-[0.2em] text-[#f0c766] uppercase hidden sm:inline">
-            6 Tuyệt Thế Cao Thủ Độc Bản • Tàng Hình Bát Quái • Tam Liên Thức
+            Cân Bằng Đấu Trường Solo 1v1 • 6 Tuyệt Thế Cao Thủ Độc Bản
           </span>
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -46,9 +46,9 @@ export function TitleScreen({ snap }: TitleScreenProps) {
       <div className="max-w-2xl space-y-4 my-auto">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="seal px-2 py-0.5 text-xs">MỚI v5.9: ĐOÀN DỰ TÀNG HÌNH &amp; TIÊU PHONG TAM LIÊN THỨC</span>
+            <span className="seal px-2 py-0.5 text-xs">MỚI v6.0: CÂN BẰNG SOLO PVP 1V1 TOÀN DIỆN</span>
             <span className="text-xs text-[#7ce3ff] tracking-widest font-bold">
-              6 BỘ CHIÊU ĐỘC BẢN • PREVIEW COMBO • 60FPS
+              CHUẨN MÁU &amp; SÁT THƯƠNG • KHÁNG CHUỖI CHOÁNG • P1=P2 CÔNG BẰNG
             </span>
           </div>
           <h1
@@ -63,10 +63,9 @@ export function TitleScreen({ snap }: TitleScreenProps) {
             Võ Lâm Huyền Thoại • Luận Kiếm Đỉnh Cao
           </div>
           <p className="text-xs sm:text-sm text-[#e0d5be] leading-relaxed m-0 pt-1">
-            Phiên bản <strong>v5.9 PRO</strong> hoàn thiện cả 6 cao thủ bản sắc riêng:{' '}
-            <strong>Đoàn Dự</strong> (<em>Lăng Ba Tàng Hình + Ảo Ảnh Bát Quái dụ Boss • Tam Thế Lục Mạch &amp; Khúc Xạ Hố Đen</em>),{' '}
-            <strong>Tiêu Phong</strong> (<em>Tam Liên Thức Giáng Long Q1-Q2-Q3 • Kích Nổ Long Mạch E+W • Cự Long Chí Tôn</em>) cùng{' '}
-            <strong>Hư Trúc, Cưu Ma Trí, Mộ Dung Phục &amp; Du Thản Chi</strong>!
+            Phiên bản <strong>v6.0 PRO</strong> tái cân bằng toàn diện <strong>Solo PvP 1v1</strong> cho cả 6 cao thủ:{' '}
+            thu hẹp chênh lệch Máu &amp; Giáp, chuẩn hóa sát thương giữa Đấu Sĩ – Xạ Thủ – Sát Thủ – Pháp Sư, thêm{' '}
+            <strong>Kháng Chuỗi Khống Chế (Tenacity)</strong> và sửa triệt để bất cân xứng P1/P2 để so trình bằng kỹ năng thuần túy!
           </p>
         </div>
 
