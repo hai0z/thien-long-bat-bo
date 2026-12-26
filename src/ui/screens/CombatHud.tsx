@@ -3,6 +3,7 @@ import { gameController } from '../../engine/GameController';
 import type { SkillDef, UiSnapshot } from '../../types/game';
 import { BanterToast } from '../components/AnnouncerBanner';
 import { PortraitCanvas } from '../components/PortraitCanvas';
+import { SkillIcon } from '../components/SkillIcon';
 
 interface CombatHudProps {
   snap: UiSnapshot;
@@ -242,9 +243,7 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
                         noQi && !onCd ? 'opacity-65' : ''
                       }`}
                     >
-                      <span className={`${idx === 3 ? 'text-xl' : 'text-lg'} leading-none text-[#ffe699]`}>
-                        {sk.icon}
-                      </span>
+                      <SkillIcon skill={sk} />
                       <span className="text-[9px] font-bold text-[#f4ead5] truncate max-w-[92%] mt-0.5">
                         {sk.short}
                       </span>

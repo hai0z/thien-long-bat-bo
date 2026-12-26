@@ -14,6 +14,7 @@ import {
   drawTopEffects,
 } from './vfxCanvas';
 import { type GpuVfxTextures, createGpuVfxTextures } from './vfxTextures';
+import { softenOverlappingEffects } from './techniques';
 import { drawBrazier, drawUnit, drawUnitOverhead } from './wuxiaRig';
 
 interface CanvasOverlay {
@@ -511,6 +512,12 @@ export class PixiRenderer implements RendererBridge {
       const vCtx = beginCamera2D(this.vfxOverlay);
       drawProjectiles(vCtx, world);
       drawTopEffects(vCtx, world);
+      if (world.projectiles.length || world.effects.length) {
+        if (world.player) softenOverlappingEffects(vCtx, world.player);
+        for (const unit of world.enemies) {
+          if (unit.isBoss || unit.isPvp) softenOverlappingEffects(vCtx, unit);
+        }
+      }
       vCtx.restore();
       this.vfxOverlay.source.update();
     }
@@ -549,7 +556,8 @@ export class PixiRenderer implements RendererBridge {
         const sp = this.worldToScreen(sw.wx, sw.wy, camX, camY, zoom);
         this.shockwaveFilter.center = { x: sp.x, y: sp.y };
         this.shockwaveFilter.time = sw.t;
-        this.shockwaveFilter.amplitude = sw.amplitude * (1 - (sw.t / sw.dur) * 0.45);
+        // Keep the silhouettes legible as the wave crosses the caster.
+        this.shockwaveFilter.amplitude = Math.min(sw.amplitude, 9) * (1 - (sw.t / sw.dur) * 0.45);
         this.shockwaveFilter.wavelength = sw.wavelength;
         this.shockwaveFilter.speed = sw.speed;
         this.shockwaveFilter.radius = sw.dur * sw.speed;

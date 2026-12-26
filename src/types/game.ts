@@ -261,6 +261,7 @@ export interface Unit {
   hitFlash: number;
   attackAnim: number;
   castPose: number;
+  castSkill?: SkillDef['key']; // Animation only during castPose.
   bossWindup: { t: number; dur: number; color: string; label?: string } | null;
   dead: boolean;
   seed: number;

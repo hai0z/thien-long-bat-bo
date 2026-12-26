@@ -763,6 +763,7 @@ export class PvpManager {
       hf: +u.hitFlash.toFixed(2),
       aa: +u.attackAnim.toFixed(2),
       cp: +u.castPose.toFixed(2),
+      pose: u.castPose > 0 ? u.castSkill : undefined,
       ds: u.dragonStacks || 0,
       is: u.iceStacks || 0,
       sc: u.shaolinCount || 0,
@@ -823,6 +824,7 @@ export class PvpManager {
       vx: Math.round(p.vx),
       vy: Math.round(p.vy),
       r: Math.round(p.radius || 12),
+      age: p.segs ? +p.t.toFixed(3) : undefined,
       c: p.color || '#ffe28a',
       h: p.hanzi || '',
       segs: p.segs ? p.segs.map((s) => [Math.round(s.x), Math.round(s.y)]) : null,
@@ -879,6 +881,7 @@ export class PvpManager {
     u.hitFlash = Number(s.hf);
     u.attackAnim = Number(s.aa);
     u.castPose = Number(s.cp);
+    u.castSkill = s.pose === 'Q' || s.pose === 'W' || s.pose === 'E' || s.pose === 'R' ? s.pose : undefined;
     u.dragonStacks = Number(s.ds);
     u.iceStacks = Number(s.is);
     u.shaolinCount = Number(s.sc);
@@ -907,7 +910,7 @@ export class PvpManager {
         dmg: 0,
         color: String(p.c),
         hanzi: String(p.h || ''),
-        t: 0.1,
+        t: typeof p.age === 'number' ? p.age : 0.1,
         life: 2,
         hitSet: new Set(),
         segs: Array.isArray(p.segs) ? (p.segs as number[][]).map((s) => ({ x: s[0], y: s[1] })) : null,

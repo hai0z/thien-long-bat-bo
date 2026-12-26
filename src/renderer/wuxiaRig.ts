@@ -1,786 +1,9 @@
 import { CHAMPIONS } from '../data/champions';
-import type { ArenaId, ChampionDef, ChampionId, Unit, Vec2, WorldState } from '../types/game';
+import type { ArenaId, ChampionId, Unit, Vec2, WorldState } from '../types/game';
 
-export interface RigPoseState {
-  time?: number;
-  seed?: number;
-  dir?: number;
-  moving?: boolean;
-  attackAnim?: number;
-  castPose?: number;
-  windup?: { t: number; dur: number; color: string; label?: string } | null;
-  mood?: string;
-  portrait?: boolean;
-  isHero?: boolean;
-  isBoss?: boolean;
-}
-
-/* ---- STUDIO 3/4 PERSPECTIVE CEL-SHADED WUXIA CHARACTER VECTOR RIG ---- */
-export function drawWuxiaRig(c: CanvasRenderingContext2D, def: ChampionDef, st: RigPoseState) {
-  const col = def.col;
-  const id = def.id;
-  const t = st.time || 0;
-  const dir = (st.dir ?? 1) >= 0 ? 1 : -1;
-  const stride = st.moving ? Math.sin(t * 15 + (st.seed || 0)) : 0;
-  const breathe = Math.sin(t * 3.4 + (st.seed || 0)) * 1.3;
-  const swing = (st.attackAnim || 0) > 0 ? Math.sin((st.attackAnim || 0) * Math.PI) : 0;
-  const cast = (st.castPose || 0) > 0 ? Math.min(1, (st.castPose || 0) * 3) : 0;
-  const wind = st.windup ? Math.min(1, st.windup.t / Math.max(0.1, st.windup.dur)) : 0;
-  const isPortrait = !!st.portrait;
-  const INK = '#140e0b';
-
-  c.save();
-  c.scale(dir, 1);
-
-  // 0. Back Halo / Dharma Wheel (Cưu Ma Trí & Vô Danh Thần Tăng)
-  if (id === 'cuu_ma_tri' || id === 'vo_danh_than_tang') {
-    c.save();
-    c.translate(-2, -40 + breathe * 0.5);
-    c.rotate(t * (id === 'cuu_ma_tri' ? 1.65 : 0.75) * dir);
-    c.globalCompositeOperation = 'lighter';
-    const wr = id === 'cuu_ma_tri' ? 28 : 26;
-    const haloG = c.createRadialGradient(0, 0, 4, 0, 0, wr * 1.25);
-    haloG.addColorStop(0, id === 'cuu_ma_tri' ? 'rgba(255,155,40,0.45)' : 'rgba(255,240,165,0.45)');
-    haloG.addColorStop(1, 'transparent');
-    c.fillStyle = haloG;
-    c.beginPath();
-    c.arc(0, 0, wr * 1.25, 0, Math.PI * 2);
-    c.fill();
-
-    c.strokeStyle = id === 'cuu_ma_tri' ? '#ffd262' : '#fff0a8';
-    c.lineWidth = 2.4;
-    c.beginPath();
-    c.arc(0, 0, wr, 0, Math.PI * 2);
-    c.stroke();
-    c.lineWidth = 1.3;
-    c.beginPath();
-    c.arc(0, 0, wr * 0.68, 0, Math.PI * 2);
-    c.stroke();
-    const spokes = id === 'cuu_ma_tri' ? 8 : 12;
-    for (let k = 0; k < spokes; k++) {
-      const a = (k / spokes) * Math.PI * 2;
-      c.beginPath();
-      c.moveTo(Math.cos(a) * 6, Math.sin(a) * 6);
-      c.lineTo(Math.cos(a) * wr, Math.sin(a) * wr);
-      c.stroke();
-      if (id === 'cuu_ma_tri') {
-        c.fillStyle = '#ff6b24';
-        c.beginPath();
-        c.arc(Math.cos(a) * wr, Math.sin(a) * wr, 2.8, 0, Math.PI * 2);
-        c.fill();
-      }
-    }
-    c.restore();
-  }
-
-  // 1. Flowing Back Cape / Cloak
-  const capeWave = Math.sin(t * 6.5 + (st.seed || 0)) * (st.moving ? 6 : 2.5);
-  if (id === 'tieu_phong' || id === 'mo_dung_phuc' || id === 'cuu_ma_tri' || id === 'doan_du') {
-    c.fillStyle =
-      id === 'tieu_phong'
-        ? '#6b2016'
-        : id === 'mo_dung_phuc'
-          ? '#182a4f'
-          : id === 'cuu_ma_tri'
-            ? '#7a120b'
-            : '#d8e7f5';
-    c.strokeStyle = INK;
-    c.lineWidth = 1.8;
-    c.beginPath();
-    c.moveTo(-7, -38 + breathe);
-    c.quadraticCurveTo(
-      -22 - Math.abs(stride) * 5,
-      -22 + capeWave * 0.4,
-      -20 - Math.abs(stride) * 7,
-      -4 + capeWave * 0.5
-    );
-    c.lineTo(-4, -8);
-    c.closePath();
-    c.fill();
-    c.stroke();
-  }
-
-  // 2. Animated Legs & Martial Boots
-  if (!isPortrait) {
-    const lLegX = -5 - stride * 7;
-    const rLegX = 5 + stride * 7;
-    const lLegY = -2 + Math.max(0, stride) * 3;
-    const rLegY = -2 + Math.max(0, -stride) * 3;
-    c.strokeStyle = INK;
-    c.lineWidth = 1.7;
-    c.fillStyle = '#1b1715';
-    c.beginPath();
-    c.roundRect(lLegX - 4, -17, 8, 15, 3);
-    c.fill();
-    c.stroke();
-    c.fillStyle = '#2b231e';
-    c.beginPath();
-    c.ellipse(lLegX + 2, lLegY, 7, 3.6, 0, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    c.fillStyle = '#1e1916';
-    c.beginPath();
-    c.roundRect(rLegX - 4, -17, 8, 15, 3);
-    c.fill();
-    c.stroke();
-    c.fillStyle = '#332922';
-    c.beginPath();
-    c.ellipse(rLegX + 2.5, rLegY, 7.5, 3.8, 0, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-  }
-
-  // 3. Layered Cel-Shaded Hanfu / Kasaya Skirt
-  const torsoLean = swing * 0.16 + (st.moving ? 0.08 : 0) - wind * 0.14;
-  c.save();
-  c.translate(0, -14 + breathe);
-  c.rotate(torsoLean);
-
-  if (!isPortrait) {
-    const skirtGrad = c.createLinearGradient(-15, -4, 15, 12);
-    skirtGrad.addColorStop(0, col.robe);
-    skirtGrad.addColorStop(0.55, col.inner);
-    skirtGrad.addColorStop(1, col.robe);
-    c.fillStyle = skirtGrad;
-    c.strokeStyle = INK;
-    c.lineWidth = 1.8;
-    c.beginPath();
-    c.moveTo(-11, -5);
-    c.lineTo(11, -5);
-    c.lineTo(16 + stride * 3, 12);
-    c.lineTo(2, 10);
-    c.lineTo(-16 - stride * 3, 12);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.strokeStyle = col.sash;
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(-14 - stride * 3, 10.5);
-    c.lineTo(2, 8.5);
-    c.lineTo(14 + stride * 3, 10.5);
-    c.stroke();
-  }
-
-  // 4. Back Arm
-  const lArmAng = -0.35 - swing * 0.65 - cast * 0.55 - wind * 0.7;
-  c.save();
-  c.translate(-10, -21);
-  c.rotate(lArmAng);
-  c.fillStyle = col.robe;
-  c.strokeStyle = INK;
-  c.lineWidth = 1.7;
-  c.beginPath();
-  c.moveTo(-4, -3);
-  c.lineTo(14, -2);
-  c.lineTo(12, 9);
-  c.lineTo(-5, 6);
-  c.closePath();
-  c.fill();
-  c.stroke();
-  c.fillStyle = col.skin;
-  c.beginPath();
-  c.arc(15, 2, 4.2, 0, Math.PI * 2);
-  c.fill();
-  c.stroke();
-
-  if (id === 'doan_du') {
-    c.fillStyle = '#e8f8f5';
-    c.strokeStyle = '#3dc9a8';
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.moveTo(15, 2);
-    c.arc(15, 2, 14, -1.1, 0.35);
-    c.closePath();
-    c.fill();
-    c.stroke();
-  } else if (id === 'dinh_xuan_thu') {
-    c.fillStyle = '#3be882';
-    c.strokeStyle = '#0f301e';
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.moveTo(15, 2);
-    c.arc(15, 2, 16, -1.2, 0.4);
-    c.closePath();
-    c.fill();
-    c.stroke();
-  } else if (id === 'doan_dien_khanh') {
-    c.strokeStyle = '#9aa3ad';
-    c.lineWidth = 3.2;
-    c.beginPath();
-    c.moveTo(15, -6);
-    c.lineTo(19, 26);
-    c.stroke();
-  } else if (id === 'hu_truc') {
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    const ig = c.createRadialGradient(17, 2, 1, 17, 2, 10);
-    ig.addColorStop(0, '#fff');
-    ig.addColorStop(0.5, '#4ee6ff');
-    ig.addColorStop(1, 'transparent');
-    c.fillStyle = ig;
-    c.beginPath();
-    c.arc(17, 2, 10, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-  }
-  c.restore();
-
-  // 5. Sculpted Upper Torso & Lapels
-  const shW = id === 'tieu_phong' || id === 'cuu_ma_tri' ? 16 : id === 'mo_dung_phuc' ? 14.5 : 13;
-  const torsoG = c.createLinearGradient(-shW, -28, shW, 0);
-  torsoG.addColorStop(0, col.robe);
-  torsoG.addColorStop(0.45, col.inner);
-  torsoG.addColorStop(1, col.robe);
-  c.fillStyle = torsoG;
-  c.strokeStyle = INK;
-  c.lineWidth = 1.9;
-  c.beginPath();
-  c.moveTo(-shW, -24);
-  c.quadraticCurveTo(0, -29, shW, -24);
-  c.lineTo(shW - 3.5, -3);
-  c.lineTo(-shW + 3.5, -3);
-  c.closePath();
-  c.fill();
-  c.stroke();
-
-  c.strokeStyle = col.sash;
-  c.lineWidth = 2.6;
-  c.beginPath();
-  c.moveTo(-6, -26);
-  c.lineTo(4, -10);
-  c.moveTo(7, -26);
-  c.lineTo(-2, -13);
-  c.stroke();
-
-  c.fillStyle = col.sash;
-  c.strokeStyle = INK;
-  c.lineWidth = 1.5;
-  c.beginPath();
-  c.roundRect(-shW + 2.5, -8, (shW - 2.5) * 2, 6, 2);
-  c.fill();
-  c.stroke();
-  c.fillStyle = col.glow;
-  c.beginPath();
-  c.arc(2, -5, 3, 0, Math.PI * 2);
-  c.fill();
-
-  if (id === 'tieu_phong') {
-    c.fillStyle = '#856548';
-    c.strokeStyle = INK;
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.ellipse(-11, -24, 7.5, 5.5, -0.25, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    c.beginPath();
-    c.ellipse(11, -24, 7.5, 5.5, 0.25, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    c.fillStyle = '#d99838';
-    c.beginPath();
-    c.arc(-11, -2, 4.2, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    c.beginPath();
-    c.arc(-11, -6.8, 2.7, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-  } else if (id === 'hu_truc') {
-    for (let b = 0; b < 7; b++) {
-      const bx = -8 + b * 2.7;
-      const by = -22 + Math.sin((b / 6) * Math.PI) * 10;
-      c.fillStyle = b % 2 === 0 ? '#d98f32' : '#7a4518';
-      c.strokeStyle = INK;
-      c.lineWidth = 0.9;
-      c.beginPath();
-      c.arc(bx, by, 2.3, 0, Math.PI * 2);
-      c.fill();
-      c.stroke();
-    }
-  } else if (id === 'cuu_ma_tri') {
-    c.fillStyle = '#d99b26';
-    c.strokeStyle = INK;
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.moveTo(-15, -25);
-    c.lineTo(13, -11);
-    c.lineTo(11, -5);
-    c.lineTo(-15, -18);
-    c.closePath();
-    c.fill();
-    c.stroke();
-  } else if (id === 'mo_dung_phuc') {
-    c.fillStyle = '#b9cef2';
-    c.strokeStyle = INK;
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.ellipse(-12, -23, 6.5, 4.5, -0.3, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-    c.beginPath();
-    c.ellipse(12, -23, 6.5, 4.5, 0.3, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-  } else if (id === 'vo_danh_than_tang') {
-    c.fillStyle = '#7d7362';
-    c.strokeStyle = '#3b352d';
-    c.lineWidth = 1.1;
-    c.fillRect(-8, -19, 6, 7);
-    c.strokeRect(-8, -19, 6, 7);
-  }
-
-  // 6. Head, Face, Eyes & Headgear
-  c.save();
-  c.translate(1, -36);
-  c.fillStyle = col.skin;
-  c.fillRect(-3.5, 5, 7, 7);
-
-  if (col.hair !== 'bald' && col.hair !== 'bald_white') {
-    c.fillStyle = col.hair === 'crown' ? '#1c1412' : col.hair;
-    c.strokeStyle = INK;
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.arc(-2, -1, 12.2, Math.PI * 0.45, Math.PI * 1.72);
-    c.lineTo(-12, 13 + capeWave * 0.25);
-    c.lineTo(-3, 9);
-    c.closePath();
-    c.fill();
-    c.stroke();
-  }
-
-  const skinG = c.createRadialGradient(2, -3, 2, 0, 0, 13);
-  skinG.addColorStop(0, '#ffe8d2');
-  skinG.addColorStop(0.75, col.skin);
-  skinG.addColorStop(1, '#c49674');
-  c.fillStyle = skinG;
-  c.strokeStyle = INK;
-  c.lineWidth = 1.7;
-  c.beginPath();
-  c.moveTo(-9, -6);
-  c.quadraticCurveTo(-10, 5, -1, 10.5);
-  c.quadraticCurveTo(9, 9.5, 10.5, 1);
-  c.quadraticCurveTo(11, -10, 0, -11.5);
-  c.quadraticCurveTo(-9, -11, -9, -6);
-  c.closePath();
-  c.fill();
-  c.stroke();
-
-  const fierce =
-    swing > 0.1 ||
-    wind > 0.05 ||
-    st.mood === 'fierce' ||
-    id === 'tieu_phong' ||
-    id === 'cuu_ma_tri' ||
-    id === 'doan_dien_khanh';
-  c.strokeStyle = col.hair === 'bald_white' || id === 'dinh_xuan_thu' ? '#f2f6fa' : '#1a120e';
-  c.lineWidth = id === 'tieu_phong' || id === 'vo_danh_than_tang' ? 2.4 : 1.8;
-  c.lineCap = 'round';
-  c.beginPath();
-  if (id === 'vo_danh_than_tang') {
-    c.moveTo(-4, -3.5);
-    c.quadraticCurveTo(-9, -2, -13, 3);
-    c.moveTo(4, -3.5);
-    c.quadraticCurveTo(10, -2, 14, 2);
-  } else {
-    c.moveTo(-4.5, fierce ? -4.2 : -3.5);
-    c.lineTo(0.2, fierce ? -2.4 : -3.8);
-    c.moveTo(3.2, fierce ? -2.4 : -3.8);
-    c.lineTo(8.5, fierce ? -4.4 : -3.4);
-  }
-  c.stroke();
-
-  const eyeGlow = wind > 0.1 || cast > 0.1;
-  c.fillStyle = '#ffffff';
-  c.beginPath();
-  c.ellipse(-1.8, -0.5, 2.4, 1.7, 0, 0, Math.PI * 2);
-  c.fill();
-  c.beginPath();
-  c.ellipse(5.8, -0.5, 2.4, 1.7, 0, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = eyeGlow ? col.glow : id === 'cuu_ma_tri' ? '#c93818' : '#181414';
-  c.beginPath();
-  c.arc(-1.2, -0.5, 1.45, 0, Math.PI * 2);
-  c.fill();
-  c.beginPath();
-  c.arc(6.2, -0.5, 1.45, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = '#ffffff';
-  c.beginPath();
-  c.arc(-1.7, -1.1, 0.55, 0, Math.PI * 2);
-  c.fill();
-  c.beginPath();
-  c.arc(5.7, -1.1, 0.55, 0, Math.PI * 2);
-  c.fill();
-
-  c.strokeStyle = '#8a5d42';
-  c.lineWidth = 1.1;
-  c.beginPath();
-  c.moveTo(3, 1.2);
-  c.lineTo(3.8, 3.2);
-  c.stroke();
-  c.strokeStyle = '#6e3d2c';
-  c.lineWidth = 1.3;
-  c.beginPath();
-  if (fierce && id !== 'vo_danh_than_tang') {
-    c.moveTo(0.5, 6);
-    c.lineTo(5.5, 5.5);
-  } else {
-    c.moveTo(0.5, 5.5);
-    c.quadraticCurveTo(3, 7, 5.5, 5.3);
-  }
-  c.stroke();
-
-  if (id === 'dinh_xuan_thu' || id === 'vo_danh_than_tang') {
-    c.fillStyle = '#eef3f7';
-    c.strokeStyle = '#8b96a3';
-    c.lineWidth = 1.1;
-    c.beginPath();
-    c.moveTo(-4, 6);
-    c.quadraticCurveTo(3, 22, 8, 6);
-    c.quadraticCurveTo(2, 11, -4, 6);
-    c.fill();
-    c.stroke();
-  } else if (id === 'tieu_phong') {
-    c.strokeStyle = 'rgba(30,22,18,0.45)';
-    c.lineWidth = 1.2;
-    c.beginPath();
-    c.arc(2, 7.5, 4.5, 0.2, Math.PI - 0.2);
-    c.stroke();
-  } else if (id === 'doan_dien_khanh') {
-    c.strokeStyle = '#8f251b';
-    c.lineWidth = 1.4;
-    c.beginPath();
-    c.moveTo(4.5, -5);
-    c.lineTo(7.5, 5.5);
-    c.stroke();
-  }
-
-  if (col.hair === 'iron_mask') {
-    // DU THẢN CHI (Thiết Đầu Nhân): Wild Dark Back Hair + Riveted Dark Iron Helmet-Mask + Glowing Jade-Cyan Eyes!
-    c.fillStyle = '#151820';
-    c.strokeStyle = INK;
-    c.lineWidth = 1.5;
-    c.beginPath();
-    c.moveTo(-8, -8);
-    c.lineTo(-17, -11);
-    c.lineTo(-13, -3);
-    c.lineTo(-19, 3);
-    c.lineTo(-10, 6);
-    c.closePath();
-    c.fill();
-    c.stroke();
-
-    // Metallic Iron Helmet-Mask Shell (3D Shaded Gunmetal Gradient)
-    const mg = c.createLinearGradient(-10, -14, 12, 10);
-    mg.addColorStop(0, '#5a6675');
-    mg.addColorStop(0.45, '#343c47');
-    mg.addColorStop(1, '#181c22');
-    c.fillStyle = mg;
-    c.strokeStyle = INK;
-    c.lineWidth = 1.8;
-    c.beginPath();
-    c.roundRect(-11.5, -13.5, 23, 24.5, [10, 10, 7, 7]);
-    c.fill();
-    c.stroke();
-
-    // Forged Center Ridge + Iron Brow Band + Rivets
-    c.strokeStyle = '#7e8c9e';
-    c.lineWidth = 1.3;
-    c.beginPath();
-    c.moveTo(1.5, -13);
-    c.lineTo(1.5, 10);
-    c.stroke();
-    c.fillStyle = '#202630';
-    c.fillRect(-10.5, -4, 21, 5.2);
-    // Brass Rivets on Mask
-    c.fillStyle = '#c9a664';
-    [
-      [-8, -9],
-      [9, -9],
-      [-7.5, 6.5],
-      [8.5, 6.5],
-    ].forEach(([rx, ry]) => {
-      c.beginPath();
-      c.arc(rx, ry, 1.35, 0, Math.PI * 2);
-      c.fill();
-    });
-
-    // Eerie Glowing Ice-Silkworm Jade-Cyan Eyes Peering Through Visor Slit
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    c.fillStyle = '#6effdf';
-    c.beginPath();
-    c.ellipse(-2.2, -1.4, 3.0, 1.45, -0.1, 0, Math.PI * 2);
-    c.fill();
-    c.beginPath();
-    c.ellipse(6.2, -1.4, 3.0, 1.45, 0.1, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = '#ffffff';
-    c.beginPath();
-    c.arc(-1.8, -1.4, 1.0, 0, Math.PI * 2);
-    c.arc(6.5, -1.4, 1.0, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-
-    // Breathing Grille Slits on Lower Iron Mask
-    c.strokeStyle = '#0e1116';
-    c.lineWidth = 1.3;
-    for (let g = -2; g <= 2; g++) {
-      c.beginPath();
-      c.moveTo(1.5 + g * 2.4, 4.2);
-      c.lineTo(1.5 + g * 2.4, 8.2);
-      c.stroke();
-    }
-  } else if (col.hair === 'bald' || col.hair === 'bald_white') {
-    c.fillStyle = '#e8b33c';
-    for (let r = 0; r < 2; r++) {
-      for (let k = -1; k <= 1; k++) {
-        c.beginPath();
-        c.arc(1.5 + k * 2.7, -8.5 + r * 2.3, 0.9, 0, Math.PI * 2);
-        c.fill();
-      }
-    }
-  } else if (col.hair === 'crown') {
-    c.fillStyle = '#e8ad2c';
-    c.strokeStyle = INK;
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.moveTo(-11, -5);
-    c.lineTo(-10, -14);
-    c.lineTo(-5, -10);
-    c.lineTo(0, -18);
-    c.lineTo(5, -10);
-    c.lineTo(10, -14);
-    c.lineTo(11, -5);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.fillStyle = '#e02418';
-    c.strokeStyle = '#fff0a8';
-    c.lineWidth = 1.2;
-    c.beginPath();
-    c.arc(0, -10.5, 3.3, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-  } else {
-    c.fillStyle = col.hair;
-    c.strokeStyle = INK;
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.arc(0, -3.5, 11.4, Math.PI * 0.98, Math.PI * 2.08);
-    c.lineTo(10, -4);
-    c.lineTo(6, -7.5);
-    c.lineTo(2, -4.5);
-    c.lineTo(-4, -7.5);
-    c.lineTo(-9, -3);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.beginPath();
-    c.ellipse(-2, -15, 5.2, 4.4, -0.15, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
-
-    if (id === 'tieu_phong') {
-      c.fillStyle = '#cf2a1d';
-      c.strokeStyle = INK;
-      c.lineWidth = 1.2;
-      c.beginPath();
-      c.roundRect(-10.5, -9, 21.5, 3.6, 1.5);
-      c.fill();
-      c.stroke();
-      c.strokeStyle = '#e03526';
-      c.lineWidth = 2.6;
-      c.beginPath();
-      c.moveTo(-10, -7.2);
-      c.quadraticCurveTo(-18, -5 + capeWave * 0.4, -22, 1 + capeWave * 0.5);
-      c.stroke();
-    } else if (id === 'doan_du') {
-      c.strokeStyle = '#5cf2cf';
-      c.lineWidth = 2.4;
-      c.beginPath();
-      c.moveTo(-9, -15);
-      c.lineTo(6, -15);
-      c.stroke();
-      c.fillStyle = '#b8ffef';
-      c.beginPath();
-      c.arc(-9, -15, 2.2, 0, Math.PI * 2);
-      c.fill();
-    } else if (id === 'mo_dung_phuc') {
-      // Noble Royal Silver-Gold Hairpin Crown (Ngọc Quan Cô Tô)
-      c.fillStyle = '#dbe8ff';
-      c.strokeStyle = INK;
-      c.lineWidth = 1.3;
-      c.beginPath();
-      c.roundRect(-6.8, -19, 9.6, 6.8, 2);
-      c.fill();
-      c.stroke();
-      c.fillStyle = '#f0c464';
-      c.beginPath();
-      c.arc(-2, -15.6, 2.0, 0, Math.PI * 2);
-      c.fill();
-    } else if (id === 'tuhien_kiem' || id === 'yen_kiemkhach') {
-      c.fillStyle = id === 'tuhien_kiem' ? '#b08b54' : '#3a4c6e';
-      c.strokeStyle = INK;
-      c.lineWidth = 1.6;
-      c.beginPath();
-      c.moveTo(-18, -7);
-      c.lineTo(0, -18);
-      c.lineTo(18, -7);
-      c.closePath();
-      c.fill();
-      c.stroke();
-    }
-  }
-  c.restore();
-
-  // 7. Front Arm & Signature Weapons
-  const rArmAng = 0.25 - swing * 1.45 - cast * 0.85 - wind * 0.9;
-  c.save();
-  c.translate(9, -20);
-  c.rotate(rArmAng);
-  c.fillStyle = col.robe;
-  c.strokeStyle = INK;
-  c.lineWidth = 1.7;
-  c.beginPath();
-  c.moveTo(-4, -3.5);
-  c.lineTo(15, -2.5);
-  c.lineTo(14, 7.5);
-  c.lineTo(-4, 5.5);
-  c.closePath();
-  c.fill();
-  c.stroke();
-  c.fillStyle = col.sash;
-  c.fillRect(10, -2.5, 4.5, 9.5);
-  c.fillStyle = id === 'du_than_chi' ? '#3a424d' : col.skin;
-  c.beginPath();
-  c.arc(17, 2, 4.4, 0, Math.PI * 2);
-  c.fill();
-  c.stroke();
-
-  if (id === 'mo_dung_phuc' || id === 'tuhien_kiem' || id === 'yen_kiemkhach') {
-    c.save();
-    c.translate(17, 2);
-    c.rotate(-0.55 + swing * 0.9);
-    if (id === 'mo_dung_phuc') {
-      c.save();
-      c.globalCompositeOperation = 'lighter';
-      const sg = c.createLinearGradient(0, 0, 38, 0);
-      sg.addColorStop(0, 'rgba(142,168,255,0.5)');
-      sg.addColorStop(1, 'rgba(228,238,255,0.85)');
-      c.strokeStyle = sg;
-      c.lineWidth = 7;
-      c.beginPath();
-      c.moveTo(2, 0);
-      c.lineTo(36, 0);
-      c.stroke();
-      c.restore();
-    }
-    c.fillStyle = '#e8f4ff';
-    c.strokeStyle = '#334d75';
-    c.lineWidth = 1.4;
-    c.beginPath();
-    c.moveTo(0, -2.5);
-    c.lineTo(36, 0);
-    c.lineTo(0, 2.5);
-    c.closePath();
-    c.fill();
-    c.stroke();
-    c.strokeStyle = '#ffffff';
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(2, 0);
-    c.lineTo(32, 0);
-    c.stroke();
-    c.fillStyle = '#f0c464';
-    c.strokeStyle = INK;
-    c.lineWidth = 1.2;
-    c.fillRect(-3, -6.5, 4.5, 13);
-    c.strokeRect(-3, -6.5, 4.5, 13);
-    c.restore();
-  } else if (id === 'du_than_chi') {
-    // Swirling Băng Tằm Hàn Độc Toxic-Frost Palm Aura + Orbiting Ice Crystal!
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    const r = 15 + swing * 7 + wind * 9;
-    const vg = c.createRadialGradient(20, 2, 2, 20, 2, r);
-    vg.addColorStop(0, '#ffffff');
-    vg.addColorStop(0.38, '#5cf7d2');
-    vg.addColorStop(0.75, 'rgba(40, 215, 130, 0.55)');
-    vg.addColorStop(1, 'transparent');
-    c.fillStyle = vg;
-    c.beginPath();
-    c.arc(20, 2, r, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#b4ffec';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.arc(20, 2, 10.5, t * 6, t * 6 + 2.4);
-    c.stroke();
-    c.restore();
-  } else if (id === 'vo_danh_than_tang') {
-    c.strokeStyle = '#8f693e';
-    c.lineWidth = 3.4;
-    c.beginPath();
-    c.moveTo(12, -16);
-    c.lineTo(24, 24);
-    c.stroke();
-    c.fillStyle = '#d9b568';
-    c.strokeStyle = INK;
-    c.lineWidth = 1.3;
-    c.beginPath();
-    c.moveTo(21, 18);
-    c.lineTo(31, 30);
-    c.lineTo(15, 30);
-    c.closePath();
-    c.fill();
-    c.stroke();
-  } else if (id === 'doan_dien_khanh') {
-    c.strokeStyle = '#b8c0c8';
-    c.lineWidth = 3.6;
-    c.beginPath();
-    c.moveTo(15, -6);
-    c.lineTo(24, 26);
-    c.stroke();
-  } else if (id === 'cuu_ma_tri') {
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    const fg = c.createRadialGradient(20, 2, 2, 20, 2, 16 + wind * 10);
-    fg.addColorStop(0, '#fff9d6');
-    fg.addColorStop(0.45, '#ff6e24');
-    fg.addColorStop(1, 'transparent');
-    c.fillStyle = fg;
-    c.beginPath();
-    c.arc(20, 2, 16 + wind * 10, 0, Math.PI * 2);
-    c.fill();
-    c.strokeStyle = '#ffae38';
-    c.lineWidth = 3;
-    c.beginPath();
-    c.arc(16, 2, 14, -1.1, 0.9);
-    c.stroke();
-    c.restore();
-  } else {
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    const qCol = id === 'hu_truc' ? '#ff7438' : col.aura;
-    const qr = (st.isHero || st.isBoss ? 12 : 7) + swing * 6 + wind * 8;
-    const qg = c.createRadialGradient(19, 2, 1, 19, 2, qr);
-    qg.addColorStop(0, '#ffffff');
-    qg.addColorStop(0.45, qCol);
-    qg.addColorStop(1, 'transparent');
-    c.fillStyle = qg;
-    c.beginPath();
-    c.arc(19, 2, qr, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-  }
-  c.restore();
-
-  c.restore();
-  c.restore();
-}
-
+import { technique } from './techniques';
+import { drawWuxiaRig } from './martialSprite';
+export { drawWuxiaRig, type RigPoseState } from './martialSprite';
 /* ---- HIGH-RES BUST PORTRAIT RENDERER (VN CUTSCENES, HUD, BANTER, PVP) ---- */
 export function drawPortrait(canvasEl: HTMLCanvasElement | null, charId: ChampionId, mood = 'heroic') {
   if (!canvasEl) return;
@@ -800,21 +23,13 @@ export function drawPortrait(canvasEl: HTMLCanvasElement | null, charId: Champio
 
   const dir = mood === 'right' ? -1 : 1;
   pc.save();
-  if (w >= 160) {
-    const s = Math.min((h * 0.88) / 72, (w * 0.86) / 86);
-    const tx = w * 0.5 - dir * 4 * s;
-    const ty = h * 0.08 + 58 * s;
-    pc.translate(tx, ty);
-    pc.scale(s, s);
-  } else {
-    const s = (h * 0.9) / 62;
-    const tx = w * 0.5 - dir * 1.8 * s;
-    const ty = h * 0.09 + 56 * s;
-    pc.translate(tx, ty);
-    pc.scale(s, s);
-  }
+  // Frame the face in HUD icons and include the weapon shoulder in dialogue.
+  const inset = w < 160;
+  const s = Math.min(w / (inset ? 39 : 59), h / (inset ? 39 : 59));
+  pc.translate(w * 0.5 - dir * 2 * s, h * 0.5 + (inset ? 63 : 55) * s);
+  pc.scale(s, s);
   drawWuxiaRig(pc, def, {
-    time: performance.now() * 0.001,
+    time: 0.5,
     dir,
     moving: false,
     attackAnim: mood === 'fierce' ? 0.22 : 0,
@@ -1026,13 +241,13 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     for (let i = 0; i < u.ribbon.length - 1; i++) {
       const n1 = u.ribbon[i];
       const n2 = u.ribbon[i + 1];
-      const w = (1 - i / u.ribbon.length) * 10 * scale + 2.5;
-      ctx.strokeStyle = i % 2 === 0 ? col.sash : col.inner;
+      const w = (1 - i / u.ribbon.length) * 5 * scale + 1;
+      ctx.strokeStyle = col.inner;
       ctx.globalAlpha = 0.78 * (1 - i / (u.ribbon.length + 1));
       ctx.lineWidth = w;
       ctx.beginPath();
-      ctx.moveTo(n1.x - u.x, n1.y - u.y - z - 24 * scale);
-      ctx.lineTo(n2.x - u.x, n2.y - u.y - z - 22 * scale);
+      ctx.moveTo(n1.x - u.x, n1.y - u.y - z - 30 * scale);
+      ctx.lineTo(n2.x - u.x, n2.y - u.y - z - 30 * scale);
       ctx.stroke();
     }
     ctx.restore();
@@ -1069,12 +284,17 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
   // Render Cel-Shaded Vector Hero
   ctx.save();
   ctx.scale(scale, scale);
+  technique(ctx, u);
   drawWuxiaRig(ctx, u.def, {
     time: world.time,
     seed: u.seed,
     dir: Math.cos(u.facing) >= 0 ? 1 : -1,
     moving: u.moving,
     attackAnim: u.attackAnim,
+    skill: u.castPose > 0 ? u.castSkill : undefined,
+    dashing: u.dashT > 0,
+    airborne: u.jumpZ > 0,
+    flinch: Math.min(1, u.hitFlash * 7),
     castPose: u.castPose,
     windup: u.bossWindup,
     isHero: u.team === 'player' || u.isPvp,
@@ -1094,7 +314,7 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.75, u.hitFlash * 4)})`;
     ctx.beginPath();
-    ctx.ellipse(0, -26, 20, 32, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -33, 20, 35, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -1102,7 +322,7 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
   // Active Parry / Reflect / Shield Bubble
   if (u.parryTimer > 0) {
     ctx.save();
-    ctx.translate(0, -28 * scale);
+    ctx.translate(0, -35 * scale);
     ctx.rotate(world.time * 9);
     ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = '#fff0a6';
@@ -1120,10 +340,10 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     ctx.restore();
   } else if (u.reflectTimer > 0 || u.shield > 0) {
     ctx.save();
-    ctx.translate(0, -28 * scale);
+    ctx.translate(0, -35 * scale);
     ctx.globalCompositeOperation = 'lighter';
     const isReflect = u.reflectTimer > 0;
-    const r = 36 * scale;
+    const r = 43 * scale;
     const g = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r);
     g.addColorStop(0, 'transparent');
     g.addColorStop(0.85, isReflect ? 'rgba(92,250,205,0.48)' : 'rgba(255,232,148,0.28)');
@@ -1141,15 +361,15 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
   // Frozen Ice Crystal Encasement
   if (u.freezeTimer > 0) {
     ctx.save();
-    ctx.translate(0, -24 * scale);
+    ctx.translate(0, -32 * scale);
     ctx.fillStyle = 'rgba(120, 236, 255, 0.42)';
     ctx.strokeStyle = '#dffbff';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(0, -34 * scale);
+    ctx.moveTo(0, -45 * scale);
     ctx.lineTo(24 * scale, -10 * scale);
-    ctx.lineTo(18 * scale, 26 * scale);
-    ctx.lineTo(-18 * scale, 26 * scale);
+    ctx.lineTo(18 * scale, 34 * scale);
+    ctx.lineTo(-18 * scale, 34 * scale);
     ctx.lineTo(-24 * scale, -10 * scale);
     ctx.closePath();
     ctx.fill();
@@ -1167,7 +387,7 @@ export function drawUnitOverhead(ctx: CanvasRenderingContext2D, u: Unit, world: 
   const bw = u.isBoss ? 96 : u.team === 'player' || u.isPvp ? 78 : 56;
   const bh = u.team === 'player' || u.isPvp ? 8 : u.isBoss ? 9 : 6;
   const bx = u.x - bw * 0.5;
-  const by = u.y - z - 68 * scale - bh;
+  const by = u.y - z - (u.def.isMob ? 77 : 88) * scale - bh;
 
   ctx.save();
   if (u.team === 'player' || u.isBoss || u.isPvp) {

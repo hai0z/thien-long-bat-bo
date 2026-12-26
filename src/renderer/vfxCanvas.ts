@@ -1,3 +1,4 @@
+import { dragonHead, impact, wake } from './techniques';
 import { CHAMPIONS, SHAOLIN_72 } from '../data/champions';
 import type { Projectile, Telegraph, VisualEffect, WorldState } from '../types/game';
 import { drawWuxiaRig } from './wuxiaRig';
@@ -920,6 +921,13 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
   for (let i = 0; i < world.projectiles.length; i++) {
     const p = world.projectiles[i];
     ctx.save();
+    // Keep a ground marker at the collision point while drawing at wrist height.
+    ctx.fillStyle = 'rgba(7,12,24,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, p.radius * 0.85, p.radius * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(0, -35);
+    wake(ctx, p, world.time);
 
     if (p.kind === 'dragon_q' || p.kind === 'dragon_ult') {
       drawArticulatedDragon(ctx, p, world);
@@ -1201,7 +1209,8 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
       }
       ctx.restore();
 
-      ctx.rotate(world.time * 13.5 + (p.seed || 0));
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.rotate(world.time * 9 + (p.seed || 0));
       for (let k = 0; k < 6; k++) {
         ctx.rotate(Math.PI / 3);
         ctx.fillStyle = '#e2fdff';
@@ -1211,7 +1220,7 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
         ctx.lineTo(0, 0);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = '#38d2ff';
+        ctx.fillStyle = '#2088bd';
         ctx.beginPath();
         ctx.moveTo(0, -22);
         ctx.lineTo(4.2, -7);
@@ -1459,8 +1468,9 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
       ctx.arc(0, 0, 34, 0, Math.PI * 2);
       ctx.fill();
 
-      // Sculpted Băng Tằm Frost-Spirit Head + Crystalline Fangs & Whiskers
-      ctx.fillStyle = '#e6fffb';
+      // Preserve contrast at the head even where multiple additive trails overlap.
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#207c80';
       ctx.strokeStyle = '#3cf0be';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1484,10 +1494,18 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
         ctx.fill();
       });
 
-      // Glowing Toxic Emerald Eyes
-      ctx.fillStyle = '#0f3d2e';
+      ctx.strokeStyle = '#a6fffc';
+      ctx.lineWidth = 1.3;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(16, side * 3);
+        ctx.bezierCurveTo(13, side * 19, -3, side * 7, -22, side * (18 + Math.sin(world.time * 17) * 4));
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#b2ff4d';
       ctx.beginPath();
       ctx.arc(7, -4, 2.5, 0, Math.PI * 2);
+      ctx.moveTo(9.5, 4);
       ctx.arc(7, 4, 2.5, 0, Math.PI * 2);
       ctx.fill();
     } else {
@@ -1549,10 +1567,13 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
 }
 
 export function drawArticulatedDragon(ctx: CanvasRenderingContext2D, p: Projectile, world: WorldState) {
-  const segs = p.segs || [];
-  if (segs.length < 2) return;
   const isUlt = p.kind === 'dragon_ult';
-  const baseR = isUlt ? 25 : 16;
+  // Reveal the tail behind the travelling head instead of spawning it across the caster.
+  const gap = isUlt ? 14 : 11;
+  const count = Math.max(2, 1 + Math.floor((p.t * Math.hypot(p.vx, p.vy) - 20) / gap));
+  const segs = p.segs?.slice(0, count);
+  if (!segs || segs.length < 2) return;
+  const baseR = isUlt ? 19 : 15;
   const seed = p.seed || 0;
 
   ctx.save();
@@ -1580,14 +1601,14 @@ export function drawArticulatedDragon(ctx: CanvasRenderingContext2D, p: Projecti
 
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = isUlt ? 'rgba(255, 72, 16, 0.52)' : 'rgba(255, 126, 26, 0.44)';
-  ctx.lineWidth = baseR * 3.1;
+  ctx.strokeStyle = isUlt ? 'rgba(255, 72, 16, 0.28)' : 'rgba(255, 126, 26, 0.44)';
+  ctx.lineWidth = baseR * 2.15;
   ctx.beginPath();
   ctx.moveTo(segs[0].x, segs[0].y);
   for (let i = 1; i < segs.length; i++) ctx.lineTo(segs[i].x, segs[i].y);
   ctx.stroke();
 
-  ctx.strokeStyle = isUlt ? 'rgba(255, 198, 62, 0.58)' : 'rgba(255, 212, 84, 0.50)';
+  ctx.strokeStyle = isUlt ? 'rgba(255, 198, 62, 0.32)' : 'rgba(255, 212, 84, 0.50)';
   ctx.lineWidth = baseR * 1.75;
   ctx.stroke();
 
@@ -1662,7 +1683,8 @@ export function drawArticulatedDragon(ctx: CanvasRenderingContext2D, p: Projecti
       });
     }
 
-    ctx.fillStyle = i % 2 === 0 ? '#ffd852' : '#ff7f1e';
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = i % 2 === 0 ? '#ef8b1e' : '#b94716';
     ctx.strokeStyle = '#fff7cc';
     ctx.lineWidth = 1.3;
     ctx.beginPath();
@@ -1695,7 +1717,7 @@ export function drawArticulatedDragon(ctx: CanvasRenderingContext2D, p: Projecti
   const hang = Math.atan2(h.y - neck.y, h.x - neck.x);
   ctx.translate(h.x, h.y);
   ctx.rotate(hang);
-  const hs = isUlt ? 1.56 : 1.1;
+  const hs = (isUlt ? 1.21 : 1.1) * Math.min(1, 0.55 + p.t * 3.5);
   ctx.scale(hs, hs);
 
   const breathL = 48 + Math.sin(world.time * 34 + seed) * 10;
@@ -1714,108 +1736,9 @@ export function drawArticulatedDragon(ctx: CanvasRenderingContext2D, p: Projecti
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = '#ff6b1a';
-  ctx.strokeStyle = '#ffdf78';
-  ctx.lineWidth = 1.4;
-  for (let m = -3; m <= 3; m++) {
-    if (m === 0) continue;
-    const ma = m * 0.34;
-    const ml = 22 + Math.abs(m) * 4;
-    ctx.beginPath();
-    ctx.moveTo(-8, m * 4);
-    ctx.lineTo(-8 - Math.cos(ma) * ml, m * 5 + Math.sin(ma) * ml);
-    ctx.lineTo(-14, m * 2.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  ctx.strokeStyle = '#fff7cc';
-  ctx.lineWidth = 3.6;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-6, -11);
-  ctx.lineTo(-28, -28);
-  ctx.moveTo(-16, -19);
-  ctx.lineTo(-18, -33);
-  ctx.moveTo(-22, -23);
-  ctx.lineTo(-34, -24);
-  ctx.moveTo(-6, 11);
-  ctx.lineTo(-28, 28);
-  ctx.moveTo(-16, 19);
-  ctx.lineTo(-18, 33);
-  ctx.moveTo(-22, 23);
-  ctx.lineTo(-34, 24);
-  ctx.stroke();
-
-  const wWave = Math.sin(world.time * 24 + seed) * 9;
-  ctx.strokeStyle = '#ffe585';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(18, -9);
-  ctx.bezierCurveTo(10, -28, -8, -32 + wWave, -30, -24 - wWave * 0.6);
-  ctx.moveTo(18, 9);
-  ctx.bezierCurveTo(10, 28, -8, 32 - wWave, -30, 24 + wWave * 0.6);
-  ctx.stroke();
-
-  const hg = ctx.createLinearGradient(-20, 0, 34, 0);
-  hg.addColorStop(0, '#ff8e20');
-  hg.addColorStop(0.55, '#ffd852');
-  hg.addColorStop(1, '#fff5bd');
-  ctx.fillStyle = hg;
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 1.9;
-  ctx.beginPath();
-  ctx.moveTo(33, 0);
-  ctx.lineTo(24, -11);
-  ctx.lineTo(9, -18);
-  ctx.lineTo(-14, -16);
-  ctx.lineTo(-22, 0);
-  ctx.lineTo(-14, 16);
-  ctx.lineTo(9, 18);
-  ctx.lineTo(24, 11);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  [-1, 1].forEach((side) => {
-    ctx.beginPath();
-    ctx.moveTo(22, side * 9);
-    ctx.lineTo(29, side * 12);
-    ctx.lineTo(25, side * 5);
-    ctx.closePath();
-    ctx.fill();
-  });
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(6, -8.5, 6.2, 2.8, -0.36, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(6, 8.5, 6.2, 2.8, 0.36, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#ff4b1a';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-2, -13);
-  ctx.lineTo(13, -8);
-  ctx.moveTo(-2, 13);
-  ctx.lineTo(13, 8);
-  ctx.stroke();
-
-  const pg = ctx.createRadialGradient(24, 0, 1, 24, 0, 12);
-  pg.addColorStop(0, '#ffffff');
-  pg.addColorStop(0.5, '#fff5a6');
-  pg.addColorStop(1, 'transparent');
-  ctx.fillStyle = pg;
-  ctx.beginPath();
-  ctx.arc(24, 0, 12, 0, Math.PI * 2);
-  ctx.fill();
-
+  dragonHead(ctx, world.time + seed, isUlt);
   ctx.restore();
 }
-
 export function drawTopEffects(ctx: CanvasRenderingContext2D, world: WorldState) {
   for (let i = 0; i < world.effects.length; i++) {
     const ef = world.effects[i];
@@ -1865,22 +1788,9 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
       ctx.restore();
     }
 
-    if (r1 >= 120 && p < 0.65) {
-      ctx.save();
-      ctx.translate(ex, ey);
-      ctx.globalAlpha = (1 - p / 0.65) * 0.55;
-      ctx.strokeStyle = '#fff9d6';
-      ctx.lineWidth = 1.8;
-      for (let k = 0; k < 10; k++) {
-        const a = (k / 10) * Math.PI * 2 + (ef.seed || 0.3);
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68);
-        ctx.lineTo(Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12);
-        ctx.stroke();
-      }
-      ctx.restore();
+    if (r1 >= 80 && p < 0.75) {
+      impact(ctx, ex, ey, r, p / 0.75, ef.seed || 0, col);
     }
-
     if (ef.fill) {
       ctx.fillStyle = col;
       ctx.globalAlpha = fade * (ef.alpha || 0.9) * 0.22;
@@ -1896,7 +1806,7 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
     const col = ef.color || '#ffd966';
 
     ctx.translate(ef.x || 0, ef.y || 0);
-    ctx.rotate((ef.angle || 0) + (p - 0.35) * 0.22);
+    ctx.rotate((ef.angle || 0) + (p - 0.44) * sweep * 0.46);
 
     const traceCrescent = (rOut: number, thickness: number, halfSpan: number) => {
       ctx.beginPath();
@@ -1932,6 +1842,14 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
 
     ctx.fillStyle = '#ffffff';
     traceCrescent(rad + w * 0.22, w * 0.45, sweep * 0.44);
+    ctx.fill();
+    ctx.globalAlpha = fade * 0.67;
+    ctx.fillStyle = col;
+    ctx.rotate(-sweep * 0.12);
+    traceCrescent(rad - w * 0.88, w * 0.18, sweep * 0.39);
+    ctx.fill();
+    ctx.rotate(sweep * 0.18);
+    traceCrescent(rad + w * 0.65, w * 0.14, sweep * 0.32);
     ctx.fill();
 
     ctx.strokeStyle = col;
@@ -2388,8 +2306,8 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
   } else if (ef.kind === 'seal_stamp') {
     const fade = Math.min(1, (1 - p) * 1.4);
     ctx.globalAlpha = fade;
-    ctx.translate(ef.x || 0, (ef.y || 0) - p * 36);
-    const sc = 0.85 + Math.sin(Math.min(1, p * 3.2) * Math.PI * 0.5) * 0.42;
+    ctx.translate((ef.x || 0) - 76, (ef.y || 0) - 10 - p * 29);
+    const sc = 0.54 + 0.17 * Math.sin(Math.min(1, p * 4) * Math.PI * 0.5);
     ctx.scale(sc, sc);
     const txt = ef.text || '龍';
     const boxW = Math.max(58, txt.length * 36 + 22);
@@ -2490,6 +2408,7 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
     ctx.globalAlpha = fade * 0.96;
 
     // Blade Halves (White-Silver Left / Indigo-Gold Right)
+    ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#eef6ff';
     ctx.beginPath();
     ctx.moveTo(0, 12);
@@ -2510,6 +2429,13 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
+    ctx.fillStyle = '#4856a7';
+    ctx.beginPath();
+    ctx.moveTo(0, -126);
+    ctx.lineTo(-5, -111);
+    ctx.lineTo(0, -65);
+    ctx.lineTo(5, -111);
+    ctx.fill();
     // Ornate Winged Gold Cross-Guard & Pommel
     ctx.fillStyle = '#ffe285';
     ctx.beginPath();
@@ -2560,6 +2486,7 @@ export function drawSingleEffect(ctx: CanvasRenderingContext2D, ef: VisualEffect
     ctx.stroke();
 
     // Main Jade-Cyan Prism Crystal Spire
+    ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#d6fff5';
     ctx.beginPath();
     ctx.moveTo(-24, 6);
@@ -2616,7 +2543,7 @@ export function drawFloaters(ctx: CanvasRenderingContext2D, world: WorldState) {
     const alpha = p > 0.7 ? (1 - p) / 0.3 : 1;
     const pop = p < 0.14 ? 0.75 + (p / 0.14) * 0.45 : p < 0.28 ? 1.2 - ((p - 0.14) / 0.14) * 0.2 : 1;
     ctx.save();
-    ctx.translate(f.x, f.y);
+    ctx.translate(f.x, f.y - 46);
     ctx.scale(pop, pop);
     ctx.globalAlpha = Math.max(0, alpha);
     ctx.font = `800 ${f.size}px system-ui, "Palatino Linotype", serif`;

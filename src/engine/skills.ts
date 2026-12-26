@@ -145,6 +145,7 @@ export function castSkill(
   hero.cds[idx] = sk.cd * ms.cdMult;
   hero.attackAnim = 1.0;
   hero.castPose = 0.42;
+  hero.castSkill = sk.key;
 
   if (hero.def.id === 'doan_du') hero.empNextAA = true;
   let empMult = 1.0;
