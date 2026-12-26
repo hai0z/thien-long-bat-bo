@@ -280,7 +280,7 @@ export interface Unit {
   netTx?: number;
   netTy?: number;
   netTz?: number;
-  // Unique champion signature mechanics (v5.8)
+  // Unique champion signature mechanics (v5.8 & v5.9)
   orbitOrbsTimer?: number;
   orbitOrbsTick?: number;
   dharmaFormTimer?: number;
@@ -293,6 +293,14 @@ export interface Unit {
   venomTetherTarget?: Unit | null;
   venomTetherTimer?: number;
   venomTetherTick?: number;
+  // Đoàn Dự Stealth (Tàng Hình) & 3-Form Lục Mạch + Tiêu Phong 3-Stage Q & Dragon Rage
+  stealthTimer?: number;
+  stealthLockout?: number;
+  stealthAmbushReady?: boolean;
+  ddQForm?: number;
+  tpQStage?: number;
+  tpQWindow?: number;
+  dragonRageTimer?: number;
 }
 
 export interface Projectile {
@@ -333,7 +341,7 @@ export interface Projectile {
   trail?: Vec2[];
   fireTimer?: number;
   vfxTimer?: number;
-  // Creative projectile behaviors (v5.8)
+  // Creative projectile behaviors (v5.8 & v5.9)
   boomerang?: boolean;
   returning?: boolean;
   returnDelay?: number;
@@ -345,6 +353,10 @@ export interface Projectile {
   onHitReduceW?: number;
   attachTether?: boolean;
   isWormUlt?: boolean;
+  scaleMult?: number;
+  knockbackDist?: number;
+  blackholeRefracted?: boolean;
+  forceCrit?: boolean;
 }
 
 export interface Telegraph {
@@ -368,6 +380,7 @@ export interface Decal {
   kind:
     | 'crater'
     | 'bagua'
+    | 'bagua_decoy'
     | 'blackhole'
     | 'fire_pool'
     | 'hex_array'
@@ -386,6 +399,8 @@ export interface Decal {
   tickRate?: number;
   tickTimer: number;
   seed: number;
+  facing?: number;
+  detonated?: boolean;
 }
 
 export interface VisualEffect {
@@ -651,6 +666,11 @@ export interface HudUnitSnapshot {
   shaolinCount: number;
   shaolinArtName: string;
   starStacks: number;
+  stealthTimer?: number;
+  tpQStage?: number;
+  tpQWindow?: number;
+  ddQForm?: number;
+  dragonRageTimer?: number;
   skills: SkillDef[];
 }
 

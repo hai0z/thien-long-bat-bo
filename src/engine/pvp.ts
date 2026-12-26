@@ -659,7 +659,12 @@ export class PvpManager {
       p2.moving = false;
       return;
     }
-    const spd = p2.speed * (p2.speedBoostTimer > 0 ? 1.35 : 1) * (p2.slowTimer > 0 ? 0.72 : 1);
+    const spd =
+      p2.speed *
+      (p2.speedBoostTimer > 0 || (p2.berserkTimer && p2.berserkTimer > 0) || (p2.stealthTimer && p2.stealthTimer > 0) ? 1.35 : 1) *
+      (p2.dharmaFormTimer && p2.dharmaFormTimer > 0 ? 1.28 : 1) *
+      (p2.dragonRageTimer && p2.dragonRageTimer > 0 ? 1.25 : 1) *
+      (p2.slowTimer > 0 && !(p2.unstoppableTimer && p2.unstoppableTimer > 0) ? 0.72 : 1);
     const p1 = world.pvp.p1Unit;
 
     if (world.pvp.mode === 'local') {
@@ -679,9 +684,19 @@ export class PvpManager {
         p2.vx = 0;
         p2.vy = 0;
         p2.moving = false;
-        if (p1 && !p1.dead) p2.facing = angleTo(p2.x, p2.y, p1.x, p1.y);
+        if (p1 && !p1.dead && !(p1.stealthTimer && p1.stealthTimer > 0 && dist2D(p2.x, p2.y, p1.x, p1.y) > 120)) {
+          p2.facing = angleTo(p2.x, p2.y, p1.x, p1.y);
+        }
       }
-      if (world.autoAttackOn && p1 && !p1.dead && p2.aaTimer <= 0 && dist2D(p2.x, p2.y, p1.x, p1.y) - p1.radius <= p2.range + 46) {
+      if (
+        world.autoAttackOn &&
+        p1 &&
+        !p1.dead &&
+        !(p2.stealthTimer && p2.stealthTimer > 0) &&
+        !(p1.stealthTimer && p1.stealthTimer > 0 && dist2D(p2.x, p2.y, p1.x, p1.y) > 120) &&
+        p2.aaTimer <= 0 &&
+        dist2D(p2.x, p2.y, p1.x, p1.y) - p1.radius <= p2.range + 46
+      ) {
         performBasicAttack(world, save, combatCb, p2, p1);
       }
       return;
@@ -731,7 +746,14 @@ export class PvpManager {
       p2.moving = false;
     }
 
-    if (p1 && !p1.dead && p2.aaTimer <= 0 && dist2D(p2.x, p2.y, p1.x, p1.y) - p1.radius <= p2.range + 46) {
+    if (
+      p1 &&
+      !p1.dead &&
+      !(p2.stealthTimer && p2.stealthTimer > 0) &&
+      !(p1.stealthTimer && p1.stealthTimer > 0 && dist2D(p2.x, p2.y, p1.x, p1.y) > 120) &&
+      p2.aaTimer <= 0 &&
+      dist2D(p2.x, p2.y, p1.x, p1.y) - p1.radius <= p2.range + 46
+    ) {
       performBasicAttack(world, save, combatCb, p2, p1);
     }
   }
@@ -768,6 +790,15 @@ export class PvpManager {
       is: u.iceStacks || 0,
       sc: u.shaolinCount || 0,
       ea: u.empNextAA ? 1 : 0,
+      stlt: +(u.stealthTimer || 0).toFixed(2),
+      drt: +(u.dragonRageTimer || 0).toFixed(2),
+      oot: +(u.orbitOrbsTimer || 0).toFixed(2),
+      dft: +(u.dharmaFormTimer || 0).toFixed(2),
+      bzt: +(u.berserkTimer || 0).toFixed(2),
+      gt: +(u.giantTimer || 0).toFixed(2),
+      tqs: u.tpQStage || 0,
+      tqw: +(u.tpQWindow || 0).toFixed(2),
+      dqf: u.ddQForm || 0,
       dead: u.dead ? 1 : 0,
     };
   }
@@ -824,6 +855,8 @@ export class PvpManager {
       vx: Math.round(p.vx),
       vy: Math.round(p.vy),
       r: Math.round(p.radius || 12),
+      w: p.width ? Math.round(p.width) : undefined,
+      sm: p.scaleMult && p.scaleMult !== 1 ? +p.scaleMult.toFixed(2) : undefined,
       age: p.segs ? +p.t.toFixed(3) : undefined,
       c: p.color || '#ffe28a',
       h: p.hanzi || '',
@@ -837,6 +870,7 @@ export class PvpManager {
       r: Math.round(d.radius),
       t: +d.t.toFixed(2),
       dur: +d.dur.toFixed(2),
+      f: d.facing !== undefined ? +d.facing.toFixed(2) : undefined,
     }));
 
     this.send({
@@ -886,6 +920,15 @@ export class PvpManager {
     u.iceStacks = Number(s.is);
     u.shaolinCount = Number(s.sc);
     u.empNextAA = !!s.ea;
+    u.stealthTimer = Number(s.stlt) || 0;
+    u.dragonRageTimer = Number(s.drt) || 0;
+    u.orbitOrbsTimer = Number(s.oot) || 0;
+    u.dharmaFormTimer = Number(s.dft) || 0;
+    u.berserkTimer = Number(s.bzt) || 0;
+    u.giantTimer = Number(s.gt) || 0;
+    u.tpQStage = Number(s.tqs) || 0;
+    u.tpQWindow = Number(s.tqw) || 0;
+    u.ddQForm = Number(s.dqf) || 0;
     u.dead = !!s.dead;
   }
 
@@ -907,6 +950,8 @@ export class PvpManager {
         vx: Number(p.vx),
         vy: Number(p.vy),
         radius: Number(p.r),
+        width: p.w ? Number(p.w) : undefined,
+        scaleMult: p.sm ? Number(p.sm) : undefined,
         dmg: 0,
         color: String(p.c),
         hanzi: String(p.h || ''),
@@ -928,6 +973,7 @@ export class PvpManager {
         radius: Number(d.r),
         t: Number(d.t),
         dur: Number(d.dur),
+        facing: d.f !== undefined ? Number(d.f) : 0,
         tickTimer: 0,
         seed: 0.5,
       }));

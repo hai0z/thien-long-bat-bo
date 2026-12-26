@@ -60,7 +60,7 @@ export function drawDecals(ctx: CanvasRenderingContext2D, world: WorldState) {
           ctx.stroke();
         }
       }
-    } else if (d.kind === 'bagua') {
+    } else if (d.kind === 'bagua' || d.kind === 'bagua_decoy') {
       ctx.globalCompositeOperation = 'lighter';
       const r = d.radius;
       const bg = ctx.createRadialGradient(0, 0, 6, 0, 0, r * 1.05);
@@ -72,6 +72,7 @@ export function drawDecals(ctx: CanvasRenderingContext2D, world: WorldState) {
       ctx.arc(0, 0, r * 1.05, 0, Math.PI * 2);
       ctx.fill();
 
+      ctx.save();
       ctx.rotate(world.time * 1.2);
       ctx.strokeStyle = '#6cf0ff';
       ctx.lineWidth = 2.4;
@@ -140,6 +141,46 @@ export function drawDecals(ctx: CanvasRenderingContext2D, world: WorldState) {
       ctx.beginPath();
       ctx.arc(0, tr * 0.5, tr * 0.17, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+
+      // Ghostly Bagua Spirit Decoy of Đoàn Dự that draws Boss aggro & fires swords!
+      if (d.kind === 'bagua_decoy') {
+        const hover = Math.sin(world.time * 6 + d.seed) * 3.5;
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = Math.max(0, fade * (0.64 + Math.sin(world.time * 14) * 0.08));
+        ctx.translate(0, -hover);
+        ctx.scale(1.06, 1.06);
+        drawWuxiaRig(ctx, CHAMPIONS.doan_du, {
+          time: world.time,
+          seed: d.seed,
+          dir: Math.cos(d.facing || 0) >= 0 ? 1 : -1,
+          moving: false,
+          attackAnim: 0,
+          castPose: 0.3,
+          skill: 'W',
+          isHero: true,
+        });
+        ctx.globalCompositeOperation = 'lighter';
+        const cg = ctx.createRadialGradient(0, -34, 4, 0, -34, 42);
+        cg.addColorStop(0, 'rgba(140, 248, 255, 0.45)');
+        cg.addColorStop(0.7, 'rgba(72, 224, 255, 0.2)');
+        cg.addColorStop(1, 'transparent');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(0, -34, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.lineWidth = 3;
+        ctx.strokeText('☯ ẢO ẢNH', 0, -76);
+        ctx.fillStyle = '#9cf8ff';
+        ctx.fillText('☯ ẢO ẢNH', 0, -76);
+        ctx.restore();
+      }
     } else if (d.kind === 'blackhole') {
       ctx.globalCompositeOperation = 'lighter';
       const r = d.radius;
@@ -985,6 +1026,9 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
       ctx.restore();
 
       ctx.globalCompositeOperation = 'source-over';
+      const bs = Math.max(0.9, Math.min(1.68, (p.width || 12) / 12));
+      ctx.save();
+      ctx.scale(bs, bs);
       ctx.fillStyle = '#e8fcff';
       ctx.beginPath();
       ctx.moveTo(31, 0);
@@ -1040,6 +1084,7 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
       ctx.beginPath();
       ctx.arc(-24.5, 0, 2.8, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
       const tw = Math.sin(phase * 0.9) * 5.5;
       ctx.strokeStyle = '#ff6b5e';
       ctx.lineWidth = 2.2;
@@ -1568,12 +1613,13 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
 
 export function drawArticulatedDragon(ctx: CanvasRenderingContext2D, p: Projectile, world: WorldState) {
   const isUlt = p.kind === 'dragon_ult';
+  const sm = p.scaleMult || 1;
   // Reveal the tail behind the travelling head instead of spawning it across the caster.
   const gap = isUlt ? 14 : 11;
   const count = Math.max(2, 1 + Math.floor((p.t * Math.hypot(p.vx, p.vy) - 20) / gap));
   const segs = p.segs?.slice(0, count);
   if (!segs || segs.length < 2) return;
-  const baseR = isUlt ? 19 : 15;
+  const baseR = (isUlt ? 19 : 15) * sm;
   const seed = p.seed || 0;
 
   ctx.save();
@@ -1717,7 +1763,7 @@ export function drawArticulatedDragon(ctx: CanvasRenderingContext2D, p: Projecti
   const hang = Math.atan2(h.y - neck.y, h.x - neck.x);
   ctx.translate(h.x, h.y);
   ctx.rotate(hang);
-  const hs = (isUlt ? 1.21 : 1.1) * Math.min(1, 0.55 + p.t * 3.5);
+  const hs = (isUlt ? 1.21 : 1.1) * sm * Math.min(1, 0.55 + p.t * 3.5);
   ctx.scale(hs, hs);
 
   const breathL = 48 + Math.sin(world.time * 34 + seed) * 10;

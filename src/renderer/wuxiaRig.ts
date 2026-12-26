@@ -78,8 +78,33 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
   const z = u.jumpZ || 0;
   const moveBob = u.moving ? Math.abs(Math.sin(world.time * 15 + u.seed)) * 4.2 : Math.sin(world.time * 3.5 + u.seed) * 1.1;
 
+  const isStealth = !!(u.stealthTimer && u.stealthTimer > 0);
+  const hiddenOnlineEnemy =
+    isStealth &&
+    world.pvp.active &&
+    world.pvp.mode === 'online' &&
+    u !== world.player &&
+    !!world.player &&
+    Math.hypot(u.x - world.player.x, u.y - world.player.y) > 120;
+
   ctx.save();
   ctx.translate(u.x, u.y);
+
+  // Truly invisible enemy in Online PvP (>120px away): only a whisper-faint shimmer!
+  if (hiddenOnlineEnemy) {
+    ctx.globalAlpha = 0.07;
+    ctx.strokeStyle = '#64ebff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 24 * scale, 12 * scale, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  if (isStealth) {
+    ctx.globalAlpha = 0.34;
+  }
 
   const shadowScale = Math.max(0.45, 1 - z / 320);
   ctx.fillStyle = 'rgba(0,0,0,0.52)';
@@ -88,12 +113,14 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
   ctx.fill();
 
   if (u.team === 'player' || u.isPvp) {
-    const ringCol = u === world.player ? col.aura : '#ff6b57';
+    const ringCol = isStealth ? '#64ebff' : u === world.player ? col.aura : '#ff6b57';
     ctx.strokeStyle = ringCol + 'cc';
     ctx.lineWidth = 2.4;
+    if (isStealth) ctx.setLineDash([8, 6]);
     ctx.beginPath();
     ctx.ellipse(0, 4, 27 * scale, 15 * scale, 0, 0, Math.PI * 2);
     ctx.stroke();
+    if (isStealth) ctx.setLineDash([]);
 
     ctx.save();
     ctx.translate(0, 4);
@@ -243,7 +270,7 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
       const n2 = u.ribbon[i + 1];
       const w = (1 - i / u.ribbon.length) * 5 * scale + 1;
       ctx.strokeStyle = col.inner;
-      ctx.globalAlpha = 0.78 * (1 - i / (u.ribbon.length + 1));
+      ctx.globalAlpha = (isStealth ? 0.25 : 0.78) * (1 - i / (u.ribbon.length + 1));
       ctx.lineWidth = w;
       ctx.beginPath();
       ctx.moveTo(n1.x - u.x, n1.y - u.y - z - 30 * scale);
@@ -319,6 +346,59 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     ctx.fill();
   }
   ctx.restore();
+
+  // ĐOÀN DỰ STEALTH (TÀNG HÌNH) ETHEREAL BÁT QUÁI CLOAK SHIMMER
+  if (isStealth) {
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.translate(0, -30 * scale);
+    ctx.globalCompositeOperation = 'lighter';
+    const sg = ctx.createRadialGradient(0, 0, 12 * scale, 0, 0, 44 * scale);
+    sg.addColorStop(0, 'rgba(100, 235, 255, 0.08)');
+    sg.addColorStop(0.65, 'rgba(92, 245, 220, 0.28)');
+    sg.addColorStop(1, 'transparent');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(0, 0, 44 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.rotate(world.time * 3.2);
+    ctx.strokeStyle = '#7cf4ff';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 35 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // TIÊU PHONG [R] LONG THẦN BỘC PHÁT & LOW-HP HÀO KHÍ BẤT KHUẤT AURA
+  const tpRage = !!(u.dragonRageTimer && u.dragonRageTimer > 0);
+  const tpLowHp = u.def.id === 'tieu_phong' && !u.dead && u.hp < u.maxHp * 0.65;
+  if (tpRage || tpLowHp) {
+    ctx.save();
+    ctx.translate(0, -32 * scale);
+    ctx.globalCompositeOperation = 'lighter';
+    const r = (tpRage ? 52 : 42) * scale;
+    const pulse = 1 + Math.sin(world.time * 12) * 0.08;
+    const dg = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, r * pulse);
+    dg.addColorStop(0, 'transparent');
+    dg.addColorStop(0.65, tpRage ? 'rgba(255, 168, 38, 0.42)' : 'rgba(255, 118, 28, 0.26)');
+    dg.addColorStop(1, 'transparent');
+    ctx.fillStyle = dg;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.rotate(-world.time * (tpRage ? 5.2 : 2.8));
+    ctx.strokeStyle = tpRage ? '#ffe066' : '#ff8c2e';
+    ctx.lineWidth = tpRage ? 3.2 : 2;
+    ctx.setLineDash([16, 10]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.86, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
 
   // DU THẢN CHI [E] DỊCH CÂN CUỒNG HUYẾT & [R] KHỔNG LỒ HÓA AURA
   if ((u.berserkTimer && u.berserkTimer > 0) || (u.giantTimer && u.giantTimer > 0)) {
@@ -518,6 +598,18 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
 
 export function drawUnitOverhead(ctx: CanvasRenderingContext2D, u: Unit, world: WorldState) {
   if (world.mode === 'cutscene') return;
+  const isStealth = !!(u.stealthTimer && u.stealthTimer > 0);
+  if (
+    isStealth &&
+    world.pvp.active &&
+    world.pvp.mode === 'online' &&
+    u !== world.player &&
+    world.player &&
+    Math.hypot(u.x - world.player.x, u.y - world.player.y) > 120
+  ) {
+    return;
+  }
+
   const scale = u.scale || 1;
   const z = u.jumpZ || 0;
   const bw = u.isBoss ? 96 : u.team === 'player' || u.isPvp ? 78 : 56;
@@ -529,7 +621,7 @@ export function drawUnitOverhead(ctx: CanvasRenderingContext2D, u: Unit, world: 
   if (u.team === 'player' || u.isBoss || u.isPvp) {
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = u === world.player ? '#ffefba' : '#ffb8a8';
+    ctx.fillStyle = isStealth ? '#8cf6ff' : u === world.player ? '#ffefba' : '#ffb8a8';
     ctx.strokeStyle = 'rgba(0,0,0,0.88)';
     ctx.lineWidth = 3;
     ctx.strokeText(u.name, u.x, by - 5);
@@ -550,6 +642,12 @@ export function drawUnitOverhead(ctx: CanvasRenderingContext2D, u: Unit, world: 
   } else if (u.stunTimer > 0) {
     ccTxt = '★ PHÁ GIÁP CHOÁNG';
     ccCol = '#ffe47a';
+  } else if (isStealth) {
+    ccTxt = `☯ ẨN THÂN • ${(u.stealthTimer || 0).toFixed(1)}s`;
+    ccCol = '#84f6ff';
+  } else if (u.dragonRageTimer && u.dragonRageTimer > 0) {
+    ccTxt = `🔥 LONG THẦN • ${u.dragonRageTimer.toFixed(1)}s`;
+    ccCol = '#ffe066';
   } else if (u.reflectTimer > 0) {
     ccTxt = '☯ PHẢN ĐÒN';
     ccCol = '#7ef7c8';

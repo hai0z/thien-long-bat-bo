@@ -1216,8 +1216,28 @@ export class GameController {
         }
       } else if (hero.def.id === 'hu_truc' && hero.orbitOrbsTimer && hero.orbitOrbsTimer > 0) {
         passiveText = `☯ TAM CHÂU ÂM DƯƠNG (${hero.orbitOrbsTimer.toFixed(1)}s): Tự động chắn tiêu hủy đạn địch & tích Sinh Tử Phù!`;
-      } else if (hero.def.id === 'doan_du' && hero.empNextAA) {
-        passiveText = '⚡ SONG KIẾM SẴN SÀNG! Đòn đánh thường kế tiếp bắn 2 tia & giảm 0.5s hồi Q!';
+      } else if (hero.def.id === 'doan_du') {
+        const ddFormNames = ['I. Thiếu Thương Đại Kiếm Đỏ', 'II. Thương Dương 3-Tia', 'III. Thiếu Trạch Cong Chữ S'];
+        const formTxt = ddFormNames[(hero.ddQForm || 0) % 3];
+        if (hero.stealthTimer && hero.stealthTimer > 0) {
+          passiveText = `☯ LĂNG BA ẨN THÂN (${hero.stealthTimer.toFixed(1)}s): TÀNG HÌNH (+35% tốc chạy, Boss mất dấu) • Tung [Q] / đánh để PHÁ ẨN CHÍ MẠNG!`;
+        } else if (hero.empNextAA) {
+          passiveText = `⚡ SONG KIẾM SẴN SÀNG (-0.5s hồi Q)! • Thế [Q] kế: ${formTxt}`;
+        } else {
+          passiveText = `Lục Mạch Ẩn Kiếm • Thế [Q] kế: ${formTxt} • [W]/[R] hoặc bước vào [E] để TÀNG HÌNH!`;
+        }
+      } else if (hero.def.id === 'tieu_phong') {
+        const missPct = Math.min(80, Math.max(0, Math.round((1 - hero.hp / Math.max(1, hero.maxHp)) * 100)));
+        const bonusDmg = Math.round(missPct * 0.42);
+        const bonusVamp = Math.round(missPct * 0.28);
+        if (hero.dragonRageTimer && hero.dragonRageTimer > 0) {
+          passiveText = `🔥 LONG THẦN BỘC PHÁT (${hero.dragonRageTimer.toFixed(1)}s): +25% Tốc Chạy • Giảm 35% hồi [Q] • Hào Khí +${bonusDmg}% ST / +${bonusVamp}% Hút Máu!`;
+        } else if (hero.tpQWindow && hero.tpQWindow > 0 && hero.tpQStage) {
+          const stName = hero.tpQStage === 1 ? 'II. Song Long Thủ Thủy' : 'III. Kháng Long Hữu Hối';
+          passiveText = `🐉 TAM LIÊN THỨC (${hero.tpQWindow.toFixed(1)}s): Bấm [Q] ra ${stName}! • Hào Khí +${bonusDmg}% ST / +${bonusVamp}% Hút Máu`;
+        } else if (missPct >= 10) {
+          passiveText = `🔥 HÀO KHÍ BẤT KHUẤT: Đang nhận +${bonusDmg}% Sát Thương & +${bonusVamp}% Hút Máu • 3 đòn nổ Long Hồn hồi 5.5% HP!`;
+        }
       } else if (hero.def.id === 'mo_dung_phuc') {
         const st = hero.starStacks || 0;
         passiveText = `✦ Tinh Di Kiếm Ý: ${st}/3 Ấn Tinh Quang${st === 2 ? ' — ĐÒN KẾ PHÓNG HÀN TINH XUYÊN GIÁP!' : ' • Phản kính [E] trả +150% sát thương chặn được!'}`;
@@ -1248,6 +1268,11 @@ export class GameController {
         shaolinCount: hero.shaolinCount,
         shaolinArtName: art.name,
         starStacks: hero.starStacks || 0,
+        stealthTimer: hero.stealthTimer || 0,
+        tpQStage: hero.tpQStage || 0,
+        tpQWindow: hero.tpQWindow || 0,
+        ddQForm: hero.ddQForm || 0,
+        dragonRageTimer: hero.dragonRageTimer || 0,
         skills: hero.def.skills || [],
       };
     }

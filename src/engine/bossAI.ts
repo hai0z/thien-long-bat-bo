@@ -94,8 +94,30 @@ export function updateBossAI(world: WorldState, save: SaveData, cb: BossAiCallba
     spawnBossReinforcements(world, save, b);
   }
 
-  const d = dist2D(b.x, b.y, target.x, target.y);
-  const ang = angleTo(b.x, b.y, target.x, target.y);
+  // Stealth & Bagua Decoy detection: Bosses chase & attack Đoàn Dự's Bagua Decoy or lose target when invisible!
+  const decoy =
+    target.stealthTimer && target.stealthTimer > 0
+      ? world.decals.find((dc) => dc.kind === 'bagua_decoy' && dc.team === target.team) || null
+      : null;
+  const lostTarget = !!(target.stealthTimer && target.stealthTimer > 0 && !decoy);
+
+  if (lostTarget) {
+    if (!b.lastReflectPop || world.time - b.lastReflectPop > 1.8) {
+      b.lastReflectPop = world.time;
+      spawnFloater(world, b.x, b.y - 44, '❓ MẤT DẤU ẨN THÂN!', '#b8ecff', 14);
+    }
+    b.facing += dt * 1.6 * b.strafeDir;
+    b.vx = Math.cos(b.facing) * b.speed * 0.42;
+    b.vy = Math.sin(b.facing) * b.speed * 0.42;
+    b.moving = true;
+    b.aiTimer = Math.max(0.45, b.aiTimer - dt * 0.25);
+    return;
+  }
+
+  const tx = decoy ? decoy.x : target.x;
+  const ty = decoy ? decoy.y : target.y;
+  const d = dist2D(b.x, b.y, tx, ty);
+  const ang = angleTo(b.x, b.y, tx, ty);
   b.facing = ang;
 
   b.dashCd -= dt * (b.phase3 ? 1.5 : b.phase2 ? 1.25 : 1.0);
@@ -143,7 +165,16 @@ export function updateBossAI(world: WorldState, save: SaveData, cb: BossAiCallba
   }
 
   if (b.aaTimer <= 0 && d <= b.range + 82) {
-    performBasicAttack(world, save, cb, b, target);
+    if (decoy) {
+      // Boss is baited into swinging at Đoàn Dự's Bagua Decoy!
+      b.aaTimer = b.aaCd;
+      b.attackAnim = 1.0;
+      AudioFX.play('aa');
+      spawnEffect(world, { kind: 'shockwave', x: decoy.x, y: decoy.y, r0: 10, r1: 68, color: '#64ebff', width: 6, dur: 0.24 });
+      spawnFloater(world, decoy.x, decoy.y - 32, '☯ ĐÁNH TRÚNG ẢO ẢNH!', '#8cf6ff', 14);
+    } else {
+      performBasicAttack(world, save, cb, b, target);
+    }
   }
 
   const speedRate = b.phase3 ? 1.62 : b.phase2 ? 1.32 : 1.05;
@@ -164,8 +195,12 @@ export function triggerBossTelegraphSkill(
   diff: { teleMult: number } = { teleMult: 1 }
 ) {
   const id = b.def.id;
-  const leadX = clamp(target.x + (target.vx || 0) * 0.34, 110, world.arena.w - 110);
-  const leadY = clamp(target.y + (target.vy || 0) * 0.34, 110, world.arena.h - 110);
+  const decoy =
+    target.stealthTimer && target.stealthTimer > 0
+      ? world.decals.find((dc) => dc.kind === 'bagua_decoy' && dc.team === target.team) || null
+      : null;
+  const leadX = clamp(decoy ? decoy.x : target.x + (target.vx || 0) * 0.34, 110, world.arena.w - 110);
+  const leadY = clamp(decoy ? decoy.y : target.y + (target.vy || 0) * 0.34, 110, world.arena.h - 110);
   const ang = angleTo(b.x, b.y, leadX, leadY);
   const tMult = (b.phase3 ? 0.78 : b.phase2 ? 0.86 : 0.94) * (diff.teleMult || 1);
   const dmgScale = b.phase3 ? 1.36 : b.phase2 ? 1.22 : 1.1;
@@ -207,7 +242,7 @@ export function triggerBossTelegraphSkill(
         onTrigger: () => {
           if (b.dead) return;
           const liveAng =
-            world.player && !world.player.dead
+            world.player && !world.player.dead && !(world.player.stealthTimer && world.player.stealthTimer > 0)
               ? angleTo(b.x, b.y, world.player.x + (world.player.vx || 0) * 0.22, world.player.y + (world.player.vy || 0) * 0.22)
               : ang;
           AudioFX.play('cmt_w');
@@ -243,16 +278,14 @@ export function triggerBossTelegraphSkill(
           t: k * 0.28,
           fn: () => {
             if (b.dead || !world.player || world.player.dead) return;
-            const px = clamp(
-              world.player.x + (world.player.vx || 0) * 0.38 + (k === 0 ? 0 : (Math.random() - 0.5) * 110),
-              120,
-              world.arena.w - 120
-            );
-            const py = clamp(
-              world.player.y + (world.player.vy || 0) * 0.38 + (k === 0 ? 0 : (Math.random() - 0.5) * 110),
-              120,
-              world.arena.h - 120
-            );
+            const liveDecoy =
+              world.player.stealthTimer && world.player.stealthTimer > 0
+                ? world.decals.find((dc) => dc.kind === 'bagua_decoy' && dc.team === 'player') || null
+                : null;
+            const basePx = liveDecoy ? liveDecoy.x : world.player.stealthTimer && world.player.stealthTimer > 0 ? leadX : world.player.x + (world.player.vx || 0) * 0.38;
+            const basePy = liveDecoy ? liveDecoy.y : world.player.stealthTimer && world.player.stealthTimer > 0 ? leadY : world.player.y + (world.player.vy || 0) * 0.38;
+            const px = clamp(basePx + (k === 0 ? 0 : (Math.random() - 0.5) * 110), 120, world.arena.w - 120);
+            const py = clamp(basePy + (k === 0 ? 0 : (Math.random() - 0.5) * 110), 120, world.arena.h - 120);
             AudioFX.play('cmt_e');
             spawnEffect(world, { kind: 'buddha_palm', x: px, y: py, radius: 152, dur: 1.05 });
             world.delayedActions.push({
@@ -601,8 +634,22 @@ export function triggerBossTelegraphSkill(
         dur: windDur,
         onTrigger: () => {
           if (b.dead) return;
-          const tx = clamp(world.player ? world.player.x : leadX, 120, world.arena.w - 120);
-          const ty = clamp(world.player ? world.player.y : leadY, 120, world.arena.h - 120);
+          const liveDecoy =
+            world.player && world.player.stealthTimer && world.player.stealthTimer > 0
+              ? world.decals.find((dc) => dc.kind === 'bagua_decoy' && dc.team === 'player') || null
+              : null;
+          const targetX = liveDecoy
+            ? liveDecoy.x
+            : world.player && !(world.player.stealthTimer && world.player.stealthTimer > 0)
+              ? world.player.x
+              : leadX;
+          const targetY = liveDecoy
+            ? liveDecoy.y
+            : world.player && !(world.player.stealthTimer && world.player.stealthTimer > 0)
+              ? world.player.y
+              : leadY;
+          const tx = clamp(targetX, 120, world.arena.w - 120);
+          const ty = clamp(targetY, 120, world.arena.h - 120);
           b.dashStartX = b.x;
           b.dashStartY = b.y;
           b.dashEndX = tx;
@@ -688,8 +735,22 @@ export function triggerBossTelegraphSkill(
 export function updateMobAI(world: WorldState, save: SaveData, cb: CombatCallbacks, m: Unit) {
   const target = world.player;
   if (!target || target.dead || m.stunTimer > 0 || m.freezeTimer > 0) return;
-  const d = dist2D(m.x, m.y, target.x, target.y);
-  const ang = angleTo(m.x, m.y, target.x, target.y);
+
+  const decoy =
+    target.stealthTimer && target.stealthTimer > 0
+      ? world.decals.find((dc) => dc.kind === 'bagua_decoy' && dc.team === target.team) || null
+      : null;
+  if (target.stealthTimer && target.stealthTimer > 0 && !decoy) {
+    m.vx = 0;
+    m.vy = 0;
+    m.moving = false;
+    return;
+  }
+
+  const tx = decoy ? decoy.x : target.x;
+  const ty = decoy ? decoy.y : target.y;
+  const d = dist2D(m.x, m.y, tx, ty);
+  const ang = angleTo(m.x, m.y, tx, ty);
   m.facing = ang;
 
   if (d > m.range - 10) {
@@ -700,7 +761,7 @@ export function updateMobAI(world: WorldState, save: SaveData, cb: CombatCallbac
     m.vx = 0;
     m.vy = 0;
     m.moving = false;
-    if (m.aaTimer <= 0) performBasicAttack(world, save, cb, m, target);
+    if (m.aaTimer <= 0 && !decoy) performBasicAttack(world, save, cb, m, target);
   }
 }
 

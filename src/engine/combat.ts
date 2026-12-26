@@ -32,6 +32,56 @@ export interface CombatCallbacks {
   onFinishMatch: (victory: boolean) => void;
 }
 
+export function breakStealthAmbush(world: WorldState, hero: Unit, aimAngle: number): boolean {
+  if (hero.def.id !== 'doan_du') return false;
+  const wasStealthed = !!(hero.stealthTimer && hero.stealthTimer > 0) || !!hero.stealthAmbushReady;
+  if (!wasStealthed) return false;
+  hero.stealthTimer = 0;
+  hero.stealthAmbushReady = false;
+  hero.stealthLockout = 0.72;
+
+  AudioFX.play('sword');
+  spawnEffect(world, { kind: 'shockwave', x: hero.x, y: hero.y, r0: 12, r1: 110, color: '#7cf4ff', width: 10, dur: 0.3 });
+  spawnParticles(world, hero.x, hero.y - 20, 20, {
+    color: ['#7cf4ff', '#ffffff', '#ff6274', '#c87dff'],
+    speedMin: 75,
+    speedMax: 260,
+    shape: 'spark',
+  });
+  spawnFloater(world, hero.x, hero.y - 34, '✦ PHÁ ẨN THẦN KIẾM! (CHÍ MẠNG)', '#8ef8ff', 17, true);
+
+  // Fire 2 bonus homing rainbow Lục Mạch swords on Ambush break!
+  const foes = hero.team === 'player' ? world.enemies : world.player ? [world.player] : [];
+  const alive = foes.filter((e) => !e.dead);
+  const ambushCols = ['#ff5268', '#52e0ff'];
+  for (let i = 0; i < 2; i++) {
+    const tgt = alive.length > 0 ? alive[i % alive.length] : null;
+    const a = aimAngle + (i === 0 ? -0.34 : 0.34);
+    world.projectiles.push({
+      kind: 'meridian_laser',
+      team: hero.team,
+      owner: hero,
+      x: hero.x + Math.cos(a) * 24,
+      y: hero.y + Math.sin(a) * 24,
+      vx: Math.cos(a) * 1020,
+      vy: Math.sin(a) * 1020,
+      radius: 16,
+      dmg: Math.round(hero.atk * 0.62),
+      color: ambushCols[i],
+      len: 70,
+      width: 11,
+      life: 0.78,
+      t: 0,
+      pierce: false,
+      homing: tgt,
+      forceCrit: true,
+      hitSet: new Set(),
+      trail: [],
+    });
+  }
+  return true;
+}
+
 export function dealDamage(
   world: WorldState,
   save: SaveData,
@@ -43,7 +93,7 @@ export function dealDamage(
 ): number {
   if (!target || target.dead) return 0;
 
-  // 1. HÓA GIẢI PHẢN ĐÒN (Active Parry Window — C / Shift)
+  // 1. HÓA GIẢI PHẢN ĐÒN (Active Parry Window — legacy guard)
   if (target.parryTimer > 0 && !opts.ignoreInvuln) {
     target.parryTimer = 0;
     target.invulnTimer = Math.max(target.invulnTimer, 0.35);
@@ -79,7 +129,15 @@ export function dealDamage(
       world.slowMoTimer = 0.12;
       addScreenJuice(world, 0.22, 0.025, '#8ef4ff', 0.16);
       spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 12, r1: 95, color: '#7cf4ff', width: 10, dur: 0.3 });
-      spawnFloater(world, target.x, target.y - 24, '⚡ NÉ HOÀN HẢO! (+40% ST)', '#8af4ff', 17, true);
+      if (target.def.id === 'doan_du') {
+        target.stealthTimer = Math.max(target.stealthTimer || 0, 1.4) + 1.0;
+        target.stealthAmbushReady = true;
+        target.cds[1] = target.cds[1] * 0.5;
+        target.qi = Math.min(target.maxQi, target.qi + 10);
+        spawnFloater(world, target.x, target.y - 24, '☯ LĂNG BA HOÀN MỸ! (+1s ẨN THÂN • -50% CD W)', '#8af4ff', 17, true);
+      } else {
+        spawnFloater(world, target.x, target.y - 24, '⚡ NÉ HOÀN HẢO! (+40% ST)', '#8af4ff', 17, true);
+      }
     } else {
       spawnFloater(world, target.x, target.y, 'MIỄN THƯƠNG!', '#8cefff', 14, false);
     }
@@ -98,6 +156,13 @@ export function dealDamage(
     mult *= 1.4;
     attacker.counterBuffTimer = 0;
     crit = true;
+  }
+
+  // Tiêu Phong Hào Khí Bất Khuất: lower HP -> up to +34% damage & +22% lifesteal!
+  let tpMissingRatio = 0;
+  if (attacker && attacker.def.id === 'tieu_phong') {
+    tpMissingRatio = Math.min(0.8, Math.max(0, 1 - attacker.hp / Math.max(1, attacker.maxHp)));
+    mult *= 1 + tpMissingRatio * 0.42;
   }
 
   // Boss Inner-Force Armor (18% reduction; broken while Stunned/Frozen)
@@ -152,25 +217,26 @@ export function dealDamage(
 
   if (attacker && (attacker.team === 'player' || attacker.isPvp)) {
     if (attacker === world.player) world.dmgDealt += dmg;
-    const vampRate = attacker.isPvp ? 0.04 : getMeridianStats(save).omnivamp;
+    const baseVamp = attacker.isPvp ? 0.04 : getMeridianStats(save).omnivamp;
+    const vampRate = baseVamp + tpMissingRatio * 0.28;
     const vamp = Math.round(dmg * vampRate);
     if (vamp > 0 && attacker.hp < attacker.maxHp) {
       attacker.hp = Math.min(attacker.maxHp, attacker.hp + vamp);
     }
 
-    // Tiêu Phong Long Ấn (3-stack True Damage Explosion + 5% MaxHP Heal)
+    // Tiêu Phong Long Ấn (3-stack True Damage Explosion + 5.5% MaxHP Heal)
     if (attacker.def.id === 'tieu_phong' && opts.applyDragon && !target.dead) {
       target.dragonStacks = (target.dragonStacks || 0) + (opts.dragonCount || 1);
       if (target.dragonStacks >= 3) {
         target.dragonStacks = 0;
-        const burst = Math.round(attacker.atk * 1.45 + Math.min(240, target.maxHp * 0.026));
+        const burst = Math.round(attacker.atk * 1.48 + Math.min(250, target.maxHp * 0.028));
         target.hp = Math.max(0, target.hp - burst);
-        const healAmt = Math.round(attacker.maxHp * 0.05);
+        const healAmt = Math.round(attacker.maxHp * 0.055);
         attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
         AudioFX.play('crit');
-        spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 115, color: '#ffcf48', width: 14, dur: 0.36 });
+        spawnEffect(world, { kind: 'shockwave', x: target.x, y: target.y, r0: 14, r1: 118, color: '#ffcf48', width: 14, dur: 0.36 });
         spawnEffect(world, { kind: 'seal_stamp', x: target.x, y: target.y - 16, text: '龍', color: '#ffe378', dur: 0.72 });
-        spawnFloater(world, target.x, fltY - 18, `LONG HỒN -${burst}!`, '#ffdf5e', 21, true);
+        spawnFloater(world, target.x, fltY - 18, `LONG HỒN -${burst}! (+${healAmt} HP)`, '#ffdf5e', 21, true);
         addScreenJuice(world, 0.32, 0.035);
       }
     }
@@ -378,6 +444,7 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
     });
   } else {
     const ang = u.facing;
+    const isAmbush = (isPlayer || u.isPvp) && id === 'doan_du' ? breakStealthAmbush(world, u, ang) : false;
     const fireBolt = (angOff: number, dmgMult = 1, col = u.def.col.aura, kind = 'aa_bolt') => {
       const a = ang + angOff;
       const spd = id === 'doan_du' ? 980 : 760;
@@ -399,11 +466,12 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
         radius: 15,
         dmg: Math.round(u.atk * dmgMult),
         color: col,
-        len: 54,
-        width: 9,
+        len: isAmbush ? 72 : 54,
+        width: isAmbush ? 12 : 9,
         life: 0.85,
         t: 0,
         pierce: false,
+        forceCrit: isAmbush,
         hitSet: new Set(),
         applyIce: id === 'hu_truc',
         hanzi: id === 'cuu_ma_tri' ? SHAOLIN_72[u.shaolinIdx % SHAOLIN_72.length].short : '',

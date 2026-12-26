@@ -156,7 +156,10 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
     heroId: PlayableHeroId;
   } | null>(null);
 
-  const resetPositions = useCallback((w: WorldState, hero: Unit, dummy: Unit, clearAll = false) => {
+  const resetPositions = useCallback((w: WorldState, hero: Unit, dummy: Unit, clearAll = false, preserveCycle = false) => {
+    const prevTpStage = preserveCycle ? hero.tpQStage || 0 : 0;
+    const prevTpWin = preserveCycle ? hero.tpQWindow || 0 : 0;
+    const prevDdForm = preserveCycle ? hero.ddQForm || 0 : 0;
     if (clearAll) {
       w.projectiles.length = 0;
       w.decals.length = 0;
@@ -191,6 +194,13 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
     hero.unstoppableTimer = 0;
     hero.venomTetherTimer = 0;
     hero.venomTetherTarget = null;
+    hero.stealthTimer = 0;
+    hero.stealthLockout = 0;
+    hero.stealthAmbushReady = false;
+    hero.dragonRageTimer = 0;
+    hero.tpQStage = prevTpStage;
+    hero.tpQWindow = prevTpWin;
+    hero.ddQForm = prevDdForm;
     hero.castPose = 0;
     hero.attackAnim = 0;
     for (let i = 0; i < hero.ribbon.length; i++) {
@@ -240,8 +250,16 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       let aimX = dummy.x;
       let aimY = dummy.y;
       if (sk.kind === 'dd_w') {
-        aimX = Math.min(dummy.x - 55, hero.x + 210);
-        aimY = HERO_HOME_Y - 18;
+        // Flank diagonally so both the Bagua Decoy and stealthed Đoàn Dự are clearly visible!
+        aimX = Math.min(dummy.x - 95, hero.x + 175);
+        aimY = HERO_HOME_Y - 68;
+      } else if (sk.kind === 'dd_e') {
+        // Place Black Hole right in front of dummy so subsequent Q refracts cleanly through it!
+        aimX = dummy.x - 45;
+        aimY = dummy.y;
+      } else if (sk.kind === 'tp_e') {
+        aimX = dummy.x - 48;
+        aimY = dummy.y;
       } else if (sk.kind === 'mdp_w') {
         // Dash right past the dummy so Echo Clone cuts straight through the dummy!
         aimX = Math.min(PREVIEW_ARENA_W - 140, dummy.x + 70);
@@ -291,7 +309,8 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       sim.audible = true;
       resetPositions(sim.world, sim.hero, sim.dummy, true);
       executePreviewSkill(idx, true);
-      sim.timer = idx === 3 ? 2.5 : 1.75;
+      const isCyclingQ = idx === 0 && (sim.heroId === 'tieu_phong' || sim.heroId === 'doan_du');
+      sim.timer = idx === 3 ? 2.5 : isCyclingQ ? 1.05 : sk?.kind === 'dd_w' ? 2.4 : 1.75;
     },
     [executePreviewSkill, resetPositions, skills]
   );
@@ -458,11 +477,13 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
             sim.timer = curStep.delayAfter;
           }
         } else {
-          // Repeat single skill cleanly
-          resetPositions(w, h, d, false);
+          // Repeat single skill cleanly (cycle through all 3 stages/forms for Tiêu Phong Q & Đoàn Dự Q!)
+          const isCyclingQ = sim.singleIdx === 0 && (sim.heroId === 'tieu_phong' || sim.heroId === 'doan_du');
+          const isDdStealth = sim.singleIdx === 1 && sim.heroId === 'doan_du';
+          resetPositions(w, h, d, false, isCyclingQ);
           sim.audible = false; // Repeat loops quietly after initial audible cast
           executePreviewSkill(sim.singleIdx, false);
-          sim.timer = sim.singleIdx === 3 ? 2.4 : 1.7;
+          sim.timer = sim.singleIdx === 3 ? 2.4 : isCyclingQ ? 1.05 : isDdStealth ? 2.4 : 1.7;
         }
       }
 

@@ -22,8 +22,9 @@ export function updatePlayerControl(world: WorldState, save: SaveData, cb: Comba
   }
   const spd =
     hero.speed *
-    (hero.speedBoostTimer > 0 || (hero.berserkTimer && hero.berserkTimer > 0) ? 1.35 : 1) *
+    (hero.speedBoostTimer > 0 || (hero.berserkTimer && hero.berserkTimer > 0) || (hero.stealthTimer && hero.stealthTimer > 0) ? 1.35 : 1) *
     (hero.dharmaFormTimer && hero.dharmaFormTimer > 0 ? 1.28 : 1) *
+    (hero.dragonRageTimer && hero.dragonRageTimer > 0 ? 1.25 : 1) *
     (hero.slowTimer > 0 && !(hero.unstoppableTimer && hero.unstoppableTimer > 0) ? 0.72 : 1);
 
   let kx = 0;
@@ -79,13 +80,14 @@ export function updatePlayerControl(world: WorldState, save: SaveData, cb: Comba
     hero.moving = false;
   }
 
-  // Smart Auto-Attack (ON by default — strikes smoothly in both PvE & PvP without mashing left-click!)
-  if (world.autoAttackOn && hero.aaTimer <= 0) {
+  // Smart Auto-Attack (ON by default — pauses while Stealthed so it never breaks Đoàn Dự's invisibility!)
+  if (world.autoAttackOn && hero.aaTimer <= 0 && !(hero.stealthTimer && hero.stealthTimer > 0)) {
     let nearest: Unit | null = null;
     let bestD = hero.range + 46;
     for (let i = 0; i < world.enemies.length; i++) {
       const e = world.enemies[i];
       if (e.dead) continue;
+      if (e.stealthTimer && e.stealthTimer > 0 && dist2D(hero.x, hero.y, e.x, e.y) > 120) continue;
       const d = dist2D(hero.x, hero.y, e.x, e.y) - e.radius;
       if (d <= bestD) {
         bestD = d;
@@ -118,6 +120,19 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
   if (u.berserkTimer && u.berserkTimer > 0) u.berserkTimer = Math.max(0, u.berserkTimer - dt);
   if (u.giantTimer && u.giantTimer > 0) u.giantTimer = Math.max(0, u.giantTimer - dt);
   if (u.unstoppableTimer && u.unstoppableTimer > 0) u.unstoppableTimer = Math.max(0, u.unstoppableTimer - dt);
+  if (u.dragonRageTimer && u.dragonRageTimer > 0) u.dragonRageTimer = Math.max(0, u.dragonRageTimer - dt);
+  if (u.stealthLockout && u.stealthLockout > 0) u.stealthLockout = Math.max(0, u.stealthLockout - dt);
+  if (u.stealthTimer && u.stealthTimer > 0) {
+    u.stealthTimer = Math.max(0, u.stealthTimer - dt);
+    if (u.stealthTimer <= 0) u.stealthAmbushReady = false;
+  }
+  if (u.tpQWindow && u.tpQWindow > 0) {
+    u.tpQWindow = Math.max(0, u.tpQWindow - dt);
+    if (u.tpQWindow <= 0 && u.tpQStage) {
+      u.tpQStage = 0;
+      u.cds[0] = Math.max(u.cds[0], 1.5);
+    }
+  }
   if (u.bossWindup) {
     u.bossWindup.t += dt;
     if (u.bossWindup.t >= u.bossWindup.dur) u.bossWindup = null;
@@ -134,10 +149,12 @@ export function stepUnitPhysics(world: WorldState, save: SaveData, u: Unit, dt: 
     u.venomTimer -= dt;
     if (u.venomTimer <= 0) u.venomStacks = 0;
   }
-  // Cưu Ma Trí R Minh Vương Form grants +45% faster cooldown recovery on Q/W/E!
+  // Cưu Ma Trí R Minh Vương Form (+45% CDR Q/W/E) & Tiêu Phong R Long Thần (+35% CDR Q)!
   const cdRate = u.dharmaFormTimer && u.dharmaFormTimer > 0 ? 1.82 : 1;
+  const tpQRate = u.dragonRageTimer && u.dragonRageTimer > 0 ? 1.54 : 1;
   for (let i = 0; i < 4; i++) {
-    if (u.cds[i] > 0) u.cds[i] = Math.max(0, u.cds[i] - dt * (i < 3 ? cdRate : 1));
+    const rate = i === 0 ? Math.max(cdRate, tpQRate) : i < 3 ? cdRate : 1;
+    if (u.cds[i] > 0) u.cds[i] = Math.max(0, u.cds[i] - dt * rate);
   }
 
   if (u.team === 'player' || u.isPvp) {
@@ -365,22 +382,67 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
       }
     }
 
-    // Curved converging blades (Cưu Ma Trí Q X-Slash Flame Sabers!)
+    // Curved converging blades / dragons / S-arc swords
     if (p.curveSign && p.curveRate) {
       const curA = Math.atan2(p.vy, p.vx);
       const spd = Math.hypot(p.vx, p.vy);
       const nextA = curA + p.curveSign * p.curveRate * dt;
       p.vx = Math.cos(nextA) * spd;
       p.vy = Math.sin(nextA) * spd;
+      if (p.baseAngle !== undefined) p.baseAngle = nextA;
     }
 
-    // Living Silkworm Swarm Ult (Du Thản Chi R): curves out briefly then hunts nearest enemy!
+    // Đoàn Dự [E + Q] Synergy: Shooting Lục Mạch Q through friendly Black Hole refracts 3 extra beams!
+    if (p.kind === 'meridian_laser' && !p.blackholeRefracted && p.owner && p.owner.def.id === 'doan_du' && p.pierce) {
+      for (let di = 0; di < world.decals.length; di++) {
+        const dec = world.decals[di];
+        if (dec.kind !== 'blackhole' || dec.team !== p.team) continue;
+        if (dist2D(p.x, p.y, dec.x, dec.y) <= dec.radius * 0.78) {
+          p.blackholeRefracted = true;
+          AudioFX.play('sword');
+          spawnEffect(world, { kind: 'shockwave', x: dec.x, y: dec.y, r0: 14, r1: 118, color: '#8ef6ff', width: 9, dur: 0.28 });
+          spawnFloater(world, dec.x, dec.y - 26, '✦ KHÚC XẠ BẮC MINH (+3 KIẾM)!', '#9efaff', 15, true);
+          const foes = p.team === 'player' ? world.enemies : world.player ? [world.player] : [];
+          const alive = foes.filter((e) => !e.dead);
+          const refCols = ['#ff5268', '#52e0ff', '#c87dff'];
+          const baseA = Math.atan2(p.vy, p.vx);
+          for (let r = 0; r < 3; r++) {
+            const tgt = alive.length > 0 ? alive[r % alive.length] : null;
+            const ra = tgt ? angleTo(dec.x, dec.y, tgt.x, tgt.y) + (r - 1) * 0.16 : baseA + (r - 1) * 0.42;
+            world.projectiles.push({
+              kind: 'meridian_laser',
+              team: p.team,
+              owner: p.owner,
+              x: dec.x,
+              y: dec.y,
+              vx: Math.cos(ra) * 1050,
+              vy: Math.sin(ra) * 1050,
+              radius: 15,
+              dmg: Math.round(p.owner.atk * 0.48),
+              color: refCols[r],
+              len: 66,
+              width: 10,
+              life: 0.65,
+              t: 0,
+              pierce: false,
+              homing: tgt,
+              blackholeRefracted: true,
+              hitSet: new Set(),
+              trail: [],
+            });
+          }
+          break;
+        }
+      }
+    }
+
+    // Living Silkworm Swarm Ult (Du Thản Chi R): curves out briefly then hunts nearest visible enemy!
     if (p.isWormUlt && p.t >= 0.36 && (!p.homing || p.homing.dead)) {
       const foes = p.team === 'player' ? world.enemies : world.player ? [world.player] : [];
       let best: Unit | null = null;
       let bestD = Infinity;
       for (let k = 0; k < foes.length; k++) {
-        if (foes[k].dead) continue;
+        if (foes[k].dead || (foes[k].stealthTimer && foes[k].stealthTimer! > 0)) continue;
         const d = dist2D(p.x, p.y, foes[k].x, foes[k].y);
         if (d < bestD) {
           bestD = d;
@@ -388,6 +450,11 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
         }
       }
       if (best) p.homing = best;
+    }
+
+    // Stealth breaks incoming homing missile locks!
+    if (p.homing && (p.homing.dead || (p.homing.stealthTimer && p.homing.stealthTimer > 0))) {
+      p.homing = null;
     }
 
     if (p.homing && !p.homing.dead) {
@@ -571,6 +638,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
         }
         p.hitSet.add(tgt.uid);
         const dealt = dealDamage(world, save, cb, p.owner, tgt, p.dmg, {
+          crit: !!p.forceCrit,
           applyDragon: p.applyDragon,
           dragonCount: p.dragonCount || 1,
           applyIce: p.applyIce,
@@ -582,6 +650,15 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           sparkColor: p.color,
           volleyId: p.volleyId,
         });
+        if (p.knockbackDist && !tgt.dead && !(tgt.unstoppableTimer && tgt.unstoppableTimer > 0)) {
+          const ka = Math.atan2(p.vy, p.vx);
+          tgt.pullStartX = tgt.x;
+          tgt.pullStartY = tgt.y;
+          tgt.pullEndX = clamp(tgt.x + Math.cos(ka) * p.knockbackDist, 95, world.arena.w - 95);
+          tgt.pullEndY = clamp(tgt.y + Math.sin(ka) * p.knockbackDist, 95, world.arena.h - 95);
+          tgt.pullT = 0.001;
+          tgt.pullDur = 0.11;
+        }
         if (p.lifestealPct && p.owner && !p.owner.dead && dealt > 0) {
           p.owner.hp = Math.min(p.owner.maxHp, p.owner.hp + Math.round(dealt * p.lifestealPct));
         }
@@ -647,8 +724,39 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
     const d = world.decals[i];
     d.t += dt;
     if (d.t >= d.dur) {
+      // Bagua Decoy bursts into a slowing Bagua wave when it vanishes!
+      if (d.kind === 'bagua_decoy' && d.owner && !d.owner.dead) {
+        const owner = d.owner;
+        const foes = d.team === 'player' ? world.enemies : world.player ? [world.player] : [];
+        spawnEffect(world, { kind: 'shockwave', x: d.x, y: d.y, r0: 14, r1: 138, color: '#64ebff', width: 10, dur: 0.34 });
+        spawnParticles(world, d.x, d.y - 18, 20, { color: ['#64ebff', '#ffffff', '#6ef5c8'], speedMin: 60, speedMax: 220 });
+        foes.forEach((e) => {
+          if (!e.dead && dist2D(d.x, d.y, e.x, e.y) <= 138 + e.radius) {
+            e.slowTimer = Math.max(e.slowTimer, 1.6);
+            dealDamage(world, save, cb, owner, e, owner.atk * 0.78, { color: '#78f0ff' });
+          }
+        });
+      }
       world.decals.splice(i, 1);
       continue;
+    }
+
+    // Đoàn Dự [E] Bắc Minh Mê Vụ: Stepping inside his own Black Hole re-activates Stealth!
+    if (
+      d.kind === 'blackhole' &&
+      d.owner &&
+      d.owner.def.id === 'doan_du' &&
+      !d.owner.dead &&
+      !(d.owner.stealthLockout && d.owner.stealthLockout > 0)
+    ) {
+      if (dist2D(d.x, d.y, d.owner.x, d.owner.y) <= d.radius + 18) {
+        const wasVisible = !(d.owner.stealthTimer && d.owner.stealthTimer > 0.15);
+        d.owner.stealthTimer = Math.max(d.owner.stealthTimer || 0, 0.75);
+        d.owner.stealthAmbushReady = true;
+        if (wasVisible) {
+          spawnFloater(world, d.owner.x, d.owner.y - 30, '☯ MÊ VỤ ẨN THÂN!', '#84f6ff', 14);
+        }
+      }
     }
 
     if (d.tickRate && d.owner) {
@@ -670,6 +778,47 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
         d.tickTimer = 0;
         const foes = d.team === 'player' ? world.enemies : world.player ? [world.player] : [];
         const owner = d.owner;
+
+        // Bagua Decoy periodically fires a homing Lục Mạch sword at nearest foe!
+        if (d.kind === 'bagua_decoy' && !owner.dead) {
+          let best: Unit | null = null;
+          let bestD = 540;
+          for (let k = 0; k < foes.length; k++) {
+            if (foes[k].dead) continue;
+            const dist = dist2D(d.x, d.y, foes[k].x, foes[k].y);
+            if (dist < bestD) {
+              bestD = dist;
+              best = foes[k];
+            }
+          }
+          if (best) {
+            const a = angleTo(d.x, d.y, best.x, best.y);
+            d.facing = a;
+            AudioFX.play('sword');
+            world.projectiles.push({
+              kind: 'meridian_laser',
+              team: owner.team,
+              owner,
+              x: d.x + Math.cos(a) * 18,
+              y: d.y + Math.sin(a) * 18,
+              vx: Math.cos(a) * 980,
+              vy: Math.sin(a) * 980,
+              radius: 15,
+              dmg: Math.round(owner.atk * 0.48),
+              color: '#64ebff',
+              len: 64,
+              width: 10,
+              life: 0.72,
+              t: 0,
+              pierce: false,
+              homing: best,
+              hitSet: new Set(),
+              trail: [],
+            });
+          }
+          continue;
+        }
+
         foes.forEach((e) => {
           if (e.dead) return;
           if (dist2D(d.x, d.y, e.x, e.y) <= d.radius + e.radius * 0.7) {
@@ -680,6 +829,9 @@ export function updateDecals(world: WorldState, save: SaveData, cb: CombatCallba
                 owner.hp = Math.min(owner.maxHp, owner.hp + 22);
                 owner.qi = Math.min(owner.maxQi, owner.qi + 6);
               }
+            } else if (d.kind === 'crater' && owner.def.id === 'tieu_phong') {
+              e.slowTimer = Math.max(e.slowTimer, 0.9);
+              dealDamage(world, save, cb, owner, e, owner.atk * 0.26, { color: '#ff9638', silent: true, noCrit: true });
             } else if (d.kind === 'fire_pool') {
               dealDamage(world, save, cb, owner, e, owner.atk * 0.22, { color: '#ff8a38', silent: true, noCrit: true });
             } else if (d.kind === 'poison_pool') {

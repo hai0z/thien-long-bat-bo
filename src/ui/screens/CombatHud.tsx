@@ -189,7 +189,15 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
           <div className="moba-panel px-3 py-2.5 flex items-center gap-3 pointer-events-auto max-w-full">
             {/* Champion Medallion & Tag-Team Switcher */}
             <div className="flex flex-col items-center gap-1 shrink-0">
-              <div className="relative w-14 h-14 rounded-full border-2 border-[#f0c464] flex items-center justify-center bg-gradient-to-b from-[#2b2218] to-[#110e0c] shadow-lg overflow-hidden">
+              <div
+                className={`relative w-14 h-14 rounded-full border-2 flex items-center justify-center bg-gradient-to-b from-[#2b2218] to-[#110e0c] shadow-lg overflow-hidden ${
+                  hero.stealthTimer && hero.stealthTimer > 0
+                    ? 'border-[#64ebff] shadow-[0_0_14px_rgba(100,235,255,0.65)]'
+                    : hero.dragonRageTimer && hero.dragonRageTimer > 0
+                      ? 'border-[#ff9d2e] shadow-[0_0_14px_rgba(255,157,46,0.7)]'
+                      : 'border-[#f0c464]'
+                }`}
+              >
                 <PortraitCanvas charId={hero.id} width={64} height={64} className="w-full h-full block" />
                 {hero.id === 'cuu_ma_tri' && (
                   <span className="absolute bottom-0 right-0 px-1.5 bg-[#0d1016] border border-[#f0c464] text-[10px] font-mono font-bold text-[#ffe28a] rounded-full">
@@ -201,6 +209,22 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
                     ✦{hero.starStacks}/3
                   </span>
                 )}
+                {hero.id === 'doan_du' && (
+                  <span
+                    className={`absolute bottom-0 right-0 px-1.5 bg-[#0d1016] border text-[10px] font-mono font-bold rounded-full ${
+                      hero.stealthTimer && hero.stealthTimer > 0
+                        ? 'border-[#64ebff] text-[#8cf8ff]'
+                        : 'border-[#52d4ff]/70 text-[#b4f2ff]'
+                    }`}
+                  >
+                    {hero.stealthTimer && hero.stealthTimer > 0 ? '☯ẨN' : `Q${((hero.ddQForm || 0) % 3) + 1}`}
+                  </span>
+                )}
+                {hero.id === 'tieu_phong' && ((hero.tpQWindow && hero.tpQWindow > 0 && hero.tpQStage) || (hero.dragonRageTimer && hero.dragonRageTimer > 0)) ? (
+                  <span className="absolute bottom-0 right-0 px-1.5 bg-[#291208] border border-[#ffbe3b] text-[10px] font-mono font-bold text-[#ffe578] rounded-full">
+                    {hero.tpQWindow && hero.tpQWindow > 0 && hero.tpQStage ? `Q${hero.tpQStage + 1}` : '🔥'}
+                  </span>
+                ) : null}
               </div>
               <div className="text-[11px] font-bold text-[#ffeaad] leading-none">{hero.name}</div>
               {snap.party.length > 1 && (
@@ -227,7 +251,7 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
               )}
             </div>
 
-            {/* Skills Q/W/E/R + Summoners C/D/F + HP/Qi Bars */}
+            {/* Skills Q/W/E/R + Summoners D/F + HP/Qi Bars */}
             <div className="space-y-2 min-w-0">
               <div className="flex items-end gap-1.5 sm:gap-2">
                 {hero.skills.map((sk, idx) => {
@@ -235,6 +259,17 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
                   const onCd = cd > 0.05;
                   const noQi = hero.qi < sk.qi;
                   const ultReady = idx === 3 && !onCd && !noQi;
+                  let dynamicShort = sk.short;
+                  let stageGlow = false;
+                  if (idx === 0 && hero.id === 'tieu_phong') {
+                    const st = hero.tpQWindow && hero.tpQWindow > 0 ? hero.tpQStage || 0 : 0;
+                    dynamicShort = st === 0 ? '1.Kiến Long' : st === 1 ? '2.Song Long' : '3.Hữu Hối';
+                    stageGlow = st > 0 && !onCd;
+                  } else if (idx === 0 && hero.id === 'doan_du') {
+                    const fm = (hero.ddQForm || 0) % 3;
+                    dynamicShort = fm === 0 ? '1.Đại Kiếm' : fm === 1 ? '2.Tam Kiếm' : '3.Hồi Kiếm';
+                    stageGlow = !!(hero.stealthTimer && hero.stealthTimer > 0 && !onCd);
+                  }
                   return (
                     <button
                       key={sk.key}
@@ -248,13 +283,13 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
                         gameController.setHoverSkill(-1);
                         setHoveredSkill(null);
                       }}
-                      className={`lol-skill ${idx === 3 ? 'is-ult' : ''} ${ultReady ? 'ult-glow' : ''} ${
+                      className={`lol-skill ${idx === 3 ? 'is-ult' : ''} ${ultReady || stageGlow ? 'ult-glow' : ''} ${
                         noQi && !onCd ? 'opacity-65' : ''
                       }`}
                     >
                       <SkillIcon skill={sk} />
                       <span className="text-[9px] font-bold text-[#f4ead5] truncate max-w-[92%] mt-0.5">
-                        {sk.short}
+                        {dynamicShort}
                       </span>
                       <span className="key-badge">{sk.key}</span>
                       {sk.qi > 0 && <span className="cost-badge">{sk.qi}</span>}
