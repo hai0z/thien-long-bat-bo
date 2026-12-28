@@ -32,17 +32,17 @@ export interface ChampionComboGuide {
 
 export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
   mo_dung_bac: {
-    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'Đánh thường lên mục tiêu có Yến Ấn tăng 26% sát thương mỗi ấn và giảm 0,32 giây hồi Q. Tối đa 2 ấn trong 5 giây.',
-    stats: { hp: 78, dmg: 88, range: 90, mobility: 62 },
+    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'Tích 2 Yến Ấn rồi khai mở CHIÊU CUỐI Đẩu Chuyển Tinh Di [R] phản vạn đạn (kể cả Ultimate!), hấp thụ 48% ST & giáng Hoàn Thi Bỉ Thân! Đánh thường lên Yến Ấn tăng 25% ST/ấn & -0,30s hồi Q.',
+    stats: { hp: 78, dmg: 90, range: 90, mobility: 64 },
     combos: [
-      { title: 'Chỉ lực xuyên huyệt', tag: 'Liên chiêu', steps: ['W','E','Q','R'], tip: 'Lùi tạo bóng, nối chỉ làm chậm bằng E. Bắn Q từ hai phía rồi dùng R tiêu ấn.' },
-      { title: 'Thoát vây', tag: 'Biến chiêu', steps: ['W','E','Q','R','Q'], tip: 'Lùi tránh đòn, điểm chỉ rồi phong huyệt ngay trên đường đối thủ truy đuổi.' },
+      { title: 'Song Chỉ Khóa Huyệt • Đẩu Chuyển Quy Nguyên', tag: 'Liên chiêu', steps: ['W','E','Q','R'], tip: 'Lùi tạo bóng [W] → nối chỉ khóa huyệt [E] → bắn song chỉ [Q] tích 2 Yến Ấn → mở Đẩu Chuyển Tinh Di [R] phản đạn địch, kéo gom & kích nổ Hoàn Thi Bỉ Thân!' },
+      { title: 'Dĩ Bỉ Chi Đạo • Phản Ngược Chiêu Cuối', tag: 'Tuyệt kỹ Tông Sư', steps: ['R','Q','W','E'], tip: 'Canh đúng khoảnh khắc Boss/địch xả đạn hoặc Chiêu Cuối → bật [R] Đẩu Chuyển Tinh Di phản ngược đạn tự truy đuổi & hoàn trả 100% kình lực!' },
     ],
     previewSequence: [
-      { skillIdx: 1, delayAfter: 0.3, label: 'W • Yến Phản' },
-      { skillIdx: 2, delayAfter: 0.46, label: 'E • Phong Huyệt' },
-      { skillIdx: 0, delayAfter: 0.58, label: 'Q • Tham Hợp Chỉ' },
-      { skillIdx: 3, delayAfter: 2.1, label: 'R • Tinh Hà Quy Yến' },
+      { skillIdx: 1, delayAfter: 0.35, label: 'W • Yến Phản dựng bóng' },
+      { skillIdx: 2, delayAfter: 0.46, label: 'E • Phong Huyệt nối chỉ khóa choáng' },
+      { skillIdx: 0, delayAfter: 0.56, label: 'Q • Tham Hợp Song Chỉ tích 2 Ấn' },
+      { skillIdx: 3, delayAfter: 2.35, label: 'R • ĐẨU CHUYỂN TINH DI (Phản Vạn Đạn & Hoàn Thi Bỉ Thân!)', spawnIncomingOrb: true },
     ],
   },
   tieu_vien_son: {

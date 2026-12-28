@@ -594,21 +594,38 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     ctx.globalCompositeOperation = 'lighter';
     const isReflect = u.reflectTimer > 0;
     const isMdpMirror = isReflect && u.def.id === 'mo_dung_phuc';
+    const isMdbMirror = isReflect && u.def.id === 'mo_dung_bac';
     const r = 43 * scale;
     const g = ctx.createRadialGradient(0, 0, r * 0.55, 0, 0, r);
     g.addColorStop(0, 'transparent');
     g.addColorStop(
       0.85,
-      isMdpMirror ? 'rgba(155,188,255,0.58)' : isReflect ? 'rgba(92,250,205,0.48)' : 'rgba(255,232,148,0.28)'
+      isMdbMirror
+        ? 'rgba(196,142,255,0.62)'
+        : isMdpMirror
+          ? 'rgba(155,188,255,0.58)'
+          : isReflect
+            ? 'rgba(92,250,205,0.48)'
+            : 'rgba(255,232,148,0.28)'
     );
-    g.addColorStop(1, isMdpMirror ? '#dceaff' : isReflect ? '#98ffe0' : '#fff0b3');
+    g.addColorStop(1, isMdbMirror ? '#ffdfa4' : isMdpMirror ? '#dceaff' : isReflect ? '#98ffe0' : '#fff0b3');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isMdpMirror ? '#b4d0ff' : isReflect ? '#7cf7cf' : '#ffe38a';
+    ctx.strokeStyle = isMdbMirror ? '#d6adff' : isMdpMirror ? '#b4d0ff' : isReflect ? '#7cf7cf' : '#ffe38a';
     ctx.lineWidth = isReflect ? 3.2 : 2;
     ctx.stroke();
+    if (isMdbMirror) {
+      // Patriarch cosmic starlight ring orbiting the Đẩu Chuyển Tinh Di barrier
+      ctx.strokeStyle = 'rgba(255, 223, 164, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 7, world.time * 4, world.time * 4 + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.restore();
   }
 
@@ -687,8 +704,8 @@ export function drawUnitOverhead(ctx: CanvasRenderingContext2D, u: Unit, world: 
     ccTxt = `🔥 LONG THẦN • ${u.dragonRageTimer.toFixed(1)}s`;
     ccCol = '#ffe066';
   } else if (u.reflectTimer > 0) {
-    ccTxt = '☯ PHẢN ĐÒN';
-    ccCol = '#7ef7c8';
+    ccTxt = u.def.id === 'mo_dung_bac' ? '🪞 ĐẨU CHUYỂN TINH DI' : u.def.id === 'mo_dung_phuc' ? '🪞 ĐẨU CHUYỂN' : '☯ PHẢN ĐÒN';
+    ccCol = u.def.id === 'mo_dung_bac' ? '#ffe49e' : u.def.id === 'mo_dung_phuc' ? '#b8d4ff' : '#7ef7c8';
   }
   if (ccTxt) {
     ctx.font = 'bold 11px system-ui, sans-serif';

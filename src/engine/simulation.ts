@@ -612,40 +612,93 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
     for (let j = 0; j < targets.length; j++) {
       const tgt = targets[j];
       if (tgt.dead || p.hitSet.has(tgt.uid)) continue;
-      if (dist2D(p.x, p.y, tgt.x, tgt.y) <= p.radius + tgt.radius) {
-        if (tgt.reflectTimer > 0 && !p.reflected && !p.isUlt && p.kind !== 'dragon_ult') {
+      const hitBody = dist2D(p.x, p.y, tgt.x, tgt.y) <= p.radius + tgt.radius;
+      const mdbPvpReflectReady = !tgt.isPvp || (tgt.starField?.reflected || 0) < 2;
+      const isMdbUltActive = tgt.def.id === 'mo_dung_bac' && tgt.reflectTimer > 0 && mdbPvpReflectReady;
+      const hitMdbAura =
+        !hitBody &&
+        isMdbUltActive &&
+        !p.reflected &&
+        dist2D(p.x, p.y, tgt.x, tgt.y) <= p.radius + 66;
+      const awayFromShooter = !p.owner || dist2D(p.x, p.y, p.owner.x, p.owner.y) >= 115;
+      const hitMdbStarField =
+        !hitBody &&
+        !hitMdbAura &&
+        isMdbUltActive &&
+        !p.reflected &&
+        awayFromShooter &&
+        !!tgt.starField &&
+        tgt.starField.until > world.time &&
+        dist2D(p.x, p.y, tgt.starField.x, tgt.starField.y) <= p.radius + tgt.starField.radius;
+      if (hitBody || hitMdbAura || hitMdbStarField) {
+        const canReflect =
+          !p.reflected &&
+          (isMdbUltActive || (tgt.def.id !== 'mo_dung_bac' && tgt.reflectTimer > 0 && !p.isUlt && p.kind !== 'dragon_ult'));
+        if (canReflect) {
+          const origOwner = p.owner;
           p.reflected = true;
           p.team = tgt.team;
           p.owner = tgt;
-          p.vx = -p.vx * 1.24;
-          p.vy = -p.vy * 1.24;
-          const refMult = tgt.isPvp ? 1.05 : tgt.team === 'player' ? 1.68 : 0.35;
-          p.dmg = Math.round(p.dmg * refMult);
-          p.color = tgt.def.id === 'mo_dung_phuc' ? '#a8c4ff' : tgt.team === 'player' ? '#6ef7cc' : '#a8c8ff';
+          const isMdb = tgt.def.id === 'mo_dung_bac';
+          const isMdp = tgt.def.id === 'mo_dung_phuc';
+          const spdBoost = isMdb ? 1.32 : 1.24;
+          p.vx = -p.vx * spdBoost;
+          p.vy = -p.vy * spdBoost;
+          const refMult = isMdb
+            ? tgt.isPvp
+              ? 0.85
+              : tgt.team === 'player'
+                ? 2.0
+                : 0.42
+            : tgt.isPvp
+              ? 1.05
+              : tgt.team === 'player'
+                ? 1.68
+                : 0.35;
+          const rawRefDmg = Math.round(p.dmg * refMult);
+          p.dmg = isMdb ? Math.min(tgt.isPvp ? 175 : 950, rawRefDmg) : rawRefDmg;
+          p.color = isMdb ? '#e2b4ff' : isMdp ? '#a8c4ff' : tgt.team === 'player' ? '#6ef7cc' : '#a8c8ff';
           p.hitSet.clear();
-          p.life = p.t + 0.9;
-          if (tgt.def.id === 'mo_dung_phuc') {
+          p.life = p.t + (isMdb ? 1.15 : 0.9);
+          if (isMdp) {
             tgt.starStacks = Math.min(3, (tgt.starStacks || 0) + 1);
             tgt.cds[0] = Math.max(0, tgt.cds[0] - 0.8);
             const cap = tgt.isPvp ? 400 : 920;
             tgt.reflectDamageStored = Math.min(cap, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.3));
+          } else if (isMdb) {
+            if (tgt.starField) tgt.starField.reflected = (tgt.starField.reflected || 0) + 1;
+            p.applySwallow = true;
+            p.volleyId = `mdb_ref_${tgt.uid}_${Math.round((tgt.starField?.until || world.time) * 10)}`;
+            if (origOwner && !origOwner.dead && !(origOwner.stealthTimer && origOwner.stealthTimer > 0)) {
+              p.homing = origOwner;
+            }
+            const cap = tgt.isPvp ? 165 : 850;
+            tgt.reflectDamageStored = Math.min(cap, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.25));
           }
-          if (!tgt.lastReflectPop || world.time - tgt.lastReflectPop > 0.45) {
+          if (!tgt.lastReflectPop || world.time - tgt.lastReflectPop > 0.36) {
             tgt.lastReflectPop = world.time;
+            if (isMdb) tgt.cds[0] = Math.max(0, tgt.cds[0] - 0.5);
             AudioFX.play('mdp_e');
-            spawnEffect(world, { kind: 'shockwave', x: tgt.x, y: tgt.y, r0: 15, r1: 95, color: p.color, dur: 0.32 });
+            const rx = hitMdbStarField ? p.x : tgt.x;
+            const ry = hitMdbStarField ? p.y : tgt.y;
+            spawnEffect(world, { kind: 'shockwave', x: rx, y: ry, r0: 14, r1: isMdb ? 115 : 95, color: p.color, width: isMdb ? 12 : 8, dur: 0.34 });
             spawnFloater(
               world,
-              tgt.x,
-              tgt.y - 12,
-              tgt.def.id === 'mo_dung_phuc' ? `🪞 ĐẨU CHUYỂN TINH DI (x${refMult.toFixed(2)})!` : '☯ PHẢN ĐÒN!',
-              p.color,
-              17,
+              rx,
+              ry - 16,
+              isMdb
+                ? `🪞 ĐẨU CHUYỂN TINH DI!`
+                : isMdp
+                  ? `🪞 ĐẨU CHUYỂN TINH DI (x${refMult.toFixed(2)})!`
+                  : '☯ PHẢN ĐÒN!',
+              isMdb ? '#ffe49e' : p.color,
+              isMdb ? 18 : 17,
               true
             );
           }
           break;
         }
+        if (!hitBody) continue;
         p.hitSet.add(tgt.uid);
         const dealt = dealDamage(world, save, cb, p.owner, tgt, p.dmg, {
           basic: (p.kind === 'aa_bolt' || (p.kind === 'ice_talisman' && !p.boomerang)) && !p.reflected,
@@ -655,6 +708,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           applyIce: p.applyIce,
           iceCount: p.iceCount || 1,
           applyStar: p.applyStar,
+          applySwallow: p.applySwallow,
           applyVenom: p.applyVenom,
           venomCount: p.venomCount || 1,
           stun: p.stunDur,

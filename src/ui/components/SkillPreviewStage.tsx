@@ -201,7 +201,7 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
     hero.tpQStage = prevTpStage;
     hero.tpQWindow = prevTpWin;
     hero.ddQForm = prevDdForm;
-    hero.swallowNest = hero.orchard = hero.mirror = undefined;
+    hero.swallowNest = hero.starField = hero.orchard = hero.mirror = undefined;
     hero.moonUntil = dummy.faultUntil = 0;
     hero.ironHits = 0;
     dummy.petals = dummy.swallow = undefined;
@@ -244,10 +244,39 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       const sk = hero.def.skills?.[skillIdx];
       if (!sk) return;
 
-      // For reflect / orb-intercept skills (Hư Trúc E Tam Châu / Mộ Dung Phục E Tinh Di), fire mock enemy orbs!
-      const isReflectSkill = sk.kind === 'ht_e' || sk.kind === 'mdp_e' || forceIncomingOrb;
+      // For reflect / orb-intercept skills (Hư Trúc E / Mộ Dung Phục E / Mộ Dung Bác R Ultimate Đẩu Chuyển), fire mock enemy orbs!
+      const isReflectSkill = sk.kind === 'ht_e' || sk.kind === 'mdp_e' || sk.kind === 'mdb_r' || forceIncomingOrb;
       if (isReflectSkill) {
         spawnIncomingPreviewOrbs(world, dummy, hero);
+        if (sk.kind === 'mdb_r') {
+          world.delayedActions.push({
+            t: 0.36,
+            fn: () => {
+              const a = Math.atan2(hero.y - dummy.y, hero.x - dummy.x);
+              const spd = 520;
+              world.projectiles.push({
+                kind: 'dragon_ult',
+                isUlt: true,
+                team: 'enemy',
+                owner: dummy,
+                x: dummy.x + Math.cos(a) * 28,
+                y: dummy.y + Math.sin(a) * 28,
+                vx: Math.cos(a) * spd,
+                vy: Math.sin(a) * spd,
+                speed: spd,
+                radius: 22,
+                len: 64,
+                dmg: 220,
+                color: '#ff6428',
+                life: 1.5,
+                t: 0,
+                pierce: false,
+                hitSet: new Set(),
+                seed: Math.random() * 10,
+              });
+            },
+          });
+        }
       }
 
       // Compute ideal aim point for the preview showcase

@@ -156,18 +156,27 @@ export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number)
       break;
     case 'mdb_e':
     case 'mdb_r': {
-      const ult=e.text==='mdb_r', n=ult?7:4, t=Math.min(1,p/(ult?0.62:0.52));
-      ring(r,col,1.6,true);
+      const ult=e.text==='mdb_r', n=ult?7:4, t=Math.min(1,p/(ult?0.4:0.52));
+      ring(r, ult ? '#e6ceff' : col, ult ? 3.2 : 1.6, true);
+      if (ult) {
+        // PRO MAX Đẩu Chuyển Tinh Di Grandmaster Domain: twin counter-rotating cosmic mirror rings & golden 7-star aura!
+        ring(r * 0.82, '#ffdfa4', 2.0);
+        ring(r * (0.28 + 0.12 * Math.sin(p * 14)), '#d2a6ff', 2.4, true);
+        for (let m = 0; m < 7; m++) {
+          const ma = tau * m / 7 - p * 2.6;
+          at(Math.cos(ma) * r * 0.9, Math.sin(ma) * r * 0.9, ma + p * 3, 0.72, star);
+        }
+      }
       const radius=r*(1-t**4);
       const points=[];
       for(let i=0;i<=n;i++) {
-        const a=t*tau*0.35+tau*i*(ult?3:1)/n;
+        const a=t*tau*0.45+tau*i*(ult?3:1)/n;
         points.push(Math.cos(a)*radius,Math.sin(a)*radius);
       }
-      trail(points,2.8);
-      for(let i=0;i<n;i++) at(points[i*2],points[i*2+1],tau*i/n+p,ult?1:0.7,star);
-      if (ult) at(0,-16,0,1.8,swallow);
-      if(t===1) ring(r*(p-0.5)*2,light,7);
+      trail(points, ult ? 3.6 : 2.8, ult ? '#ffdfa4' : col);
+      for(let i=0;i<n;i++) at(points[i*2],points[i*2+1],tau*i/n+p*2,ult?1.15:0.7,star);
+      if (ult) at(0,-16,p*1.4,1.95,swallow);
+      if(t===1 && p < 0.65) ring(r*(p-0.38)*3.2,light,ult?9:7);
       break;
     }
     case 'tvs_q':

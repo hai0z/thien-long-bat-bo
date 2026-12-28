@@ -3,7 +3,7 @@ import type { SkillDef, Unit, Vec2 } from '../types/game';
 import type { SkillContext } from './skills';
 import { dealDamage, type DamageOptions } from './combat';
 import { clamp, pointToSegDist } from './math';
-import { addScreenJuice, spawnEffect, spawnFloater } from './world';
+import { addScreenJuice, spawnEffect, spawnFloater, spawnParticles, triggerGpuShockwave } from './world';
 
 const distance = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
 const offset = (o: Vec2, a: number, d: number) => ({ x: o.x + Math.cos(a) * d, y: o.y + Math.sin(a) * d });
@@ -80,62 +80,138 @@ export function castGallerySkill(
     case 'mdb_q':
       AudioFX.play('mdp_q');
       art(sk.kind, origin, end, 22, 0.34);
-      for (const e of foes) if (onSegment(e, origin, end, 22) && hit(e, 1.82, {volleyId})) {
+      for (const e of foes) if (onSegment(e, origin, end, 22) && hit(e, 1.78, {volleyId})) {
         mark(e, 'swallow');
         if (stacks(e, 'swallow') === 2) {
           art('thread', e, hero, 16, 0.4);
-          shield(125, 1.7);
+          shield(120, 1.7);
         }
       }
       if (nest) {
         const ray = offset(nest, Math.atan2(aim.y-nest.y,aim.x-nest.x), sk.range);
         art('mdb_q', nest, ray, 26, 0.42);
-        for (const e of foes) if (onSegment(e,nest,ray,26)) hit(e, 1.12, {volleyId});
+        for (const e of foes) if (onSegment(e,nest,ray,26)) hit(e, 1.1, {volleyId});
       }
       break;
     case 'mdb_w':
       AudioFX.play('mdp_w');
       hero.swallowNest = {...origin, until:world.time+3.8};
-      shield(200,2.4);
+      shield(195, 2.4);
       hero.perfectDodgeTimer = 0.25;
       dash(offset(origin, aim.angle, -sk.range), 0.16, 0.3);
       art('nest',origin,aim,55,3.8);
-      refund(0,1.2);
+      refund(0, 1.15);
       art(sk.kind, origin, aim, radius, 0.7);
-      later(0.4, () => area(origin, radius, e => { if (hit(e, 1.42)) mark(e,'swallow'); }));
+      later(0.4, () => area(origin, radius, e => { if (hit(e, 1.4)) mark(e,'swallow'); }));
       break;
     case 'mdb_e':
       AudioFX.play('bell');
       art(sk.kind, aim, origin, radius, 0.62);
       if (nest) {
         art('thread',nest,aim,38,0.68);
-        for (const e of foes) if (onSegment(e,nest,aim,38) && hit(e,1.02)) e.slowTimer = 1.25;
+        for (const e of foes) if (onSegment(e,nest,aim,38) && hit(e,1.0)) e.slowTimer = 1.25;
       }
       later(0.3, () => area(aim, radius, e => {
-        if (hit(e, 1.82, {stun: 0.92})) mark(e, 'swallow');
+        if (hit(e, 1.8, {stun: 0.9})) mark(e, 'swallow');
       }));
       break;
-    case 'mdb_r':
+    case 'mdb_r': {
+      // [CHIÊU CUỐI PRO MAX] ĐẨU CHUYỂN TINH DI • VẠN TINH QUY NGUYÊN:
+      // 1.2s Star-Shifting Grandmaster Domain — reflects ALL projectiles (even Ultimates!) off body aura & Star Field as homing purple-gold bolts,
+      // absorbs incoming dmg, shifts foes toward center, and unleashes dual-wave "Hoàn Thi Bỉ Thân" counter-explosions!
       AudioFX.play('mdp_r');
-      art(sk.kind, aim, origin, radius, 1.0);
-      shield(260, 3);
-      // Opponents can cross a gap between the seven moving spokes (shared volleyId curbs burst spike).
-      for(let k=0;k<7;k++) later(0.08+k*0.085,()=>{
-        const star = offset(aim,aim.angle+k*Math.PI*2/7,radius);
-        art('thread',star,aim,28,0.32);
-        for(const e of foes) if(onSegment(e,star,aim,28)) hit(e,0.5,{silent:true,noCrit:true,volleyId});
-      });
-      later(0.55, () => {
-        AudioFX.play('crit');
-        area(aim, radius, e => {
-          const n = stacks(e,'swallow');
-          if (hit(e, 2.15 + 1.15 * n, {noCrit: true})) {
-            e.swallow = undefined;
-            if (n === 2) { refund(1,2.6); refund(0,1.2); }
+      AudioFX.play('mdp_e');
+      hero.reflectTimer = Math.max(hero.reflectTimer, 1.1);
+      hero.reflectDamageStored = 0;
+      hero.starField = { x: aim.x, y: aim.y, radius, until: world.time + 1.1, reflected: 0 };
+      hero.unstoppableTimer = Math.max(hero.unstoppableTimer ?? 0, 0.28);
+      shield(185, 2.6);
+      art(sk.kind, aim, origin, radius, 1.15);
+      spawnEffect(world, { kind: 'seal_stamp', x: aim.x, y: aim.y - 26, text: '斗轉星移', color: '#ffe49e', dur: 1.15 });
+      spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 22, r1: radius * 1.1, color: '#d2a6ff', width: 16, dur: 0.45 });
+      spawnFloater(world, hero.x, hero.y - 38, '🪞 ĐẨU CHUYỂN TINH DI • DI TINH HOÁN ĐẨU!', '#e8ceff', 18, true);
+      triggerGpuShockwave(world, aim.x, aim.y, { dur: 0.62, amplitude: 20, wavelength: 135, speed: 560 });
+      addScreenJuice(world, 0.35, 0.03, '#bd8aff', 0.16);
+
+      // Seven Big Dipper constellation spokes sweep inward & shift enemies gently toward the cosmic vortex!
+      for (let k = 0; k < 7; k++) later(0.09 + k * 0.072, () => {
+        const star = offset(aim, aim.angle + k * Math.PI * 2 / 7, radius);
+        art('thread', star, aim, 28, 0.32);
+        for (const e of foes) {
+          if (!e.dead && onSegment(e, star, aim, 28) && hit(e, 0.32, {silent: true, noCrit: true, volleyId})) {
+            if (!e.unstoppableTimer && !e.dead && e.invulnTimer <= 0) {
+              const d = distance(e, aim);
+              if (d > 30) {
+                const pa = Math.atan2(aim.y - e.y, aim.x - e.x);
+                const pull = Math.min(14, d * 0.14);
+                e.x = clamp(e.x + Math.cos(pa) * pull, 95, world.arena.w - 95);
+                e.y = clamp(e.y + Math.sin(pa) * pull, 95, world.arena.h - 95);
+              }
+            }
           }
-        });
+        }
+      });
+
+      const releaseCounterBolt = (counterBonus: number, allowCenterHit: boolean) => {
+        let hitCenter = false;
+        if (allowCenterHit) {
+          area(aim, radius, e => {
+            const n = stacks(e, 'swallow');
+            const totalRaw = (1.7 + 0.85 * n) * hero.atk + counterBonus;
+            if (dealDamage(world, save, cb, hero, e, totalRaw, {noCrit: true, sparkColor: '#ffe49e', color: counterBonus > 0 ? '#ffe899' : color}) > 0) {
+              hitCenter = true;
+              e.swallow = undefined;
+              if (n === 2) { refund(1, 2.2); refund(0, 1.0); }
+            }
+          });
+        }
+        if (counterBonus > 0) {
+          spawnFloater(world, aim.x, aim.y - 42, `✦ HOÀN THI BỈ THÂN (+${counterBonus} ST)!`, '#ffe899', 19, true);
+          if (!hitCenter) {
+            let nearest: Unit | null = null;
+            let bestD = 540;
+            for (const e of foes) {
+              if (e.dead || (e.stealthTimer && e.stealthTimer > 0 && distance(aim, e) > 120)) continue;
+              const d = distance(aim, e);
+              if (d < bestD) { bestD = d; nearest = e; }
+            }
+            if (nearest) {
+              art('thread', aim, nearest, 30, 0.45);
+              spawnEffect(world, { kind: 'constellation_slash', x1: aim.x, y1: aim.y - 18, x2: nearest.x, y2: nearest.y - 18, color: '#ffe49e', width: 20, dur: 0.42 });
+              if (dealDamage(world, save, cb, hero, nearest, counterBonus, {noCrit: true, sparkColor: '#ffe49e', color: '#ffe899'}) > 0) {
+                mark(nearest, 'swallow');
+              }
+            }
+          }
+        }
+      };
+
+      // Wave 1 (0.58s): Grand Cosmic Detonation — consumes Yến Ấn + unleashes stored Đẩu Chuyển force!
+      later(0.58, () => {
+        AudioFX.play('crit');
+        const stored = hero.reflectDamageStored || 0;
+        hero.reflectDamageStored = 0;
+        const counterBonus = Math.min(hero.isPvp ? 165 : 850, Math.round(stored * (hero.isPvp ? 0.75 : 1.4)));
+        addScreenJuice(world, 0.56, 0.05, '#ffe49e', 0.24);
+        triggerGpuShockwave(world, aim.x, aim.y, { dur: 0.65, amplitude: 24, wavelength: 145, speed: 640 });
+        spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 18, r1: radius * 1.18, color: '#ffe49e', width: 20, fill: true, dur: 0.44 });
+        spawnParticles(world, aim.x, aim.y, 44, { color: ['#ffffff', '#e6ceff', '#bd8aff', '#ffe49e'], speedMin: 95, speedMax: 350, shape: 'spark' });
+        releaseCounterBolt(counterBonus, true);
+      });
+
+      // Wave 2 (1.04s): Final Star-Shifting Echo — returns any late-absorbed force before domain closes!
+      later(1.04, () => {
+        const stored2 = hero.reflectDamageStored || 0;
+        hero.reflectDamageStored = 0;
+        const counterBonus2 = Math.min(hero.isPvp ? 95 : 650, Math.round(stored2 * (hero.isPvp ? 0.6 : 1.3)));
+        if (counterBonus2 > 0) {
+          AudioFX.play('crit');
+          spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 16, r1: radius, color: '#d2a6ff', width: 14, dur: 0.36 });
+          releaseCounterBolt(counterBonus2, false);
+        }
       });
       break;
+    }
     case 'tvs_q': {
       AudioFX.play('tp_q');
       hero.unstoppableTimer = Math.max(hero.unstoppableTimer ?? 0, 0.36);

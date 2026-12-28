@@ -273,6 +273,7 @@ export interface Unit {
   attackAnim: number;
   // Combo windows, in simulation seconds
   swallowNest?: Vec2 & { until: number };
+  starField?: Vec2 & { radius: number; until: number; reflected?: number };
   faultUntil?: number;
   ironHits?: number;
   orchard?: Vec2 & { until: number };
@@ -347,6 +348,7 @@ export interface Projectile {
   applyIce?: boolean;
   iceCount?: number;
   applyStar?: boolean;
+  applySwallow?: boolean;
   applyVenom?: boolean;
   venomCount?: number;
   isUlt?: boolean;

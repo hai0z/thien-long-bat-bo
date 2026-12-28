@@ -7,7 +7,7 @@ import { GALLERY_IDS } from '../src/data/champions';
 import { loadSave } from '../src/engine/save';
 import { createUnit, createInitialWorld } from '../src/engine/world';
 import { castSkill } from '../src/engine/skills';
-import { stepUnitPhysics, updateEffectsAndParticles } from '../src/engine/simulation';
+import { stepUnitPhysics, updateEffectsAndParticles, updateProjectiles } from '../src/engine/simulation';
 
 AudioFX.play = () => {};
 Math.random = () => 0.55;
@@ -113,5 +113,30 @@ for(const flip of [false,true]){
   l.cast(0);l.tick(9);l.cast(1)
   assert.equal(l.world.effects.filter(e=>e.text==='ltt_q').length,2)
   assert(l.hero.cds[0]<2)
+
+  // Mộ Dung Bác [R Ultimate] Đẩu Chuyển Tinh Di: reflects even enemy ULTIMATE projectiles off Star Field as homing bolts & applies Yến Ấn!
+  const r=duel('mo_dung_bac',flip,320)
+  r.cast(3, {x: r.hero.x + 120, y: r.hero.y})
+  assert(r.hero.reflectTimer >= 1.05 && r.hero.starField)
+  const ultProj = {
+    kind:'dragon_ult', isUlt:true, team:r.foe.team, owner:r.foe,
+    x:r.hero.starField.x+110, y:r.hero.starField.y,
+    vx:-520, vy:0, radius:20, dmg:200, color:'#ff5238',
+    t:0, life:1.6, hitSet:new Set(),
+  }
+  r.world.projectiles.push(ultProj)
+  for(let f=0;f<20;f++){
+    r.tick(1)
+    updateProjectiles(r.world,save,cb,1/60)
+  }
+  assert(ultProj.reflected && ultProj.homing === r.foe, 'Ultimate Đẩu Chuyển Tinh Di must reflect & home enemy ultimate projectile')
+  assert(r.foe.hp < r.foe.maxHp, 'Ultimate Đẩu Chuyển Tinh Di reflected projectile must damage foe')
+  assert(r.foe.swallow && r.foe.swallow.count >= 1, 'Ultimate Đẩu Chuyển Tinh Di reflected hit must apply Yến Ấn')
+  const hpAfterReflect = r.foe.hp
+  for(let f=0;f<35;f++){
+    r.tick(1)
+    updateProjectiles(r.world,save,cb,1/60)
+  }
+  assert(r.foe.hp < hpAfterReflect && !r.foe.swallow, 'Ultimate Đẩu Chuyển Tinh Di Wave 1 must detonate and consume reflected Yến Ấn')
 }
-console.log('Branch combos and defensive timing passed.')
+console.log('Branch combos, Ultimate Đẩu Chuyển Tinh Di and defensive timing passed.')

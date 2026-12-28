@@ -607,29 +607,30 @@ export const CHAMPIONS: Record<ChampionId, ChampionDef> = {
   },
   mo_dung_bac: {
     id: 'mo_dung_bac', name: 'Mộ Dung Bác', seal: '博', playable: true, style: 'noble',
-    role: 'Chỉ pháp • Tích ấn', summary: 'Khóa đối thủ bằng E, bồi Q để tích hai ấn trước khi sao hội tụ.', passive: 'Đánh thường lên mục tiêu có Yến Ấn tăng 26% sát thương mỗi ấn và giảm 0,32 giây hồi Q. Tối đa 2 ấn trong 5 giây.',
+    role: 'Tông Sư Đẩu Chuyển • Tham Hợp Chỉ', summary: 'Dựng bóng Yến Phản [W], khóa huyệt [E] bắn song chỉ [Q] tích 2 Yến Ấn rồi khai mở Đại Trận Đẩu Chuyển Tinh Di [R] phản vạn đạn & Hoàn Thi Bỉ Thân!', passive: 'Đánh thường lên mục tiêu có Yến Ấn tăng 25% sát thương mỗi ấn và giảm 0,30 giây hồi Q. Tối đa 2 ấn trong 5 giây.',
     hp: 2020, atk: 119, speed: 354, range: 274, aaCd: 0.46, maxQi: 110,
     col: { robe: '#34214f', inner: '#8763ac', sash: '#d0a063', aura: '#bd8aff', glow: '#ffdfa4', skin: '#dfad86', hair: '#384464' },
     skills: [
       {
         key: 'Q', kind: 'mdb_q', name: 'Tham Hợp Chỉ', short: 'Tham Hợp', icon: '博',
         aim: 'line', range: 535, cd: 2.65, qi: 14,
-        desc: 'Chỉ lực xuyên hàng, đặt ấn. Đủ hai ấn nhận khiên 125. Nếu còn bóng yến, bóng cùng bắn về điểm ngắm.',
+        desc: 'Chỉ lực xuyên hàng, đặt Yến Ấn. Đủ hai ấn nhận khiên 120. Nếu còn bóng yến [W], bóng cùng bắn về điểm ngắm.',
       },
       {
-        key: 'W', kind: 'mdb_w', name: 'Yến Phản', short: 'Yến Phản', icon: '博',
+        key: 'W', kind: 'mdb_w', name: 'Yến Phản • Di Hình Hoán Ảnh', short: 'Yến Phản', icon: '博',
         aim: 'dash', range: 175, radius: 105, cd: 7, qi: 18,
-        desc: 'Giải khống chế, lùi và tạo khiên 200. Bóng nổ sau 0,4 giây, đặt ấn rồi ở lại 3,8 giây để tiếp ứng Q và E. Giảm 1,2 giây hồi Q.',
+        desc: 'Giải khống chế, lùi và tạo khiên 195. Bóng nổ sau 0,4 giây, đặt Yến Ấn rồi ở lại 3,8 giây để tiếp ứng Q và E. Giảm 1,15 giây hồi Q.',
       },
       {
         key: 'E', kind: 'mdb_e', name: 'Phong Huyệt', short: 'Phong Huyệt', icon: '博',
         aim: 'aoe', range: 430, radius: 140, cd: 7.8, qi: 22,
-        desc: 'Khóa huyệt sau 0,3 giây (choáng 0,92s). Nếu còn bóng, sợi chỉ nối bóng với tâm trận gây sát thương và làm chậm trước khi khóa.',
+        desc: 'Khóa huyệt sau 0,3 giây (choáng 0,9s). Nếu còn bóng yến, sợi chỉ nối bóng với tâm trận gây sát thương và làm chậm trước khi khóa.',
       },
       {
-        key: 'R', kind: 'mdb_r', name: 'Tinh Hà Quy Yến', short: 'Quy Yến', icon: '博',
-        aim: 'aoe', range: 480, radius: 176, cd: 21, qi: 0,
-        desc: 'Tạo khiên 260 và gọi bảy tia sao lần lượt quét vào tâm. Trận nổ sau 0,55 giây, tiêu ấn gây thêm sát thương. Đủ hai ấn giảm 2,6 giây hồi W và 1,2 giây hồi Q.',
+        key: 'R', kind: 'mdb_r', name: 'Đẩu Chuyển Tinh Di • Vạn Tinh Quy Nguyên', short: 'Đẩu Chuyển', icon: '🪞',
+        aim: 'aoe', range: 480, radius: 176, cd: 23, qi: 0,
+        quote: '“Dĩ Bỉ Chi Đạo, Hoàn Thi Bỉ Thân — ĐẨU CHUYỂN TINH DI, DI TINH HOÁN ĐẨU!”',
+        desc: '[CHIÊU CUỐI PRO MAX] Bá Thể + Giáp 185, mở Đại Trận Đẩu Chuyển Tinh Di 1,1s: PHẢN NGƯỢC VẠN ĐẠN (kể cả Chiêu Cuối!) chạm hộ thể hoặc Đại Trận hóa đạn Tử Quang tự truy đuổi kẻ bắn (gắn Yến Ấn), hấp thụ 26% PvP / 48% PvE sát thương nhận vào, kéo nhẹ 7 tia Bắc Đẩu rồi giáng 2 đợt Hoàn Thi Bỉ Thân! Tiêu 2 Yến Ấn giảm 2,2s hồi W & 1s hồi Q!',
       },
     ],
   },
