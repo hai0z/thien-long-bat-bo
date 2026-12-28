@@ -1,0 +1,335 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10000010000000000000001 /* ThienLongBatBoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* ThienLongBatBoApp.swift */; };
+		B10000010000000000000002 /* GameTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000002 /* GameTypes.swift */; };
+		B10000010000000000000003 /* ChampionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000003 /* ChampionCatalog.swift */; };
+		B10000010000000000000004 /* StoryCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000004 /* StoryCatalog.swift */; };
+		B10000010000000000000005 /* HapticEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000005 /* HapticEngine.swift */; };
+		B10000010000000000000006 /* WuxiaAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000006 /* WuxiaAudioEngine.swift */; };
+		B10000010000000000000007 /* BattleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000007 /* BattleEngine.swift */; };
+		B10000010000000000000008 /* BattleSkillDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000008 /* BattleSkillDispatcher.swift */; };
+		B10000010000000000000009 /* WuxiaArenaScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000009 /* WuxiaArenaScene.swift */; };
+		B1000001000000000000000A /* HeroPortraitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000A /* HeroPortraitView.swift */; };
+		B1000001000000000000000B /* WildRiftControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000B /* WildRiftControlsView.swift */; };
+		B1000001000000000000000C /* BattleScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000C /* BattleScreenView.swift */; };
+		B1000001000000000000000D /* MenuScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000D /* MenuScreens.swift */; };
+		B1000001000000000000000E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000E /* ContentView.swift */; };
+		B1000001000000000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000F /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F10000000000000000000001 /* ThienLongBatBo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ThienLongBatBo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000010000000000000001 /* ThienLongBatBoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThienLongBatBoApp.swift; sourceTree = "<group>"; };
+		F10000010000000000000002 /* GameTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTypes.swift; sourceTree = "<group>"; };
+		F10000010000000000000003 /* ChampionCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChampionCatalog.swift; sourceTree = "<group>"; };
+		F10000010000000000000004 /* StoryCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCatalog.swift; sourceTree = "<group>"; };
+		F10000010000000000000005 /* HapticEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticEngine.swift; sourceTree = "<group>"; };
+		F10000010000000000000006 /* WuxiaAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WuxiaAudioEngine.swift; sourceTree = "<group>"; };
+		F10000010000000000000007 /* BattleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleEngine.swift; sourceTree = "<group>"; };
+		F10000010000000000000008 /* BattleSkillDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleSkillDispatcher.swift; sourceTree = "<group>"; };
+		F10000010000000000000009 /* WuxiaArenaScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WuxiaArenaScene.swift; sourceTree = "<group>"; };
+		F1000001000000000000000A /* HeroPortraitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroPortraitView.swift; sourceTree = "<group>"; };
+		F1000001000000000000000B /* WildRiftControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WildRiftControlsView.swift; sourceTree = "<group>"; };
+		F1000001000000000000000C /* BattleScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleScreenView.swift; sourceTree = "<group>"; };
+		F1000001000000000000000D /* MenuScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuScreens.swift; sourceTree = "<group>"; };
+		F1000001000000000000000E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F1000001000000000000000F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F10000010000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D10000010000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C10000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				C10000010000000000000001 /* ThienLongBatBo */,
+				C10000000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C10000000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000001 /* ThienLongBatBo.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C10000010000000000000001 /* ThienLongBatBo */ = {
+			isa = PBXGroup;
+			children = (
+				C10000020000000000000001 /* App */,
+				C10000020000000000000002 /* Models */,
+				C10000020000000000000003 /* Audio */,
+				C10000020000000000000004 /* Engine */,
+				C10000020000000000000005 /* Renderer */,
+				C10000020000000000000006 /* Views */,
+				F1000001000000000000000F /* Assets.xcassets */,
+				F10000010000000000000010 /* Info.plist */,
+			);
+			path = ThienLongBatBo;
+			sourceTree = "<group>";
+		};
+		C10000020000000000000001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000001 /* ThienLongBatBoApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C10000020000000000000002 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000002 /* GameTypes.swift */,
+				F10000010000000000000003 /* ChampionCatalog.swift */,
+				F10000010000000000000004 /* StoryCatalog.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		C10000020000000000000003 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000005 /* HapticEngine.swift */,
+				F10000010000000000000006 /* WuxiaAudioEngine.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		C10000020000000000000004 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000007 /* BattleEngine.swift */,
+				F10000010000000000000008 /* BattleSkillDispatcher.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		C10000020000000000000005 /* Renderer */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000009 /* WuxiaArenaScene.swift */,
+				F1000001000000000000000A /* HeroPortraitView.swift */,
+			);
+			path = Renderer;
+			sourceTree = "<group>";
+		};
+		C10000020000000000000006 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F1000001000000000000000B /* WildRiftControlsView.swift */,
+				F1000001000000000000000C /* BattleScreenView.swift */,
+				F1000001000000000000000D /* MenuScreens.swift */,
+				F1000001000000000000000E /* ContentView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000010000000000000001 /* ThienLongBatBo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10000010000000000000002 /* Build configuration list for PBXNativeTarget "ThienLongBatBo" */;
+			buildPhases = (
+				D10000010000000000000001 /* Sources */,
+				D10000010000000000000002 /* Frameworks */,
+				D10000010000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ThienLongBatBo;
+			productName = ThienLongBatBo;
+			productReference = F10000000000000000000001 /* ThienLongBatBo.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A10000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = E10000010000000000000001 /* Build configuration list for PBXProject "ThienLongBatBo" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = vi;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				vi,
+				Base,
+			);
+			mainGroup = C10000000000000000000001;
+			productRefGroup = C10000000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A10000010000000000000001 /* ThienLongBatBo */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D10000010000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1000001000000000000000F /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000010000000000000001 /* ThienLongBatBoApp.swift in Sources */,
+				B10000010000000000000002 /* GameTypes.swift in Sources */,
+				B10000010000000000000003 /* ChampionCatalog.swift in Sources */,
+				B10000010000000000000004 /* StoryCatalog.swift in Sources */,
+				B10000010000000000000005 /* HapticEngine.swift in Sources */,
+				B10000010000000000000006 /* WuxiaAudioEngine.swift in Sources */,
+				B10000010000000000000007 /* BattleEngine.swift in Sources */,
+				B10000010000000000000008 /* BattleSkillDispatcher.swift in Sources */,
+				B10000010000000000000009 /* WuxiaArenaScene.swift in Sources */,
+				B1000001000000000000000A /* HeroPortraitView.swift in Sources */,
+				B1000001000000000000000B /* WildRiftControlsView.swift in Sources */,
+				B1000001000000000000000C /* BattleScreenView.swift in Sources */,
+				B1000001000000000000000D /* MenuScreens.swift in Sources */,
+				B1000001000000000000000E /* ContentView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		E20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E20000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		E20000020000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ThienLongBatBo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hai0z.thienlongbatbo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E20000020000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ThienLongBatBo/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hai0z.thienlongbatbo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E10000010000000000000001 /* Build configuration list for PBXProject "ThienLongBatBo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20000010000000000000001 /* Debug */,
+				E20000010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E10000010000000000000002 /* Build configuration list for PBXNativeTarget "ThienLongBatBo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E20000020000000000000001 /* Debug */,
+				E20000020000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A00000010000000000000001 /* Project object */;
+}

@@ -1,0 +1,30 @@
+name: iOS Xcode Build Check
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build ThienLongBatBo (iOS Simulator)
+        run: |
+          xcodebuild \
+            -project ios/ThienLongBatBo.xcodeproj \
+            -scheme ThienLongBatBo \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
