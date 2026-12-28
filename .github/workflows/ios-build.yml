@@ -1,4 +1,4 @@
-name: iOS Xcode Build Check
+name: iOS Build & Package IPA
 
 on:
   push:
@@ -9,8 +9,11 @@ on:
       - ".github/workflows/ios-build.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  build-ios:
+  build-ipa:
     runs-on: macos-latest
     steps:
       - name: Checkout repository
@@ -19,12 +22,47 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Build ThienLongBatBo (iOS Simulator)
+      - name: Build Release iPhoneOS App (ARM64)
         run: |
           xcodebuild \
             -project ios/ThienLongBatBo.xcodeproj \
             -scheme ThienLongBatBo \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
             build
+
+      - name: Package Unsigned IPA
+        run: |
+          APP_PATH="build/ios/Build/Products/Release-iphoneos/ThienLongBatBo.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -r -y -q ../../ThienLongBatBo.ipa Payload)
+          ls -lh ThienLongBatBo.ipa
+
+      - name: Upload IPA Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThienLongBatBo-iOS-IPA
+          path: ThienLongBatBo.ipa
+          retention-days: 90
+
+      - name: Publish IPA to GitHub Release (ios-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ios-latest"
+          NOTES="Bản cài đặt iPhone (Unsigned ARM64 IPA — SwiftUI + SpriteKit, điều khiển chuẩn Tốc Chiến, 10 Cao Thủ, đã bỏ nút bổ trợ Đỡ Đòn). Tải trực tiếp file ThienLongBatBo.ipa và cài lên iPhone bằng Sideloadly / AltStore / SideStore / TrollStore."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ThienLongBatBo.ipa --clobber
+            gh release edit "$TAG" --title "Thiên Long Bát Bộ iOS (Latest IPA)" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" ThienLongBatBo.ipa --title "Thiên Long Bát Bộ iOS (Latest IPA)" --notes "$NOTES" --latest
+          fi

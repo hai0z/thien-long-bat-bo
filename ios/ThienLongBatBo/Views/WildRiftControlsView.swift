@@ -415,21 +415,16 @@ struct WildRiftControlsView: View {
                             }
                         }
 
-                        // Summoner / Martial Utility Mini-Buttons: Flash, Heal, Parry
+                        // Summoner Utility Mini-Buttons: Flash & Heal (Wild Rift 2-spell layout)
                         utilityButton(icon: "⚡", label: "Biến", cd: hud.flashCd, tint: "#ffe680") {
                             engine.triggerFlash(aimDir: nil)
                         }
-                        .offset(x: -168, y: 46)
+                        .offset(x: -164, y: 34)
 
                         utilityButton(icon: "💚", label: "Hồi", cd: hud.healCd, tint: "#62f5a8") {
                             engine.triggerHeal()
                         }
-                        .offset(x: -164, y: -6)
-
-                        utilityButton(icon: "🛡", label: "Đỡ", cd: hud.parryCd, tint: "#98f5ff") {
-                            engine.triggerParry()
-                        }
-                        .offset(x: -146, y: -56)
+                        .offset(x: -158, y: -22)
 
                         // Auto-Attack Toggle Pill
                         Button {

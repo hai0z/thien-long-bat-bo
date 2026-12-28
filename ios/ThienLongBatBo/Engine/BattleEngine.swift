@@ -264,17 +264,6 @@ final class BattleEngine: ObservableObject {
         publishHud(force: true)
     }
 
-    func triggerParry() {
-        guard !finished, !isPaused, !player.dead, player.parryCd <= 0 else { return }
-        player.parryTimer = 0.36
-        player.parryCd = 4.2 * (player.isDuel ? 1.0 : save.cdMult)
-        spawnEffect(kind: "ring", pos: player.pos, radius: 52, width: 6, colorHex: "#98f5ff", dur: 0.36)
-        spawnFloater(pos: CGPoint(x: player.pos.x, y: player.pos.y + 40), text: "🛡 ĐỠ ĐÒN!", colorHex: "#98f5ff", size: 15, crit: false)
-        WuxiaAudioEngine.shared.play("bell")
-        HapticEngine.shared.tap()
-        publishHud(force: true)
-    }
-
     func resolveAimPoint(caster: UnitState, skill: SkillDef, aimDir: CGVector?, magnitude: CGFloat) -> CGPoint {
         if let d = aimDir, hypot(d.dx, d.dy) > 0.14 {
             let len = hypot(d.dx, d.dy)
@@ -414,8 +403,6 @@ final class BattleEngine: ObservableObject {
         if u.aaTimer > 0 { u.aaTimer = max(0, u.aaTimer - dt) }
         if u.flashCd > 0 { u.flashCd = max(0, u.flashCd - dt) }
         if u.healCd > 0 { u.healCd = max(0, u.healCd - dt) }
-        if u.parryCd > 0 { u.parryCd = max(0, u.parryCd - dt) }
-        if u.parryTimer > 0 { u.parryTimer = max(0, u.parryTimer - dt) }
         if u.counterBuffTimer > 0 { u.counterBuffTimer = max(0, u.counterBuffTimer - dt) }
         if u.stunTimer > 0 { u.stunTimer = max(0, u.stunTimer - dt) }
         if u.freezeTimer > 0 { u.freezeTimer = max(0, u.freezeTimer - dt) }
@@ -647,19 +634,6 @@ final class BattleEngine: ObservableObject {
         colorHex: String? = nil
     ) -> CGFloat {
         guard !target.dead else { return 0 }
-
-        // Parry check
-        if target.parryTimer > 0 {
-            target.parryTimer = 0
-            target.counterBuffTimer = 2.6
-            target.shield = max(target.shield, 120)
-            target.shieldTimer = max(target.shieldTimer, 2.0)
-            spawnEffect(kind: "shockwave", pos: target.pos, radius: 105, width: 12, colorHex: "#98f5ff", dur: 0.34)
-            spawnFloater(pos: CGPoint(x: target.pos.x, y: target.pos.y + 44), text: "✦ ĐỠ ĐÒN HOÀN HẢO!", colorHex: "#98f5ff", size: 18, crit: true)
-            WuxiaAudioEngine.shared.play("reflect")
-            HapticEngine.shared.reflect()
-            return 0
-        }
 
         // Invulnerability / Perfect Dodge
         if target.invulnTimer > 0 {
@@ -1265,7 +1239,6 @@ final class BattleEngine: ObservableObject {
         snap.maxCds = player.def.skills.map { max(0.5, $0.cd * (player.isDuel ? 1.0 : save.cdMult)) }
         snap.flashCd = player.flashCd
         snap.healCd = player.healCd
-        snap.parryCd = player.parryCd
         snap.skills = player.def.skills
         snap.isStealthed = player.stealthTimer > 0
         snap.isReflecting = player.reflectTimer > 0

@@ -322,8 +322,6 @@ final class UnitState: Identifiable {
     var cds: [Double] = [0, 0, 0, 0]
     var flashCd: Double = 0
     var healCd: Double = 0
-    var parryCd: Double = 0
-    var parryTimer: Double = 0
     var counterBuffTimer: Double = 0
 
     // Crowd control & defense
@@ -587,7 +585,6 @@ struct BattleHudSnapshot {
     var maxCds: [Double] = [4.7, 6.65, 7.6, 21]
     var flashCd: Double = 0
     var healCd: Double = 0
-    var parryCd: Double = 0
     var passiveStatus: String = ""
     var isStealthed: Bool = false
     var isReflecting: Bool = false
