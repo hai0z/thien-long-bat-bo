@@ -88,44 +88,139 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     Math.hypot(u.x - world.player.x, u.y - world.player.y) > 120;
 
   ctx.save();
-  if (u.mirror && u.mirror.until > world.time && !hiddenOnlineEnemy) {
+  // MỘ DUNG BÁC [W]: KHE NỨT KHÔNG GIAN — Swirling Space-Time Vortex (NO character clone!)
+  if (u.spatialRift && u.spatialRift.until > world.time && !hiddenOnlineEnemy) {
+    const r = u.spatialRift;
+    const rem = Math.min(1, r.until - world.time);
     ctx.save();
-    ctx.translate(u.mirror.x, u.mirror.y);
-    ctx.scale(scale, scale);
-    ctx.globalAlpha = 0.52;
-    drawWuxiaRig(ctx, u.def, {time: world.time, dir: Math.cos(u.facing) >= 0 ? 1 : -1});
-    ctx.strokeStyle = '#75ffe1';
+    ctx.translate(r.x, r.y);
+    ctx.globalAlpha = Math.min(1, rem * 1.4);
+    ctx.globalCompositeOperation = 'lighter';
+    const rg = ctx.createRadialGradient(0, 0, 4, 0, 0, 62);
+    rg.addColorStop(0, 'rgba(255, 228, 158, 0.65)');
+    rg.addColorStop(0.4, 'rgba(189, 138, 255, 0.42)');
+    rg.addColorStop(1, 'transparent');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 62, 28, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Counter-rotating cosmic void rings
+    ctx.save();
+    ctx.scale(1, 0.46);
+    ctx.rotate(world.time * 2.4);
+    ctx.strokeStyle = '#d2a6ff';
     ctx.lineWidth = 3;
+    ctx.setLineDash([14, 7]);
     ctx.beginPath();
-    ctx.ellipse(0, 0, 42, 15, 0, 0, 2 * Math.PI);
+    ctx.arc(0, 0, 50, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = '#ffd777';
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([8, 6]);
+    ctx.rotate(-world.time * 5.2);
+    ctx.strokeStyle = '#ffdfa4';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([9, 8]);
     ctx.beginPath();
-    ctx.ellipse(0, 0, 50, 18, 0, world.time * 3, world.time * 3 + 2 * Math.PI);
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
+
+    // Vertical Glowing Space-Time Rift Tear Floating Above Floor
+    const pulse = 1 + Math.sin(world.time * 9) * 0.08;
+    ctx.fillStyle = 'rgba(22, 10, 46, 0.85)';
+    ctx.strokeStyle = '#ffe49e';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -54 * pulse);
+    ctx.quadraticCurveTo(15 * pulse, -26, 0, 2);
+    ctx.quadraticCurveTo(-15 * pulse, -26, 0, -54 * pulse);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(0, -44 * pulse);
+    ctx.quadraticCurveTo(5, -26, 0, -8);
+    ctx.quadraticCurveTo(-5, -26, 0, -44 * pulse);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
-  if (u.swallowNest && u.swallowNest.until > world.time && !hiddenOnlineEnemy) {
+
+  // LÝ THU THỦY [W/R]: TƯỜNG GƯƠNG LƯU LY — Translucent Jade Crystal Prism Wall (NO character clone!)
+  if (u.prismWall && u.prismWall.until > world.time && !hiddenOnlineEnemy) {
+    const w = u.prismWall;
+    const rem = Math.min(1, w.until - world.time);
+    const blockReady = world.time >= (w.blockCd || 0);
+    const h = 64;
     ctx.save();
-    ctx.translate(u.swallowNest.x, u.swallowNest.y);
-    ctx.scale(scale, scale);
-    ctx.globalAlpha = 0.5;
-    drawWuxiaRig(ctx, u.def, {time: world.time, dir: Math.cos(u.facing) >= 0 ? 1 : -1});
-    ctx.strokeStyle = '#d2a6ff';
-    ctx.lineWidth = 3;
+    ctx.globalAlpha = Math.min(1, rem * 1.5);
+
+    // Ground crystalline shadow & glow seam
+    ctx.strokeStyle = blockReady ? 'rgba(117, 255, 225, 0.9)' : 'rgba(160, 210, 235, 0.65)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 42, 15, 0, 0, 2 * Math.PI);
+    ctx.moveTo(w.ax, w.ay);
+    ctx.lineTo(w.bx, w.by);
     ctx.stroke();
-    ctx.strokeStyle = '#ffdfa4';
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([7, 6]);
+
+    // Standing Translucent 3D Crystal Mirror Pane
+    const paneGrad = ctx.createLinearGradient(w.x, w.y - h, w.x, w.y);
+    paneGrad.addColorStop(0, blockReady ? 'rgba(218, 255, 250, 0.62)' : 'rgba(170, 230, 255, 0.42)');
+    paneGrad.addColorStop(0.45, blockReady ? 'rgba(93, 237, 215, 0.38)' : 'rgba(120, 185, 225, 0.25)');
+    paneGrad.addColorStop(1, 'rgba(255, 215, 119, 0.28)');
+    ctx.fillStyle = paneGrad;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 50, 18, 0, -world.time * 3.2, -world.time * 3.2 + 2 * Math.PI);
+    ctx.moveTo(w.ax, w.ay);
+    ctx.lineTo(w.bx, w.by);
+    ctx.lineTo(w.bx, w.by - h);
+    ctx.lineTo(w.ax, w.ay - h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Faceted Crystal Shimmer Diagonal Glints inside the Prism Pane
+    ctx.globalCompositeOperation = 'lighter';
+    for (let f = 1; f <= 4; f++) {
+      const frac = ((f * 0.23 + world.time * 0.28) % 0.88) + 0.06;
+      const fx = w.ax + (w.bx - w.ax) * frac;
+      const fy = w.ay + (w.by - w.ay) * frac;
+      ctx.strokeStyle = f % 2 === 0 ? 'rgba(255, 255, 255, 0.7)' : 'rgba(255, 228, 138, 0.55)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(fx - 5, fy - 4);
+      ctx.lineTo(fx + 6, fy - h + 6);
+      ctx.stroke();
+    }
+
+    // Glowing Crystal Prism Frame Outline
+    ctx.strokeStyle = blockReady ? '#dafffa' : '#96d8ff';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(w.ax, w.ay);
+    ctx.lineTo(w.ax, w.ay - h);
+    ctx.lineTo(w.bx, w.by - h);
+    ctx.lineTo(w.bx, w.by);
     ctx.stroke();
-    ctx.setLineDash([]);
+
+    // Twin Diamond Crystal Pillar Caps at Wall Ends + Center Prism Rune
+    for (const [px, py] of [
+      [w.ax, w.ay - h * 0.5],
+      [w.bx, w.by - h * 0.5],
+      [w.x, w.y - h * 0.52],
+    ]) {
+      const isCenter = px === w.x && py === w.y - h * 0.52;
+      const ds = isCenter ? 11 + Math.sin(world.time * 7) * 2 : 8;
+      ctx.fillStyle = isCenter ? (blockReady ? '#ffe48a' : '#75ffe1') : '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(px, py - ds);
+      ctx.lineTo(px + ds * 0.65, py);
+      ctx.lineTo(px, py + ds);
+      ctx.lineTo(px - ds * 0.65, py);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
   }
   ctx.translate(u.x, u.y);
@@ -296,6 +391,28 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
       ctx.lineTo(-2, -2);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
+    }
+  }
+  if (u.votuongStacks && u.votuongStacks > 0) {
+    for (let s = 0; s < u.votuongStacks; s++) {
+      const a = world.time * 3.4 + (s / 3) * Math.PI * 2;
+      const ox = Math.cos(a) * (34 * scale);
+      const oy = Math.sin(a) * (16 * scale) - 24;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.translate(ox, oy);
+      ctx.fillStyle = s % 2 === 0 ? '#75ffe1' : '#ffe48a';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(5.5, 0);
+      ctx.lineTo(0, 8);
+      ctx.lineTo(-5.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     }
   }

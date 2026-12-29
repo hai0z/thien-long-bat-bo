@@ -11,7 +11,7 @@ const tuning: Partial<Record<ChampionId, [number, number]>> = {
   mo_dung_phuc: [3320, 120],
   thien_son_dong_lao: [3315, 118],
   cuu_ma_tri: [3270, 122],
-  ly_thu_thuy: [3140, 108],
+  ly_thu_thuy: [3210, 112],
   doan_du: [3205, 124],
 };
 

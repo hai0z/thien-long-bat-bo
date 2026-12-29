@@ -731,10 +731,10 @@ export class PvpManager {
           cuu_ma_tri: [3, 2, 0, 1],
           mo_dung_phuc: [2, 3, 1, 0],
           du_than_chi: [2, 1, 3, 0],
-          mo_dung_bac: [2, 0, 3, 1],
+          mo_dung_bac: [1, 2, 0, 3],
           tieu_vien_son: [1, 2, 0, 3],
           thien_son_dong_lao: [2, 0, 1, 3],
-          ly_thu_thuy: [0, 1, 2, 3],
+          ly_thu_thuy: [1, 0, 2, 3],
         };
         const order = planByHero[p2.def.id] || [3, 2, 0, 1];
         for (const idx of order) {
@@ -743,14 +743,19 @@ export class PvpManager {
           if (!sk) continue;
           let reach = sk.range || 300;
           if (sk.aim === 'self') reach = Math.max(reach, 310);
-          if (idx === 1 && (p2.def.id === 'doan_du' || p2.def.id === 'mo_dung_bac')) reach = 185;
+          if (idx === 1 && p2.def.id === 'doan_du') reach = 185;
+          if (idx === 1 && p2.def.id === 'mo_dung_bac') reach = 260;
           if (idx === 1 && p2.def.id === 'tieu_vien_son') reach = 350;
           if (d > reach + 18) continue;
           let aim = { x: p1.x, y: p1.y };
-          if ((p2.def.id === 'doan_du' || p2.def.id === 'mo_dung_bac') && idx === 1) {
+          if (p2.def.id === 'doan_du' && idx === 1) {
             aim = { x: p2.x - (dx / d) * 270, y: p2.y - (dy / d) * 270 };
+          } else if (p2.def.id === 'mo_dung_bac' && idx === 1) {
+            // Blink flanking/behind to spatially swap P1 into the Spatial Rift!
+            aim = { x: p1.x + (dx / d) * 75, y: p1.y + (dy / d) * 75 };
           } else if (p2.def.id === 'ly_thu_thuy' && idx === 1) {
-            aim = { x: p1.x + (dx / d) * 78, y: p1.y + (dy / d) * 78 };
+            // Strafe sideways/slightly forward so Crystal Prism Wall erects squarely between her and P1!
+            aim = { x: p2.x + (dx / d) * 115 - (dy / d) * 145, y: p2.y + (dy / d) * 115 + (dx / d) * 145 };
           }
           if (castSkill(skillCtx, p2, idx, false, aim)) return;
         }
@@ -878,15 +883,25 @@ export class PvpManager {
       cp: +u.castPose.toFixed(2),
       pose: u.castPose > 0 ? u.castSkill : undefined,
       fault: (u.faultUntil??0)>this.hooks.world.time ? 1 : undefined,
-      nest: u.swallowNest && u.swallowNest.until > this.hooks.world.time
-        ? [u.swallowNest.x, u.swallowNest.y, u.swallowNest.until - this.hooks.world.time] : undefined,
+      rift: u.spatialRift && u.spatialRift.until > this.hooks.world.time
+        ? [Math.round(u.spatialRift.x), Math.round(u.spatialRift.y), +(u.spatialRift.until - this.hooks.world.time).toFixed(2)] : undefined,
       grove: u.orchard && u.orchard.until > this.hooks.world.time
         ? [u.orchard.x, u.orchard.y, u.orchard.until - this.hooks.world.time] : undefined,
       moon: u.moonUntil && u.moonUntil > this.hooks.world.time ? u.moonUntil - this.hooks.world.time : undefined,
       punches: u.ironHits || undefined,
       sw: u.swallow && u.swallow.until > this.hooks.world.time ? u.swallow.count : undefined,
       fl: u.petals && u.petals.until > this.hooks.world.time ? u.petals.count : undefined,
-      mir: u.mirror && u.mirror.until > this.hooks.world.time ? [u.mirror.x, u.mirror.y] : undefined,
+      pw: u.prismWall && u.prismWall.until > this.hooks.world.time
+        ? [
+            Math.round(u.prismWall.x), Math.round(u.prismWall.y),
+            Math.round(u.prismWall.ax), Math.round(u.prismWall.ay),
+            Math.round(u.prismWall.bx), Math.round(u.prismWall.by),
+            +(u.prismWall.angle).toFixed(2), u.prismWall.halfLen,
+            +(u.prismWall.until - this.hooks.world.time).toFixed(2),
+            u.prismWall.blockCd && u.prismWall.blockCd > this.hooks.world.time ? +(u.prismWall.blockCd - this.hooks.world.time).toFixed(2) : 0,
+          ]
+        : undefined,
+      vt: u.votuongStacks || undefined,
       ds: u.dragonStacks || 0,
       is: u.iceStacks || 0,
       sc: u.shaolinCount || 0,
@@ -958,6 +973,7 @@ export class PvpManager {
       r: Math.round(p.radius || 12),
       w: p.width ? Math.round(p.width) : undefined,
       sm: p.scaleMult && p.scaleMult !== 1 ? +p.scaleMult.toFixed(2) : undefined,
+      pr: p.prismRefracted ? 1 : undefined,
       age: p.segs ? +p.t.toFixed(3) : undefined,
       c: p.color || '#ffe28a',
       h: p.hanzi || '',
@@ -1020,13 +1036,27 @@ export class PvpManager {
     const until = this.hooks.world.time + 0.4;
     u.faultUntil = s.fault ? until : 0;
     const now = this.hooks.world.time;
-    u.swallowNest = Array.isArray(s.nest) ? {x: Number(s.nest[0]), y: Number(s.nest[1]), until: now + Number(s.nest[2])} : undefined;
+    u.spatialRift = Array.isArray(s.rift) ? { x: Number(s.rift[0]), y: Number(s.rift[1]), until: now + Number(s.rift[2]) } : undefined;
     u.orchard = Array.isArray(s.grove) ? {x: Number(s.grove[0]), y: Number(s.grove[1]), until: now + Number(s.grove[2])} : undefined;
     u.moonUntil = s.moon ? now + Number(s.moon) : undefined;
     u.ironHits = Number(s.punches || 0);
-    u.swallow = s.sw ? {count: Math.min(2, Number(s.sw)), until} : undefined;
+    u.swallow = s.sw ? {count: Math.min(3, Number(s.sw)), until} : undefined;
     u.petals = s.fl ? {count: Math.min(3, Number(s.fl)), until} : undefined;
-    u.mirror = Array.isArray(s.mir) ? {x: Number(s.mir[0]), y: Number(s.mir[1]), until} : undefined;
+    u.prismWall = Array.isArray(s.pw)
+      ? {
+          x: Number(s.pw[0]),
+          y: Number(s.pw[1]),
+          ax: Number(s.pw[2]),
+          ay: Number(s.pw[3]),
+          bx: Number(s.pw[4]),
+          by: Number(s.pw[5]),
+          angle: Number(s.pw[6]),
+          halfLen: Number(s.pw[7]),
+          until: now + Number(s.pw[8]),
+          blockCd: Number(s.pw[9]) > 0 ? now + Number(s.pw[9]) : 0,
+        }
+      : undefined;
+    u.votuongStacks = Number(s.vt || 0);
     u.dragonStacks = Number(s.ds);
     u.iceStacks = Number(s.is);
     u.shaolinCount = Number(s.sc);
@@ -1063,6 +1093,7 @@ export class PvpManager {
         radius: Number(p.r),
         width: p.w ? Number(p.w) : undefined,
         scaleMult: p.sm ? Number(p.sm) : undefined,
+        prismRefracted: !!p.pr,
         dmg: 0,
         color: String(p.c),
         hanzi: String(p.h || ''),

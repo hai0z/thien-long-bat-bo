@@ -1,7 +1,7 @@
 import { AudioFX } from '../audio/AudioFX';
 import type { SaveData, Unit, WorldState } from '../types/game';
 import { type CombatCallbacks, dealDamage, performBasicAttack } from './combat';
-import { angleTo, clamp, dist2D, lerp } from './math';
+import { angleTo, clamp, dist2D, lerp, pointToSegDist } from './math';
 import { triggerHaptic } from './nativeBridge';
 import { getMeridianStats } from './save';
 import { spawnDecal, spawnEffect, spawnFloater, spawnParticles } from './world';
@@ -384,6 +384,27 @@ export function stepUnitActiveAbilities(world: WorldState, save: SaveData, cb: C
       }
     }
   }
+
+  // 4. LÝ THU THỦY [W/R]: Live Crystal Prism Wall — chills & damages enemies walking across the crystalline barrier!
+  if (u.prismWall && u.prismWall.until > world.time) {
+    const wall = u.prismWall;
+    for (let i = 0; i < foes.length; i++) {
+      const e = foes[i];
+      if (e.dead || e.freezeTimer > 0 || e.slowTimer > 0.32) continue;
+      if (pointToSegDist(e.x, e.y, wall.ax, wall.ay, wall.bx, wall.by) <= 26 + e.radius) {
+        const dealt = dealDamage(world, save, cb, u, e, u.atk * (u.isPvp ? 0.34 : 0.75), {
+          freeze: u.isPvp ? 0.24 : 0.4,
+          color: '#9effed',
+          silent: true,
+        });
+        if (dealt > 0) {
+          e.slowTimer = Math.max(e.slowTimer, 1.35);
+          spawnEffect(world, { kind: 'shockwave', x: e.x, y: e.y, r0: 10, r1: 68, color: '#75ffe1', width: 8, dur: 0.24 });
+          spawnFloater(world, e.x, e.y - 32, '❄ CHẠM BĂNG KÍNH!', '#9effed', 14);
+        }
+      }
+    }
+  }
 }
 
 export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatCallbacks, dt: number) {
@@ -395,12 +416,20 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
       continue;
     }
 
-    // Boomerang return (Hư Trúc Q — returns to caster for True Damage + Qi!)
+    // Boomerang return (Hư Trúc Q & Lý Thu Thủy Q Bạch Hồng!)
     if (p.boomerang && !p.returning && p.t >= (p.returnDelay || 0.36)) {
       p.returning = true;
+      p.curveSign = 0;
+      p.curveRate = 0;
       p.hitSet.clear();
-      p.dmg = Math.round(p.dmg * 1.25);
-      p.color = '#ffe899';
+      if (p.kind === 'jade_crescent') {
+        p.dmg = Math.round(p.dmg * 1.15);
+        p.color = p.prismRefracted ? '#ffe48a' : '#dafffa';
+        p.volleyId = 'ltt_q_ret_' + (p.hanzi || '') + (p.prismRefracted ? '_r' : '');
+      } else {
+        p.dmg = Math.round(p.dmg * 1.25);
+        p.color = '#ffe899';
+      }
     }
     if (p.boomerang && p.returning && p.owner && !p.owner.dead) {
       const a = angleTo(p.x, p.y, p.owner.x, p.owner.y);
@@ -408,13 +437,18 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
       p.vx = Math.cos(a) * spd;
       p.vy = Math.sin(a) * spd;
       if (dist2D(p.x, p.y, p.owner.x, p.owner.y) <= 34) {
-        p.owner.qi = Math.min(p.owner.maxQi, p.owner.qi + 6);
+        p.owner.qi = Math.min(p.owner.maxQi, p.owner.qi + (p.kind === 'jade_crescent' ? 4 : 6));
+        if (p.kind === 'jade_crescent') {
+          const sh = p.owner.isPvp ? 38 : 65;
+          p.owner.shield = Math.max(p.owner.shield, sh);
+          p.owner.shieldTimer = Math.max(p.owner.shieldTimer, 1.8);
+        }
         world.projectiles.splice(i, 1);
         continue;
       }
     }
 
-    // Curved converging blades / dragons / S-arc swords
+    // Curved converging blades / dragons / S-arc swords / Bạch Hồng arcs
     if (p.curveSign && p.curveRate) {
       const curA = Math.atan2(p.vy, p.vx);
       const spd = Math.hypot(p.vx, p.vy);
@@ -422,6 +456,119 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
       p.vx = Math.cos(nextA) * spd;
       p.vy = Math.sin(nextA) * spd;
       if (p.baseAngle !== undefined) p.baseAngle = nextA;
+    }
+
+    // Lý Thu Thủy [W + Q] Synergy: Shooting Bạch Hồng Chưởng [Q] through her Crystal Prism Wall REFRACTS & DUPLICATES it!
+    if (
+      p.kind === 'jade_crescent' &&
+      p.boomerang &&
+      !p.prismRefracted &&
+      p.owner &&
+      p.owner.prismWall &&
+      p.owner.prismWall.until > world.time
+    ) {
+      const wall = p.owner.prismWall;
+      if (pointToSegDist(p.x, p.y, wall.ax, wall.ay, wall.bx, wall.by) <= p.radius + 22) {
+        p.prismRefracted = true;
+        p.color = '#ffe48a';
+        p.vx *= 1.38;
+        p.vy *= 1.38;
+        p.dmg = Math.round(p.dmg * (p.owner.isPvp ? 1.28 : 1.45));
+        p.life = Math.max(p.life, p.t + 0.65);
+        p.owner.cds[1] = Math.max(0, p.owner.cds[1] - (p.owner.isPvp ? 0.6 : 0.9));
+        AudioFX.play('sword');
+        spawnEffect(world, { kind: 'shockwave', x: p.x, y: p.y, r0: 10, r1: 88, color: '#ffe48a', width: 9, dur: 0.26 });
+        spawnParticles(world, p.x, p.y, 14, { color: ['#ffffff', '#75ffe1', '#ffd777', '#ff9ae8'], speedMin: 60, speedMax: 215, shape: 'spark' });
+        spawnFloater(world, wall.x, wall.y - 28, '✦ KHÚC XẠ LƯU LY!', '#ffe9a6', 15, true);
+
+        // Split out a refracted rainbow-jade twin crescent homing gently toward the nearest visible enemy!
+        const foes = p.team === 'player' ? world.enemies : world.player ? [world.player] : [];
+        let tgt: Unit | null = null;
+        let bestD = 680;
+        for (let k = 0; k < foes.length; k++) {
+          const e = foes[k];
+          if (e.dead || (e.stealthTimer && e.stealthTimer > 0 && dist2D(p.x, p.y, e.x, e.y) > 120)) continue;
+          const d = dist2D(p.x, p.y, e.x, e.y);
+          if (d < bestD) { bestD = d; tgt = e; }
+        }
+        const baseA = Math.atan2(p.vy, p.vx);
+        const splitA = tgt ? angleTo(p.x, p.y, tgt.x, tgt.y) + (p.curveSign || 1) * 0.14 : baseA + (p.curveSign || 1) * 0.24;
+        const spd = Math.hypot(p.vx, p.vy);
+        world.projectiles.push({
+          kind: 'jade_crescent',
+          team: p.team,
+          owner: p.owner,
+          volleyId: 'ltt_ref_' + (p.hanzi || Math.random().toString(36).slice(2, 6)),
+          hanzi: p.hanzi,
+          x: p.x,
+          y: p.y,
+          vx: Math.cos(splitA) * spd,
+          vy: Math.sin(splitA) * spd,
+          radius: 26,
+          dmg: Math.round(p.owner.atk * (p.owner.isPvp ? 0.36 : 0.94)),
+          color: '#ffd777',
+          len: 58,
+          width: 14,
+          life: 0.62,
+          t: 0,
+          pierce: true,
+          prismRefracted: true,
+          homing: tgt,
+          slowDur: 1.2,
+          hitSet: new Set(),
+          trail: [],
+        });
+      }
+    }
+
+    // Lý Thu Thủy [W/R] Crystal Prism Wall blocks enemy non-ultimate projectiles & fires back a Counter Jade Shard!
+    if (!p.isUlt && p.kind !== 'dragon_ult' && !p.reflected) {
+      const defenders = p.team === 'player' ? world.enemies : world.player ? [world.player] : [];
+      let blockedByPrism = false;
+      for (let di = 0; di < defenders.length; di++) {
+        const defU = defenders[di];
+        if (defU.dead || !defU.prismWall || defU.prismWall.until <= world.time) continue;
+        if (world.time < (defU.prismWall.blockCd || 0)) continue;
+        const wall = defU.prismWall;
+        if (pointToSegDist(p.x, p.y, wall.ax, wall.ay, wall.bx, wall.by) <= p.radius + 18) {
+          wall.blockCd = world.time + (defU.isPvp ? 1.2 : 0.45);
+          AudioFX.play('ht_w');
+          spawnEffect(world, { kind: 'shockwave', x: p.x, y: p.y, r0: 10, r1: 86, color: '#75ffe1', width: 10, dur: 0.28 });
+          spawnParticles(world, p.x, p.y, 16, { color: ['#ffffff', '#75ffe1', '#96e8ff', '#ffd777'], speedMin: 60, speedMax: 225, shape: 'spark' });
+          spawnFloater(world, p.x, p.y - 24, '❄ BĂNG KÍNH CHẮN ĐẠN!', '#b5fff4', 15, true);
+
+          // Fire fast Counter Jade Shard back toward the shooter!
+          const shooter = p.owner && !p.owner.dead && !(p.owner.stealthTimer && p.owner.stealthTimer > 0) ? p.owner : null;
+          const retA = shooter ? angleTo(p.x, p.y, shooter.x, shooter.y) : Math.atan2(-p.vy, -p.vx);
+          world.projectiles.push({
+            kind: 'jade_crescent',
+            team: defU.team,
+            owner: defU,
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(retA) * 1120,
+            vy: Math.sin(retA) * 1120,
+            radius: 20,
+            dmg: Math.round(defU.atk * (defU.isPvp ? 0.52 : 1.05)),
+            color: '#ffd777',
+            len: 52,
+            width: 12,
+            life: 0.72,
+            t: 0,
+            pierce: false,
+            prismRefracted: true,
+            reflected: true,
+            homing: shooter,
+            slowDur: 1.0,
+            hitSet: new Set(),
+            trail: [],
+          });
+          world.projectiles.splice(i, 1);
+          blockedByPrism = true;
+          break;
+        }
+      }
+      if (blockedByPrism) continue;
     }
 
     // Đoàn Dự [E + Q] Synergy: Shooting Lục Mạch Q through friendly Black Hole refracts 3 extra beams!
@@ -615,6 +762,16 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           sizeMax: 3.2,
           lifeMax: 0.34,
         });
+      } else if (p.kind === 'jade_crescent' && p.vfxTimer >= 0.05) {
+        p.vfxTimer = 0;
+        spawnParticles(world, p.x, p.y, 2, {
+          color: p.prismRefracted ? ['#ffffff', '#ffe48a', '#75ffe1', '#ff9ae8'] : ['#ffffff', '#75ffe1', '#96e8ff'],
+          speedMin: 18,
+          speedMax: 85,
+          sizeMax: 3.6,
+          lifeMax: 0.3,
+          shape: 'spark',
+        });
       } else if (p.kind === 'shaolin_finger' && p.vfxTimer >= 0.06) {
         p.vfxTimer = 0;
         spawnParticles(world, p.x, p.y, 2, {
@@ -728,7 +885,11 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
         if (!hitBody) continue;
         p.hitSet.add(tgt.uid);
         const dealt = dealDamage(world, save, cb, p.owner, tgt, p.dmg, {
-          basic: (p.kind === 'aa_bolt' || (p.kind === 'ice_talisman' && !p.boomerang)) && !p.reflected,
+          basic:
+            (p.kind === 'aa_bolt' ||
+              (p.kind === 'ice_talisman' && !p.boomerang) ||
+              (p.kind === 'jade_crescent' && p.hanzi === 'vt_aa')) &&
+            !p.reflected,
           crit: !!p.forceCrit,
           applyDragon: p.applyDragon,
           dragonCount: p.dragonCount || 1,
@@ -742,6 +903,30 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           sparkColor: p.color,
           volleyId: p.volleyId,
         });
+        if (p.slowDur && !tgt.dead && dealt > 0) {
+          tgt.slowTimer = Math.max(tgt.slowTimer, p.slowDur);
+        }
+        if (p.kind === 'jade_crescent' && p.owner && !p.owner.dead && dealt > 0 && p.hitSet.size === 1) {
+          if (p.hanzi === 'vt_aa') {
+            // Tiểu Vô Tướng Công • Bạch Lụa Kiếm Mang passive AA sustain & CDR
+            const ownerIsPvp = p.owner.isPvp;
+            p.owner.qi = Math.min(p.owner.maxQi, p.owner.qi + 6);
+            p.owner.cds[0] = Math.max(0, p.owner.cds[0] - (ownerIsPvp ? 0.22 : 0.36));
+            p.owner.cds[2] = Math.max(0, p.owner.cds[2] - (ownerIsPvp ? 0.16 : 0.26));
+            const healAmt = Math.round(p.owner.maxHp * (ownerIsPvp ? 0.007 : 0.025));
+            p.owner.hp = Math.min(p.owner.maxHp, p.owner.hp + healAmt);
+          } else if (p.boomerang && p.returning) {
+            // Bạch Hồng Chưởng boomerang return hit rewards: shield, heal & W CD refund!
+            const ownerIsPvp = p.owner.isPvp;
+            p.owner.cds[1] = Math.max(0, p.owner.cds[1] - (ownerIsPvp ? 0.95 : 1.45));
+            const sh = ownerIsPvp ? 78 : 135;
+            p.owner.shield = Math.max(p.owner.shield, sh);
+            p.owner.shieldTimer = Math.max(p.owner.shieldTimer, 2.0);
+            const healAmt = Math.round(p.owner.maxHp * (ownerIsPvp ? 0.009 : 0.03));
+            p.owner.hp = Math.min(p.owner.maxHp, p.owner.hp + healAmt);
+            spawnEffect(world, { kind: 'shockwave', x: p.owner.x, y: p.owner.y, r0: 12, r1: 80, color: '#75ffe1', width: 8, dur: 0.24 });
+          }
+        }
         if (p.knockbackDist && !tgt.dead && !(tgt.unstoppableTimer && tgt.unstoppableTimer > 0)) {
           const ka = Math.atan2(p.vy, p.vx);
           tgt.pullStartX = tgt.x;

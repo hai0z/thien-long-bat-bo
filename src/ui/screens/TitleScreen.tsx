@@ -21,9 +21,9 @@ export function TitleScreen({ snap }: TitleScreenProps) {
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="seal px-2.5 py-1 text-xs">天龍八部 v6.3 PRO</span>
+          <span className="seal px-2.5 py-1 text-xs">天龍八部 v6.4 PRO</span>
           <span className="text-xs tracking-[0.2em] text-[#f0c766] uppercase hidden sm:inline">
-            Rework Mộ Dung Bác &amp; Lý Thu Thủy • 10 Đại Cao Thủ
+            Mộ Dung Bác Hoán Vị &amp; Lý Thu Thủy Lăng Kính • 10 Đại Cao Thủ
           </span>
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -52,7 +52,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
       <div className="max-w-2xl space-y-4 my-auto">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="seal px-2 py-0.5 text-xs">MỚI • REWORK MỘ DUNG BÁC &amp; LÝ THU THỦY PRO MAX</span>
+            <span className="seal px-2 py-0.5 text-xs">MỚI • MỘ DUNG BÁC HOÁN VỊ &amp; LÝ THU THỦY LĂNG KÍNH</span>
             <span className="text-xs text-[#7ce3ff] tracking-widest font-bold">
               CHUẨN MÁU &amp; SÁT THƯƠNG • KHÁNG CHUỖI CHOÁNG • P1=P2 CÔNG BẰNG
             </span>

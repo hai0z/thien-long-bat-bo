@@ -201,7 +201,8 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
     hero.tpQStage = prevTpStage;
     hero.tpQWindow = prevTpWin;
     hero.ddQForm = prevDdForm;
-    hero.swallowNest = hero.starField = hero.orchard = hero.mirror = undefined;
+    hero.spatialRift = hero.prismWall = hero.starField = hero.orchard = undefined;
+    hero.votuongStacks = 0;
     hero.moonUntil = dummy.faultUntil = 0;
     hero.ironHits = 0;
     dummy.petals = dummy.swallow = undefined;
@@ -244,8 +245,8 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       const sk = hero.def.skills?.[skillIdx];
       if (!sk) return;
 
-      // For reflect / orb-intercept skills (Hư Trúc E / Mộ Dung Phục E / Mộ Dung Bác R Ultimate Đẩu Chuyển), fire mock enemy orbs!
-      const isReflectSkill = sk.kind === 'ht_e' || sk.kind === 'mdp_e' || sk.kind === 'mdb_r' || forceIncomingOrb;
+      // For reflect / barrier-block skills (Hư Trúc E / Mộ Dung Phục E / Mộ Dung Bác R / Lý Thu Thủy W Prism Wall), fire mock enemy orbs!
+      const isReflectSkill = sk.kind === 'ht_e' || sk.kind === 'mdp_e' || sk.kind === 'mdb_r' || sk.kind === 'ltt_w' || forceIncomingOrb;
       if (isReflectSkill) {
         spawnIncomingPreviewOrbs(world, dummy, hero);
         if (sk.kind === 'mdb_r') {
@@ -283,11 +284,13 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       let aimX = dummy.x;
       let aimY = dummy.y;
       if (sk.kind === 'ltt_w') {
-        aimX = dummy.x - 108;
-        aimY = dummy.y - 96;
+        // Dash diagonally so the Crystal Prism Wall stands directly between Lý Thu Thủy & Dummy (blocks orbs, refracts Q, shatters on E!)
+        aimX = hero.x + 88;
+        aimY = HERO_HOME_Y - 70;
       } else if (sk.kind === 'mdb_w') {
-        aimX = Math.max(120, hero.x - 95);
-        aimY = HERO_HOME_Y - 78;
+        // Blink across toward Dummy so Di Hình Hoán Vị spatially swaps Dummy straight into the Spatial Rift!
+        aimX = dummy.x - 10;
+        aimY = dummy.y - 36;
       } else if (sk.kind === 'tvs_w' && sim.mode === 'single') {
         dummy.x = hero.x + 122;
         dummy.stunTimer = 1.15;

@@ -301,5 +301,102 @@ export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number)
       for(let i=0;i<7;i++)at(length*i/6,(i%2?1:-1)*p*72,0,1.1-p*0.8,star);
       at(length*rise,0,0,1,()=>sword(2.05));
       break;
+    case 'spatial_rift': {
+      // Mộ Dung Bác [W]: Space-time inversion warp link & cosmic opening ring (NO shadow clone!)
+      c.rotate(e.angle ?? 0);
+      ring(r * (0.55 + 0.45 * rise), '#bd8aff', 3.2, true);
+      ring(r * 0.65 * (1 - p * 0.4), '#ffdfa4', 2);
+      if (length > 20) {
+        for (const side of [-1, 1]) {
+          const pts: number[] = [];
+          for (let i = 0; i <= 14; i++) {
+            const u = i / 14;
+            pts.push(length * u, side * 26 * Math.sin(u * Math.PI) * (1 - p * 0.6));
+          }
+          trail(pts, 3.2 * (1 - p) + 0.8, side > 0 ? '#ffdfa4' : '#d2a6ff');
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = tau * i / 6 + p * 3.5;
+        at(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.38, a, 0.55, star);
+      }
+      break;
+    }
+    case 'cross_star': {
+      // Mộ Dung Bác [Q/E/R]: Blazing 90° Cross-Star Astral Slash!
+      c.translate(0, -24);
+      c.rotate(e.angle ?? 0);
+      const half = Math.max(85, length * 0.5);
+      const mid = length > 20 ? length * 0.5 : 0;
+      trail([mid - half, 0, mid + half, 0], 11 * (1 - p) + 2, '#ffe49e');
+      trail([mid, -half * 0.75, mid, half * 0.75], 8 * (1 - p) + 1.5, '#d2a6ff');
+      at(mid, 0, p * 3, 1.45 * (1 - p * 0.35), star);
+      break;
+    }
+    case 'silk_whip': {
+      // Lý Thu Thủy [E]: Twin Luminous White-Jade Silk Ribbons sweeping a wide crescent fan!
+      c.rotate(e.angle ?? 0);
+      ribbon(r * rise, 3.8, 0.94);
+      for (const side of [-1, 1]) {
+        const pts: number[] = [];
+        for (let i = 0; i <= 18; i++) {
+          const u = i / 18;
+          const dist = r * rise * u;
+          const wave = side * (42 * u + 22 * Math.sin(u * Math.PI * 2.5 - p * 8));
+          pts.push(dist, wave);
+        }
+        trail(pts, 4.4 * (1 - p * 0.55), side > 0 ? '#dafffa' : '#75ffe1');
+      }
+      for (let i = -2; i <= 2; i++) {
+        at(0, 0, i * 0.32, 1, () => at(r * rise * 0.88, 0, 0, 0.9, crystal));
+      }
+      break;
+    }
+    case 'prism_shatter': {
+      // Lý Thu Thủy [E/R]: Explosive Fan of Faceted Rainbow-Jade Crystal Shards!
+      c.rotate(e.angle ?? 0);
+      ring(r * 0.38 * rise, '#9effed', 4, true);
+      for (let i = 0; i < 13; i++) {
+        const spread = ((i / 12) - 0.5) * 2.1;
+        const d = r * (0.28 + 0.72 * rise) * (0.78 + 0.22 * Math.sin(i * 4.3));
+        at(0, 0, spread, 1, () => {
+          trail([d * 0.22, 0, d, 0], 3.2 * (1 - p) + 0.8, i % 3 === 0 ? '#ffd777' : i % 2 === 0 ? '#75ffe1' : '#96d8ff');
+          at(d, 0, 0, 1.15 - p * 0.35, crystal);
+        });
+      }
+      break;
+    }
+    case 'prism_cage': {
+      // Lý Thu Thủy [R]: 6-Mirror Hexagonal Prism Cage around the target arena!
+      ring(r, '#75ffe1', 2.8, true);
+      ring(r * 0.84, '#ffd777', 1.6);
+      const pts: number[] = [];
+      for (let k = 0; k <= 6; k++) {
+        const a = (e.angle ?? 0) + (k * tau) / 6;
+        pts.push(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      trail(pts, 2.8, '#75ffe1');
+      // 6 Tall Luminous Crystal Mirror Panels standing at the hexagon vertices
+      for (let k = 0; k < 6; k++) {
+        const a = (e.angle ?? 0) + (k * tau) / 6;
+        const vx = Math.cos(a) * r;
+        const vy = Math.sin(a) * r;
+        c.save();
+        c.translate(vx, vy);
+        c.fillStyle = k % 2 === 0 ? 'rgba(117, 255, 225, 0.55)' : 'rgba(255, 228, 138, 0.45)';
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-14, 0);
+        c.lineTo(14, 0);
+        c.lineTo(10, -56 * Math.min(1, p * 4));
+        c.lineTo(-10, -56 * Math.min(1, p * 4));
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.restore();
+      }
+      break;
+    }
   }
 }

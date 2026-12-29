@@ -1446,16 +1446,17 @@ export class GameController {
         }
       }
       if (hero.def.id === 'mo_dung_bac' && hero.reflectTimer > 0) {
-        const absPct = hero.isPvp ? '38%' : '55%';
+        const absPct = hero.isPvp ? '26%' : '55%';
         passiveText = `🪞 ĐẠI TRẬN ĐẨU CHUYỂN TINH DI (${hero.reflectTimer.toFixed(1)}s): Phản vạn đạn (kể cả Chiêu Cuối) & hấp thụ ${absPct} mọi ST giáng trả!`;
       } else if (hero.def.id === 'tieu_vien_son') {
         passiveText = 'Thiết quyền ' + (hero.ironHits ?? 0) + '/3 • E đặt dấu rạn, Q hoặc R phá dấu. R trúng tâm hồi Q.';
-      } else if (hero.def.id === 'ly_thu_thuy' && (hero.moonUntil ?? 0) > w.time) {
-        passiveText = '🌙 Bạch Hồng đang bay • Bấm [W] ngay để phóng thêm Nguyệt Luân & -1,35s hồi Q!';
-      } else if (hero.def.id === 'ly_thu_thuy' && hero.mirror && hero.mirror.until > w.time) {
-        passiveText = `✦ Lưu Ảnh còn ${(hero.mirror.until - w.time).toFixed(1)}s • Đánh thường +52% ST & hồi Máu • Q/E song kích • R kết liễu & -3,6s W!`;
-      } else if (hero.swallowNest && hero.swallowNest.until > w.time) {
-        passiveText = `✦ Bóng Yến còn ${(hero.swallowNest.until - w.time).toFixed(1)}s • Q song chỉ nổ ×3 Ấn, E nối Tinh Tuyến, R cộng hưởng!`;
+      } else if (hero.def.id === 'ly_thu_thuy' && hero.prismWall && hero.prismWall.until > w.time) {
+        const vt = hero.votuongStacks || 0;
+        passiveText = `💎 Tường Gương Lưu Ly còn ${(hero.prismWall.until - w.time).toFixed(1)}s • Bắn [Q] xuyên gương khúc xạ tách đôi • Quất [E] đập vỡ kính choáng!${vt > 0 ? ` (Vô Tướng ×${vt})` : ''}`;
+      } else if (hero.def.id === 'ly_thu_thuy' && (hero.votuongStacks || 0) > 0) {
+        passiveText = `✦ Vô Tướng Chân Khí ×${hero.votuongStacks}/3 • Đánh thường phóng Bạch Lụa Kiếm Mang xuyên thấu, hồi Máu +6 Nội Lực & giảm hồi Q/E!`;
+      } else if (hero.spatialRift && hero.spatialRift.until > w.time) {
+        passiveText = `🌀 Khe Nứt Không Gian còn ${(hero.spatialRift.until - w.time).toFixed(1)}s • Đặt [E] hoặc [R] lên Khe Nứt kích nổ Càn Khôn Đại Chấn!`;
       } else if (hero.orchard && hero.orchard.until > w.time) {
         passiveText = 'Mai Hoa còn ' + (hero.orchard.until - w.time).toFixed(1) + ' giây • W xuyên hoa để chuyển trận.';
       }

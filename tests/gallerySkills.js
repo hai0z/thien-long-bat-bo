@@ -33,6 +33,7 @@ function duel(id, flip, d = 180) {
         if(action.t <= 0){world.delayedActions.splice(i,1); action.fn();}
       }
       for(const unit of [hero,foe]) stepUnitPhysics(world,save,unit,dt);
+      updateProjectiles(world,save,cb,dt);
       updateEffectsAndParticles(world,dt);
     }
   }
@@ -48,7 +49,8 @@ for (const id of GALLERY_IDS) for(let i=0;i<4;i++){
     tick(230);
     assert.equal(world.delayedActions.length,0);
     assert(foe.hp < foe.maxHp,id+' '+i);
-    if(id==='ly_thu_thuy' && i===1) assert(hero.mirror && hero.mirror.until > world.time);
+    if(id==='mo_dung_bac' && i===1) assert(hero.spatialRift && hero.spatialRift.until > world.time);
+    if(id==='ly_thu_thuy' && i===1) assert(hero.prismWall && hero.prismWall.until > world.time);
     const dodge=duel(id,flip);
     dodge.foe.invulnTimer=2;
     assert(dodge.cast(i));
@@ -60,16 +62,20 @@ for (const id of GALLERY_IDS) for(let i=0;i<4;i++){
   assert.deepEqual(result[0],result[1]);
 }
 for (const flip of [false,true]) {
+  // Mộ Dung Bác: E (1 stack) -> Q (Cross-Star -> 3 stacks + detonation) -> R (consumes Yến Ấn & resets Q!)
   const a=duel('mo_dung_bac',flip);
   a.cast(2);a.tick(25);a.cast(0);
-  assert.equal(a.foe.swallow.count,2);
+  assert.equal(a.foe.swallow.count,3);
+  assert(a.world.effects.some(e=>e.text==='cross_star'),'MDB Q must unleash Cross-Star counter slash on marked foe');
   a.cast(3);a.tick(44);
   assert(!a.foe.swallow && a.hero.cds[0] === 0);
+
   const b=duel('tieu_vien_son',flip);
   b.hero.x=b.world.arena.w-310;
   b.foe.x=b.world.arena.w-135;
   b.cast(0);b.tick(22);
   assert(b.foe.stunTimer>0 && b.foe.x<=b.world.arena.w-95);
+
   const c=duel('thien_son_dong_lao',flip);
   c.cast(0);c.tick(24);
   assert.equal(c.foe.petals.count,1);
@@ -78,12 +84,18 @@ for (const flip of [false,true]) {
   c.hero.hp-=200;
   c.cast(3);c.tick(30);
   assert(!c.foe.petals && c.hero.hp>=c.hero.maxHp-110 && c.foe.freezeTimer>0);
-  const d=duel('ly_thu_thuy',flip);
-  d.cast(1,{x:930,y:490});d.tick(13);
+
+  // Lý Thu Thủy: W erects Prism Wall -> E shatters Prism Wall (stun + W refund) -> R 6-Mirror Cage spawns fresh Prism Wall!
+  const d=duel('ly_thu_thuy',flip,220);
+  d.cast(1,{x:d.hero.x+70,y:d.hero.y-60});d.tick(13);
+  assert(d.hero.prismWall && d.hero.prismWall.until > d.world.time,'LTT W must erect Crystal Prism Wall');
   d.cast(2);
-  assert(d.foe.stunTimer>0);
-  d.cast(3);d.tick(40);
-  assert(!d.hero.mirror && d.hero.cds[1] < 3.5);
+  assert(!d.hero.prismWall,'LTT E intersecting Prism Wall must shatter it');
+  assert(d.foe.stunTimer>0,'LTT E Prism Shatter must stun foe');
+  assert(d.hero.cds[1] < 5.2,'LTT E Prism Shatter must refund W cooldown');
+  d.cast(3);d.tick(45);
+  assert(d.world.effects.some(e=>e.text==='prism_cage'),'LTT R must summon 6-Mirror Hexagonal Prism Cage');
+  assert(d.hero.prismWall && d.hero.prismWall.until > d.world.time,'LTT R final shatter must leave fresh Prism Wall');
 }
 console.log('16 arts: damage, dodge, cooldown, P1/P2 symmetry and 4 combos passed.');
 
@@ -96,24 +108,50 @@ for(const flip of [false,true]){
     assert(!c.hero.freezeTimer && !c.hero.stunTimer && !c.hero.pullT)
     assert(!c.cast(1))
   }
-  const m=duel('mo_dung_bac',flip,140)
-  m.cast(1,{x:m.hero.x-150,y:m.hero.y});m.tick(16);m.cast(0)
-  assert.equal(m.world.effects.filter(e=>e.text==='mdb_q').length,2)
-  assert.equal(m.foe.swallow.count, 3)
+
+  // Mộ Dung Bác: W Spatial-Swap pulls foe straight into Spatial Rift + E collapses Rift!
+  const m=duel('mo_dung_bac',flip,150)
+  const mOriginX = m.hero.x
+  const mFoeStartX = m.foe.x
+  m.cast(1,{x:m.foe.x+80,y:m.hero.y})
+  m.tick(12)
+  assert(m.hero.spatialRift && m.hero.spatialRift.until > m.world.time,'MDB W must open Spatial Rift')
+  assert(m.foe.x < mFoeStartX - 60 && Math.abs(m.foe.x - mOriginX) < 30,'MDB W must spatially swap foe straight to origin rift')
+  m.cast(2,{x:mOriginX,y:m.hero.y})
+  m.tick(20)
+  assert(!m.hero.spatialRift,'MDB E overlapping Spatial Rift must collapse it for Càn Khôn Đại Chấn')
+
   const t=duel('tieu_vien_son',flip)
   t.cast(2);t.tick(23)
   assert(t.foe.faultUntil>t.world.time)
   t.cast(0);t.tick(18)
   assert.equal(t.foe.faultUntil,0)
   assert(t.hero.shield>0 && t.hero.cds[2]<3)
+
   const f=duel('thien_son_dong_lao',flip)
   f.cast(2);f.tick(18);f.cast(0);f.tick(25);f.cast(1)
   assert.equal(f.hero.cds[0],0)
   assert(f.hero.orchard && f.hero.cds[2]<6)
-  const l=duel('ly_thu_thuy',flip)
-  l.cast(0);l.tick(9);l.cast(1)
-  assert.equal(l.world.effects.filter(e=>e.text==='ltt_q').length,2)
-  assert(l.hero.cds[0]<2)
+
+  // Lý Thu Thủy: W Prism Wall blocks incoming enemy projectile & fires counter shard + Q passing through Prism Wall REFRACTS & DUPLICATES!
+  const l=duel('ly_thu_thuy',flip,260)
+  l.cast(1,{x:l.hero.x+95,y:l.hero.y-40})
+  l.tick(12)
+  assert(l.hero.prismWall,'LTT W must erect Prism Wall')
+  const enemyOrb = {
+    kind:'aa_bolt', team:l.foe.team, owner:l.foe,
+    x:l.foe.x-30, y:l.foe.y, vx:-720, vy:0,
+    radius:16, dmg:140, color:'#ff5238', t:0, life:1.2, hitSet:new Set(),
+  }
+  l.world.projectiles.push(enemyOrb)
+  const foeHpBeforeBlock = l.foe.hp
+  l.tick(25)
+  assert(l.foe.hp < foeHpBeforeBlock,'LTT Prism Wall must block enemy projectile and counter-fire jade shard hitting shooter')
+  const wCdBeforeRefract = l.hero.cds[1]
+  l.cast(0)
+  l.tick(16)
+  assert(l.world.projectiles.some(p=>p.kind==='jade_crescent' && p.prismRefracted),'LTT Q passing through Prism Wall must refract & duplicate')
+  assert(l.hero.cds[1] < wCdBeforeRefract - 0.5,'LTT Q refraction must refund W cooldown')
 
   // Mộ Dung Bác [R Ultimate] Đẩu Chuyển Tinh Di: reflects even enemy ULTIMATE projectiles off Star Field as homing bolts & applies Yến Ấn!
   const r=duel('mo_dung_bac',flip,320)
@@ -126,18 +164,12 @@ for(const flip of [false,true]){
     t:0, life:1.6, hitSet:new Set(),
   }
   r.world.projectiles.push(ultProj)
-  for(let f=0;f<20;f++){
-    r.tick(1)
-    updateProjectiles(r.world,save,cb,1/60)
-  }
+  r.tick(20)
   assert(ultProj.reflected && ultProj.homing === r.foe, 'Ultimate Đẩu Chuyển Tinh Di must reflect & home enemy ultimate projectile')
   assert(r.foe.hp < r.foe.maxHp, 'Ultimate Đẩu Chuyển Tinh Di reflected projectile must damage foe')
   assert(r.foe.swallow && r.foe.swallow.count >= 1, 'Ultimate Đẩu Chuyển Tinh Di reflected hit must apply Yến Ấn')
   const hpAfterReflect = r.foe.hp
-  for(let f=0;f<35;f++){
-    r.tick(1)
-    updateProjectiles(r.world,save,cb,1/60)
-  }
+  r.tick(35)
   assert(r.foe.hp < hpAfterReflect && !r.foe.swallow, 'Ultimate Đẩu Chuyển Tinh Di Wave 1 must detonate and consume reflected Yến Ấn')
 }
-console.log('Branch combos, Ultimate Đẩu Chuyển Tinh Di and defensive timing passed.')
+console.log('Zero-clone Spatial-Swap, Crystal Prism Wall, Ultimate Đẩu Chuyển Tinh Di and symmetry tests passed!')

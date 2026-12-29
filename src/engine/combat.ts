@@ -183,7 +183,7 @@ export function dealDamage(
     }
     if (id === 'mo_dung_bac' && target.swallow && target.swallow.until > world.time) {
       mult *= 1 + (isPvpHit ? 0.1 : 0.18) * target.swallow.count;
-      attacker.qi = Math.min(attacker.maxQi, attacker.qi + 6);
+      attacker.qi = Math.min(attacker.maxQi, attacker.qi + 8);
       reduce(0, isPvpHit ? 0.21 : 0.35);
     }
     if (id === 'tieu_vien_son') {
@@ -200,19 +200,6 @@ export function dealDamage(
       mult *= 1 + 0.15 * target.petals.count;
       reduce(2, 0.35);
       target.slowTimer = Math.max(target.slowTimer, 0.65);
-    }
-    if (id === 'ly_thu_thuy') {
-      const echo = attacker.mirror;
-      if (echo && echo.until > world.time && dist2D(echo.x,echo.y,target.x,target.y) < 540) {
-        mult *= isPvpHit ? 1.24 : 1.52;
-        attacker.qi = Math.min(attacker.maxQi, attacker.qi + 6);
-        reduce(0, isPvpHit ? 0.19 : 0.32);
-        reduce(2, isPvpHit ? 0.13 : 0.22);
-        const healAmt = Math.round(attacker.maxHp * (isPvpHit ? 0.005 : 0.024));
-        attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
-        spawnEffect(world, {kind:'art', text:'mirror_cut', x:echo.x,y:echo.y,x2:target.x,y2:target.y,
-          angle: angleTo(echo.x,echo.y,target.x,target.y), radius:24, color:'#68dccc',dur:0.24});
-      }
     }
   }
 
@@ -584,6 +571,31 @@ export function performBasicAttack(world: WorldState, save: SaveData, cb: Combat
       u.cds[0] = Math.max(0, u.cds[0] - 0.5);
       fireBolt(-0.07, 0.85, '#ff6274');
       fireBolt(0.07, 0.85, '#5ce4ff');
+      AudioFX.play('sword');
+    } else if ((isPlayer || u.isPvp) && id === 'ly_thu_thuy' && (u.votuongStacks || 0) > 0) {
+      u.votuongStacks = Math.max(0, (u.votuongStacks || 0) - 1);
+      const spd = 980;
+      world.projectiles.push({
+        kind: 'jade_crescent',
+        team: u.team,
+        owner: u,
+        x: u.x + Math.cos(ang) * 26,
+        y: u.y + Math.sin(ang) * 26,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        radius: 22,
+        dmg: Math.round(u.atk * (u.isPvp ? 1.24 : 1.48)),
+        color: '#9effed',
+        len: 68,
+        width: 14,
+        life: 0.46,
+        t: 0,
+        pierce: true,
+        hitSet: new Set(),
+        hanzi: 'vt_aa',
+        seed: Math.random() * 10,
+        trail: [],
+      });
       AudioFX.play('sword');
     } else {
       fireBolt(0, 1.0, u.def.col.aura);

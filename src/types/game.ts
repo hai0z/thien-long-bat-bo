@@ -272,7 +272,7 @@ export interface Unit {
   hitFlash: number;
   attackAnim: number;
   // Combo windows, in simulation seconds
-  swallowNest?: Vec2 & { until: number };
+  spatialRift?: Vec2 & { until: number };
   starField?: Vec2 & { radius: number; until: number; reflected?: number };
   faultUntil?: number;
   ironHits?: number;
@@ -280,7 +280,19 @@ export interface Unit {
   moonUntil?: number;
   swallow?: { count: number; until: number };
   petals?: { count: number; until: number };
-  mirror?: Vec2 & { until: number };
+  prismWall?: {
+    x: number;
+    y: number;
+    ax: number;
+    ay: number;
+    bx: number;
+    by: number;
+    angle: number;
+    halfLen: number;
+    until: number;
+    blockCd?: number;
+  };
+  votuongStacks?: number;
   castPose: number;
   castSkill?: SkillDef['key']; // Animation only during castPose.
   bossWindup: { t: number; dur: number; color: string; label?: string } | null;
@@ -376,6 +388,8 @@ export interface Projectile {
   scaleMult?: number;
   knockbackDist?: number;
   blackholeRefracted?: boolean;
+  prismRefracted?: boolean;
+  slowDur?: number;
   forceCrit?: boolean;
 }
 

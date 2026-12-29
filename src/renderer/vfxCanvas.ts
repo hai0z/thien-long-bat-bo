@@ -1501,6 +1501,78 @@ export function drawProjectiles(ctx: CanvasRenderingContext2D, world: WorldState
       ctx.lineTo(33, 2.8);
       ctx.closePath();
       ctx.fill();
+    } else if (p.kind === 'jade_crescent') {
+      // LÝ THU THỦY Q / VÔ TƯỚNG AA: BẠCH HỒNG LOAN CUNG — CURVING JADE-SILK & RAINBOW PRISM CRESCENT!
+      const ang = Math.atan2(p.vy, p.vx);
+      const isRefract = !!p.prismRefracted;
+      const col = p.color || (isRefract ? '#ffe48a' : '#75ffe1');
+      ctx.globalCompositeOperation = 'lighter';
+
+      // Flowing Curving Silk Ribbon Wake along p.trail
+      if (p.trail && p.trail.length > 1) {
+        ctx.lineCap = 'round';
+        for (let k = 0; k < p.trail.length - 1; k++) {
+          const frac = 1 - k / p.trail.length;
+          ctx.strokeStyle = isRefract
+            ? k % 2 === 0
+              ? `rgba(255, 228, 138, ${frac * 0.72})`
+              : `rgba(117, 255, 225, ${frac * 0.72})`
+            : `rgba(117, 255, 225, ${frac * 0.68})`;
+          ctx.lineWidth = (isRefract ? 15 : 11) * frac + 2;
+          ctx.beginPath();
+          ctx.moveTo(p.trail[k].x, p.trail[k].y);
+          ctx.lineTo(p.trail[k + 1].x, p.trail[k + 1].y);
+          ctx.stroke();
+        }
+      }
+
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+
+      // Outer Prismatic Halo Glow
+      const haloR = isRefract ? 36 : 28;
+      const g = ctx.createRadialGradient(4, 0, 4, 0, 0, haloR);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.42, col + 'cc');
+      g.addColorStop(0.76, isRefract ? 'rgba(255, 154, 232, 0.32)' : 'rgba(117, 255, 225, 0.25)');
+      g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Razor-Sharp Curved Crescent Moon Arc Blade
+      const s = isRefract ? 1.18 : 1.0;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(-14 * s, -26 * s);
+      ctx.quadraticCurveTo(28 * s, 0, -14 * s, 26 * s);
+      ctx.quadraticCurveTo(7 * s, 0, -14 * s, -26 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Luminous White Inner Edge
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-6 * s, -19 * s);
+      ctx.quadraticCurveTo(22 * s, 0, -6 * s, 19 * s);
+      ctx.quadraticCurveTo(9 * s, 0, -6 * s, -19 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Leading Crystal Glint Star
+      ctx.fillStyle = isRefract ? '#fff6c4' : '#e6fffb';
+      ctx.beginPath();
+      ctx.moveTo(26 * s, 0);
+      ctx.lineTo(15 * s, -3);
+      ctx.lineTo(13 * s, -10);
+      ctx.lineTo(11 * s, -3);
+      ctx.lineTo(3 * s, 0);
+      ctx.lineTo(11 * s, 3);
+      ctx.lineTo(13 * s, 10);
+      ctx.lineTo(15 * s, 3);
+      ctx.closePath();
+      ctx.fill();
     } else if (p.kind === 'venom_frost') {
       // DU THẢN CHI Q: BĂNG TẰM HÀN ĐỘC — WRITHING JADE-CYAN ICE-SILKWORM SPIRIT WAVE!
       const ang = Math.atan2(p.vy, p.vx);

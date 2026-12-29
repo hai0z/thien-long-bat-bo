@@ -32,17 +32,17 @@ export interface ChampionComboGuide {
 
 export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
   mo_dung_bac: {
-    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'Tam Chỉ Tham Hợp [Q] tích 3 Yến Ấn nổ Bạo Tinh hồi máu, lướt Di Hình [W] 360° tạo Bóng Yến 4,8s, Phong Huyệt [E] hút gom choáng & Đẩu Chuyển Tinh Di [R] phản vạn đạn + hấp thụ 55% ST!',
-    stats: { hp: 82, dmg: 95, range: 94, mobility: 80 },
+    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'KHÔNG dùng bóng! Di Hình Hoán Vị [W] dịch chuyển ĐẢO NGƯỢC vị trí địch vào Khe Nứt, Tham Hợp Chỉ [Q] bắn nảy & chém chữ thập nổ ×3 Ấn, Kim Cang Ấn [E] kéo gom phá khiên & Đẩu Chuyển Tinh Di [R] phản vạn đạn!',
+    stats: { hp: 82, dmg: 95, range: 94, mobility: 86 },
     combos: [
-      { title: 'Di Hình Song Chỉ • Đẩu Chuyển Quy Nguyên', tag: 'Liên chiêu', steps: ['W','E','Q','R'], tip: 'Lướt Di Hình [W] tạo Bóng Yến → Phong Huyệt [E] hút gom & bắn Tinh Tuyến khóa choáng → Tham Hợp Tam Chỉ [Q] song chỉ tích 3 Ấn nổ Bạo Tinh → mở Đẩu Chuyển Tinh Di [R] kích nổ reset Q & Hoàn Thi Bỉ Thân!' },
-      { title: 'Dĩ Bỉ Chi Đạo • Phản Ngược Chiêu Cuối', tag: 'Tuyệt kỹ Tông Sư', steps: ['R','Q','W','E'], tip: 'Canh đúng khoảnh khắc Boss/địch xả đạn hoặc Chiêu Cuối → bật [R] Đẩu Chuyển Tinh Di (1,75s) phản ngược tối đa 5 đạn tự truy đuổi & hấp thụ 55% mọi sát thương giáng trả!' },
+      { title: 'Di Hình Hoán Vị • Càn Khôn Đảo Ngược', tag: 'Đảo vị trí', steps: ['W','E','Q','R'], tip: 'Bấm [W] Hoán Vị dịch chuyển & ném ngược địch vào Khe Nứt Không Gian → Giáng Kim Cang Ấn [E] trùng Khe Nứt nổ Càn Khôn Đại Chấn & khóa choáng → Bắn [Q] Thập Tự Chỉ nổ ×3 Ấn → Mở Đẩu Chuyển Tinh Di [R] reset Q!' },
+      { title: 'Dĩ Bỉ Chi Đạo • Phản Ngược Chiêu Cuối', tag: 'Tuyệt kỹ Tông Sư', steps: ['R','Q','E','W'], tip: 'Canh khoảnh khắc Boss/địch xả đạn hoặc Chiêu Cuối → bật [R] Đẩu Chuyển Tinh Di (1,75s) phản ngược đạn tự truy đuổi & hấp thụ 55% mọi ST giáng trả!' },
     ],
     previewSequence: [
-      { skillIdx: 1, delayAfter: 0.38, label: 'W • Di Hình Hoán Ảnh lướt 360° & dựng Bóng Yến' },
-      { skillIdx: 2, delayAfter: 0.44, label: 'E • Phong Huyệt hút gom, Tinh Tuyến & khóa choáng' },
-      { skillIdx: 0, delayAfter: 0.56, label: 'Q • Tham Hợp Tam Chỉ song chỉ kích nổ Yến Ấn ×3!' },
-      { skillIdx: 3, delayAfter: 2.35, label: 'R • ĐẨU CHUYỂN TINH DI PRO MAX (Phản Vạn Đạn & Hoàn Thi Bỉ Thân!)', spawnIncomingOrb: true },
+      { skillIdx: 1, delayAfter: 0.48, label: 'W • Di Hình Hoán Vị — dịch chuyển & ĐẢO VỊ TRÍ ĐỊCH!' },
+      { skillIdx: 2, delayAfter: 0.5, label: 'E • Kim Cang Ấn kéo gom & kích nổ Khe Nứt Càn Khôn!' },
+      { skillIdx: 0, delayAfter: 0.56, label: 'Q • Tham Hợp Thập Tự Chỉ chém phản chấn nổ ×3 Ấn!' },
+      { skillIdx: 3, delayAfter: 2.35, label: 'R • ĐẨU CHUYỂN TINH DI (Phản Vạn Đạn & Hoàn Thi Bỉ Thân!)', spawnIncomingOrb: true },
     ],
   },
   tieu_vien_son: {
@@ -76,17 +76,17 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
     ],
   },
   ly_thu_thuy: {
-    id: 'ly_thu_thuy', difficulty: 'Trung Bình', playstyle: 'Bạch Hồng Chưởng [Q] uốn cong 2 chiều hồi máu, lướt chém Lăng Ba [W] để Lưu Ảnh 5s (+52% ST đánh thường & hồi máu), Hàn Ngọc [E] giao thoa choáng & Kính Hoa Thủy Nguyệt [R] vô địch kết liễu!',
-    stats: { hp: 80, dmg: 96, range: 78, mobility: 98 },
+    id: 'ly_thu_thuy', difficulty: 'Trung Bình', playstyle: 'KHÔNG dùng bóng! Dựng Tường Gương Lưu Ly [W] chắn đạn & KHÚC XẠ chưởng bẻ cong [Q] tách đôi cầu vồng, quất Bạch Lụa [E] đập vỡ gương nổ pha lê choáng & dựng Lồng 6 Gương [R] phản xạ laser zig-zag kết liễu!',
+    stats: { hp: 80, dmg: 96, range: 84, mobility: 96 },
     combos: [
-      { title: 'Song Ảnh Khúc Xạ • Thủy Nguyệt Kết Liễu', tag: 'Liên chiêu', steps: ['Q','W','E','R'], tip: 'Tung Bạch Hồng [Q] uốn cong → Lướt chém [W] ngay khi Q đang bay (phóng thêm 1 Nguyệt Luân & dựng Lưu Ảnh 5s) → Hàn Ngọc [E] giao thoa CHOÁNG + nổ kính → Kính Hoa Thủy Nguyệt [R] vô địch kết liễu & hồi ngay W!' },
-      { title: 'Đạp Nguyệt Ám Sát & Hồi Phục', tag: 'Biến chiêu', steps: ['W','E','Q','AA'], tip: 'Lướt xuyên [W] chém làm chậm & đặt Lưu Ảnh sau lưng địch → Quét [E] choáng giao thoa → Phóng [Q] kép nổ Vô Tướng Phá Kính rồi đánh thường song kích hồi Máu liên tục!' },
+      { title: 'Khúc Xạ Lưu Ly • Đập Vỡ Băng Kính', tag: 'Liên chiêu', steps: ['W','Q','E','R'], tip: 'Dựng Tường Gương [W] giữa bạn & địch → Bắn Bạch Hồng Chưởng [Q] xuyên qua gương KHÚC XẠ TÁCH ĐÔI cầu vồng → Quất Bạch Lụa [E] đập vỡ Tường Gương bắn mưa pha lê CHOÁNG → Dựng Lồng 6 Gương [R] phản xạ laser 6 lần kết liễu!' },
+      { title: 'Bạch Hồng Bẻ Cong • Kiếm Khí Vô Tướng', tag: 'Cấu rỉa & hồi phục', steps: ['Q','AA','W','E'], tip: 'Phóng Bạch Hồng [Q] uốn cong cắt sườn → Xen kẽ đòn thường tiêu Vô Tướng Khí bắn kiếm khí xuyên thấu hồi Máu → Dựng Tường Gương [W] chắn đạn rồi quất [E] phá kính!' },
     ],
     previewSequence: [
-      { skillIdx: 0, delayAfter: 0.18, label: 'Q • Bạch Hồng Chưởng khúc xạ 2 chiều' },
-      { skillIdx: 1, delayAfter: 0.56, label: 'W • Lăng Ba Lưu Ảnh chém lướt & phóng thêm Nguyệt Luân!' },
-      { skillIdx: 2, delayAfter: 0.56, label: 'E • Hàn Ngọc Đoản Kiếm giao thoa CHOÁNG & Phá Kính!' },
-      { skillIdx: 3, delayAfter: 2.1, label: 'R • Kính Hoa Thủy Nguyệt vô địch kết liễu % Máu Đã Mất!' },
+      { skillIdx: 1, delayAfter: 0.52, label: 'W • Lưu Ly Băng Kính — dựng Tường Gương chặn đạn!', spawnIncomingOrb: true },
+      { skillIdx: 0, delayAfter: 0.68, label: 'Q • Bạch Hồng Chưởng bẻ cong & KHÚC XẠ TÁCH ĐÔI qua Gương!' },
+      { skillIdx: 2, delayAfter: 0.62, label: 'E • Bạch Lụa Phi Tiên ĐẬP VỠ Tường Gương nổ mưa pha lê CHOÁNG!' },
+      { skillIdx: 3, delayAfter: 2.2, label: 'R • LỒNG 6 GƯƠNG LỤC GIÁC — Laser Zig-Zag 6 Lần & Vỡ Kính Kết Liễu!' },
     ],
   },
   tieu_phong: {
