@@ -52,15 +52,15 @@ export function castGallerySkill(
     return mark && mark.until > world.time ? mark.count : 0;
   };
   const mark = (e: Unit, k: 'swallow' | 'petals', n = 1) => {
-    const count = Math.min(k === 'swallow' ? 2 : 3, stacks(e, k) + n);
-    e[k] = {count, until: world.time + (k === 'swallow' ? 5 : 6)};
-    spawnFloater(world, e.x, e.y - 40, (k === 'swallow' ? 'Yến Ấn ×' : 'Sinh Tử Phù ×') + count, color, 14);
+    const count = Math.min(3, stacks(e, k) + n);
+    e[k] = {count, until: world.time + 6};
+    spawnFloater(world, e.x, e.y - 40, (k === 'swallow' ? '✦ Yến Ấn ×' : 'Sinh Tử Phù ×') + count, color, 14);
   };
   // Sweep consecutive segments rather than sampling a single point each frame.
   // Each flight has one shared hit set, including all three shards in a fan.
   const flight = (from: Vec2, paths: Vec2[], width: number, impact: (e: Unit) => void) => {
     const struck = new Set<Unit>();
-    for (let i = 0; i < 9; i++) later((i + 0.5) * 0.04, () => {
+    for (let i = 0; i < 9; i++) later((i + 0.5) * 0.036, () => {
       for (const to of paths) {
         const at = (n: number) => ({x: from.x + (to.x - from.x) * n / 9, y: from.y + (to.y - from.y) * n / 9});
         const a = at(i), b = at(i + 1);
@@ -76,74 +76,192 @@ export function castGallerySkill(
   const grove = hero.orchard && hero.orchard.until > world.time ? hero.orchard : null;
   const refund = (idx: number, amount: number) => { hero.cds[idx] = Math.max(0, hero.cds[idx] - amount); };
   const radius = sk.radius ?? sk.range;
+  const isPvp = hero.isPvp;
   switch (sk.kind) {
-    case 'mdb_q':
+    /* ================= MỘ DUNG BÁC — REWORKED PRO MAX GRANDMASTER KIT ================= */
+    case 'mdb_q': {
+      // Tham Hợp Chỉ • Tam Tinh Quán Nhật: converging triple star-lance + 3-stack detonation + full-power shadow crossfire!
       AudioFX.play('mdp_q');
-      art(sk.kind, origin, end, 22, 0.34);
-      for (const e of foes) if (onSegment(e, origin, end, 22) && hit(e, 1.78, {volleyId})) {
-        mark(e, 'swallow');
-        if (stacks(e, 'swallow') === 2) {
-          art('thread', e, hero, 16, 0.4);
-          shield(120, 1.7);
+      art(sk.kind, origin, end, 32, 0.38);
+      for (const side of [-1, 1]) {
+        const flank = offset(origin, aim.angle + side * 0.42, 72);
+        art('thread', flank, end, 20, 0.3);
+      }
+      spawnEffect(world, { kind: 'shockwave', x: origin.x, y: origin.y, r0: 10, r1: 78, color: '#d2a6ff', width: 8, dur: 0.24 });
+      spawnParticles(world, origin.x + Math.cos(aim.angle) * 28, origin.y + Math.sin(aim.angle) * 28, 14, {
+        color: ['#ffffff', '#e6ceff', '#bd8aff', '#ffdfa4'],
+        speedMin: 60,
+        speedMax: 210,
+        shape: 'spark',
+      });
+
+      const procStarDetonate = (e: Unit) => {
+        if (stacks(e, 'swallow') < 3) return;
+        shield(isPvp ? 85 : 155, 1.9);
+        refund(1, isPvp ? 0.6 : 1.0);
+        const healAmt = Math.round(hero.maxHp * (isPvp ? 0.009 : 0.032));
+        hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
+        art('thread', e, hero, 22, 0.42);
+        spawnEffect(world, { kind: 'shockwave', x: e.x, y: e.y, r0: 14, r1: 112, color: '#ffdfa4', width: 12, dur: 0.32 });
+        spawnParticles(world, e.x, e.y, 20, { color: ['#ffffff', '#ffdfa4', '#bd8aff'], speedMin: 70, speedMax: 240, shape: 'spark' });
+        spawnFloater(world, e.x, e.y - 36, `✦ THAM HỢP BẠO TINH! (+${healAmt} HP)`, '#ffe49e', 16, true);
+        area(e, 108, (t) => {
+          hit(t, isPvp ? 0.35 : 0.86, { noCrit: true, color: '#ffe49e', sparkColor: '#ffdfa4' });
+        });
+      };
+
+      for (const e of foes) {
+        if (onSegment(e, origin, end, 32) && hit(e, isPvp ? 1.1 : 2.05)) {
+          const prev = stacks(e, 'swallow');
+          mark(e, 'swallow');
+          if (prev >= 2) procStarDetonate(e);
         }
       }
+
       if (nest) {
-        const ray = offset(nest, Math.atan2(aim.y-nest.y,aim.x-nest.x), sk.range);
-        art('mdb_q', nest, ray, 26, 0.42);
-        for (const e of foes) if (onSegment(e,nest,ray,26)) hit(e, 1.1, {volleyId});
+        const rayAngle = Math.atan2(aim.y - nest.y, aim.x - nest.x);
+        const ray = offset(nest, rayAngle, sk.range);
+        art('mdb_q', nest, ray, 32, 0.44);
+        spawnEffect(world, { kind: 'shockwave', x: nest.x, y: nest.y, r0: 10, r1: 68, color: '#ffdfa4', width: 7, dur: 0.24 });
+        for (const e of foes) {
+          if (onSegment(e, nest, ray, 32) && hit(e, isPvp ? 0.54 : 1.32, { color: '#e6ceff' })) {
+            const prev = stacks(e, 'swallow');
+            mark(e, 'swallow');
+            if (prev >= 2) procStarDetonate(e);
+          }
+        }
       }
+      addScreenJuice(world, 0.16);
       break;
-    case 'mdb_w':
+    }
+    case 'mdb_w': {
+      // Yến Phản • Di Hình Hoán Ảnh: cleanses CC, dashes TOWARD aim (free 360° mobility!), leaves 4.8s spectral shadow + fast Swallow Nova peel!
       AudioFX.play('mdp_w');
-      hero.swallowNest = {...origin, until:world.time+3.8};
-      shield(195, 2.4);
-      hero.perfectDodgeTimer = 0.25;
-      dash(offset(origin, aim.angle, -sk.range), 0.16, 0.3);
-      art('nest',origin,aim,55,3.8);
-      refund(0, 1.15);
-      art(sk.kind, origin, aim, radius, 0.7);
-      later(0.4, () => area(origin, radius, e => { if (hit(e, 1.4)) mark(e,'swallow'); }));
+      hero.swallowNest = { ...origin, until: world.time + 4.8 };
+      shield(isPvp ? 155 : 225, 2.5);
+      hero.perfectDodgeTimer = 0.32;
+      hero.speedBoostTimer = Math.max(hero.speedBoostTimer, 1.65);
+      const dashTarget = aim.dist < 110 ? offset(origin, aim.angle, sk.range) : aim;
+      const landed = dash(dashTarget, 0.15, 0.34);
+      refund(0, isPvp ? 0.9 : 1.35);
+
+      spawnEffect(world, { kind: 'afterimage', x: origin.x, y: origin.y, charId: hero.def.id, facing: hero.facing, scale: hero.scale, color: '#bd8aff', dur: 0.48 });
+      art('nest', origin, landed, 62, 4.8);
+      art(sk.kind, origin, landed, radius, 0.72);
+      spawnParticles(world, origin.x, origin.y, 18, { color: ['#ffffff', '#bd8aff', '#ffdfa4'], speedMin: 60, speedMax: 220, shape: 'spark' });
+
+      later(0.18, () => {
+        AudioFX.play('mdp_q');
+        spawnEffect(world, { kind: 'shockwave', x: origin.x, y: origin.y, r0: 16, r1: radius, color: '#d2a6ff', width: 12, dur: 0.34 });
+        spawnParticles(world, origin.x, origin.y, 22, { color: ['#ffffff', '#e6ceff', '#bd8aff', '#ffdfa4'], speedMin: 75, speedMax: 260, shape: 'spark' });
+        area(origin, radius, (e) => {
+          if (hit(e, isPvp ? 0.9 : 1.72)) {
+            mark(e, 'swallow');
+            e.slowTimer = Math.max(e.slowTimer, 1.5);
+            if (!e.unstoppableTimer && !e.dead && e.invulnTimer <= 0) {
+              const ka = Math.atan2(e.y - origin.y, e.x - origin.x);
+              e.x = clamp(e.x + Math.cos(ka) * (isPvp ? 45 : 58), 95, world.arena.w - 95);
+              e.y = clamp(e.y + Math.sin(ka) * (isPvp ? 45 : 58), 95, world.arena.h - 95);
+            }
+          }
+        });
+      });
       break;
-    case 'mdb_e':
+    }
+    case 'mdb_e': {
+      // Vô Tướng Phong Huyệt • Thất Tinh Tỏa Mệnh: instant gravity draw-in + shadow Star Thread + fast 0.22s acupoint stun seal!
       AudioFX.play('bell');
-      art(sk.kind, aim, origin, radius, 0.62);
+      art(sk.kind, aim, origin, radius, 0.66);
+      spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: radius, r1: 24, color: '#bd8aff', width: 10, dur: 0.24 });
+
+      // Opening astral gravity pull so nimble foes can't effortlessly walk out before acupoint lock!
+      area(aim, radius, (e) => {
+        if (!e.dead && e.invulnTimer <= 0) {
+          e.slowTimer = Math.max(e.slowTimer, 1.2);
+          if (!e.unstoppableTimer) {
+            const d = distance(e, aim);
+            if (d > 28) {
+              const pa = Math.atan2(aim.y - e.y, aim.x - e.x);
+              const pull = Math.min(isPvp ? 36 : 46, d * 0.32);
+              e.x = clamp(e.x + Math.cos(pa) * pull, 95, world.arena.w - 95);
+              e.y = clamp(e.y + Math.sin(pa) * pull, 95, world.arena.h - 95);
+            }
+          }
+        }
+      });
+
       if (nest) {
-        art('thread',nest,aim,38,0.68);
-        for (const e of foes) if (onSegment(e,nest,aim,38) && hit(e,1.0)) e.slowTimer = 1.25;
+        art('thread', nest, aim, 48, 0.68);
+        spawnEffect(world, { kind: 'constellation_slash', x1: nest.x, y1: nest.y - 22, x2: aim.x, y2: aim.y - 22, color: '#d2a6ff', width: 15, dur: 0.38 });
+        for (const e of foes) {
+          if (onSegment(e, nest, aim, 48) && hit(e, isPvp ? 0.54 : 1.28)) {
+            e.slowTimer = Math.max(e.slowTimer, 1.45);
+          }
+        }
       }
-      later(0.3, () => area(aim, radius, e => {
-        if (hit(e, 1.8, {stun: 0.9})) mark(e, 'swallow');
-      }));
+
+      later(0.22, () => {
+        AudioFX.play('crit');
+        spawnEffect(world, { kind: 'seal_stamp', x: aim.x, y: aim.y - 20, text: '封', color: '#ffe49e', dur: 0.72 });
+        spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 14, r1: radius * 1.05, color: '#ffdfa4', width: 14, dur: 0.34 });
+        spawnParticles(world, aim.x, aim.y, 26, { color: ['#ffffff', '#ffdfa4', '#bd8aff'], speedMin: 80, speedMax: 270, shape: 'spark' });
+        addScreenJuice(world, 0.28);
+        area(aim, radius, (e) => {
+          const bonus = stacks(e, 'swallow') > 0 ? (isPvp ? 0.22 : 0.56) : 0;
+          if (hit(e, (isPvp ? 1.16 : 2.22) + bonus, { stun: isPvp ? 0.78 : 1.05 })) {
+            mark(e, 'swallow');
+          }
+        });
+      });
       break;
+    }
     case 'mdb_r': {
       // [CHIÊU CUỐI PRO MAX] ĐẨU CHUYỂN TINH DI • VẠN TINH QUY NGUYÊN:
-      // 1.2s Star-Shifting Grandmaster Domain — reflects ALL projectiles (even Ultimates!) off body aura & Star Field as homing purple-gold bolts,
-      // absorbs incoming dmg, shifts foes toward center, and unleashes dual-wave "Hoàn Thi Bỉ Thân" counter-explosions!
+      // 1.75s Supreme Star-Mirror Domain: reflects ALL projectiles (even Ultimates!), absorbs 26% PvP / 55% PvE of ALL damage,
+      // instant opening collapse + 7 Big Dipper constellation slashes + Yến Ấn Grand Detonation + CD reset + Final Counter-Lance!
       AudioFX.play('mdp_r');
       AudioFX.play('mdp_e');
-      hero.reflectTimer = Math.max(hero.reflectTimer, 1.1);
+      hero.reflectTimer = Math.max(hero.reflectTimer, 1.75);
       hero.reflectDamageStored = 0;
-      hero.starField = { x: aim.x, y: aim.y, radius, until: world.time + 1.1, reflected: 0 };
-      hero.unstoppableTimer = Math.max(hero.unstoppableTimer ?? 0, 0.28);
-      shield(185, 2.6);
-      art(sk.kind, aim, origin, radius, 1.15);
-      spawnEffect(world, { kind: 'seal_stamp', x: aim.x, y: aim.y - 26, text: '斗轉星移', color: '#ffe49e', dur: 1.15 });
-      spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 22, r1: radius * 1.1, color: '#d2a6ff', width: 16, dur: 0.45 });
-      spawnFloater(world, hero.x, hero.y - 38, '🪞 ĐẨU CHUYỂN TINH DI • DI TINH HOÁN ĐẨU!', '#e8ceff', 18, true);
-      triggerGpuShockwave(world, aim.x, aim.y, { dur: 0.62, amplitude: 20, wavelength: 135, speed: 560 });
-      addScreenJuice(world, 0.35, 0.03, '#bd8aff', 0.16);
+      hero.starField = { x: aim.x, y: aim.y, radius, until: world.time + 1.75, reflected: 0 };
+      hero.unstoppableTimer = Math.max(hero.unstoppableTimer ?? 0, isPvp ? 0.52 : 0.8);
+      shield(isPvp ? 170 : 270, 3.0);
+      art(sk.kind, aim, origin, radius, 1.75);
+      spawnEffect(world, { kind: 'seal_stamp', x: aim.x, y: aim.y - 28, text: '斗轉星移', color: '#ffe49e', dur: 1.45 });
+      spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 22, r1: radius * 1.15, color: '#d2a6ff', width: 18, dur: 0.48 });
+      spawnParticles(world, aim.x, aim.y, 34, { color: ['#ffffff', '#e6ceff', '#bd8aff', '#ffe49e'], speedMin: 85, speedMax: 320, shape: 'spark' });
+      spawnFloater(world, hero.x, hero.y - 38, '🪞 ĐẨU CHUYỂN TINH DI • VẠN TINH QUY NGUYÊN!', '#ffe49e', 18, true);
+      triggerGpuShockwave(world, aim.x, aim.y, { dur: 0.68, amplitude: 22, wavelength: 140, speed: 590 });
+      addScreenJuice(world, 0.42, 0.035, '#bd8aff', 0.18);
 
-      // Seven Big Dipper constellation spokes sweep inward & shift enemies gently toward the cosmic vortex!
-      for (let k = 0; k < 7; k++) later(0.09 + k * 0.072, () => {
+      // Immediate opening Star-Collapse so pressing [R] hits right away & draws targets inward!
+      area(aim, radius, (e) => {
+        if (hit(e, isPvp ? 0.48 : 1.15, { noCrit: true, color: '#e6ceff' })) {
+          e.slowTimer = Math.max(e.slowTimer, 1.25);
+          if (!e.unstoppableTimer && !e.dead && e.invulnTimer <= 0) {
+            const d = distance(e, aim);
+            if (d > 26) {
+              const pa = Math.atan2(aim.y - e.y, aim.x - e.x);
+              const pull = Math.min(isPvp ? 32 : 40, d * 0.26);
+              e.x = clamp(e.x + Math.cos(pa) * pull, 95, world.arena.w - 95);
+              e.y = clamp(e.y + Math.sin(pa) * pull, 95, world.arena.h - 95);
+            }
+          }
+        }
+      });
+
+      // Seven Big Dipper constellation slashes sweep inward & compress targets toward the cosmic vortex!
+      for (let k = 0; k < 7; k++) later(0.09 + k * 0.068, () => {
         const star = offset(aim, aim.angle + k * Math.PI * 2 / 7, radius);
-        art('thread', star, aim, 28, 0.32);
+        art('thread', star, aim, 32, 0.34);
+        spawnEffect(world, { kind: 'constellation_slash', x1: star.x, y1: star.y - 16, x2: aim.x, y2: aim.y - 16, color: k % 2 === 0 ? '#ffe49e' : '#bd8aff', width: 11, dur: 0.28 });
         for (const e of foes) {
-          if (!e.dead && onSegment(e, star, aim, 28) && hit(e, 0.32, {silent: true, noCrit: true, volleyId})) {
+          if (!e.dead && onSegment(e, star, aim, 34) && hit(e, isPvp ? 0.14 : 0.4, { silent: true, noCrit: true, volleyId })) {
             if (!e.unstoppableTimer && !e.dead && e.invulnTimer <= 0) {
               const d = distance(e, aim);
-              if (d > 30) {
+              if (d > 24) {
                 const pa = Math.atan2(aim.y - e.y, aim.x - e.x);
-                const pull = Math.min(14, d * 0.14);
+                const pull = Math.min(isPvp ? 16 : 20, d * 0.18);
                 e.x = clamp(e.x + Math.cos(pa) * pull, 95, world.arena.w - 95);
                 e.y = clamp(e.y + Math.sin(pa) * pull, 95, world.arena.h - 95);
               }
@@ -152,63 +270,97 @@ export function castGallerySkill(
         }
       });
 
-      const releaseCounterBolt = (counterBonus: number, allowCenterHit: boolean) => {
+      const releaseCounterBolt = (counterBonus: number, allowCenterHit: boolean, baseWaveMult = 0) => {
         let hitCenter = false;
         if (allowCenterHit) {
-          area(aim, radius, e => {
+          area(aim, radius, (e) => {
             const n = stacks(e, 'swallow');
-            const totalRaw = (1.7 + 0.85 * n) * hero.atk + counterBonus;
-            if (dealDamage(world, save, cb, hero, e, totalRaw, {noCrit: true, sparkColor: '#ffe49e', color: counterBonus > 0 ? '#ffe899' : color}) > 0) {
+            const totalRaw =
+              ((isPvp ? 1.12 : 2.35) + (isPvp ? 0.36 : 0.88) * n) * hero.atk + counterBonus;
+            if (
+              dealDamage(world, save, cb, hero, e, totalRaw, {
+                noCrit: true,
+                stun: isPvp ? 0.42 : 0.75,
+                sparkColor: '#ffe49e',
+                color: counterBonus > 0 ? '#ffe899' : '#e6ceff',
+              }) > 0
+            ) {
               hitCenter = true;
               e.swallow = undefined;
-              if (n === 2) { refund(1, 2.2); refund(0, 1.0); }
+              if (n >= 2) {
+                hero.cds[0] = 0;
+                refund(1, isPvp ? 2.0 : 2.8);
+                refund(2, isPvp ? 1.6 : 2.2);
+              }
+            }
+          });
+        } else if (baseWaveMult > 0) {
+          area(aim, radius, (e) => {
+            if (
+              dealDamage(world, save, cb, hero, e, baseWaveMult * hero.atk + counterBonus, {
+                noCrit: true,
+                sparkColor: '#ffe49e',
+                color: '#ffe899',
+              }) > 0
+            ) {
+              hitCenter = true;
             }
           });
         }
+
         if (counterBonus > 0) {
-          spawnFloater(world, aim.x, aim.y - 42, `✦ HOÀN THI BỈ THÂN (+${counterBonus} ST)!`, '#ffe899', 19, true);
-          if (!hitCenter) {
-            let nearest: Unit | null = null;
-            let bestD = 540;
-            for (const e of foes) {
-              if (e.dead || (e.stealthTimer && e.stealthTimer > 0 && distance(aim, e) > 120)) continue;
-              const d = distance(aim, e);
-              if (d < bestD) { bestD = d; nearest = e; }
-            }
-            if (nearest) {
-              art('thread', aim, nearest, 30, 0.45);
-              spawnEffect(world, { kind: 'constellation_slash', x1: aim.x, y1: aim.y - 18, x2: nearest.x, y2: nearest.y - 18, color: '#ffe49e', width: 20, dur: 0.42 });
-              if (dealDamage(world, save, cb, hero, nearest, counterBonus, {noCrit: true, sparkColor: '#ffe49e', color: '#ffe899'}) > 0) {
-                mark(nearest, 'swallow');
-              }
+          spawnFloater(world, aim.x, aim.y - 44, `✦ HOÀN THI BỈ THÂN (+${counterBonus} ST)!`, '#ffe899', 19, true);
+        }
+        if ((counterBonus > 0 || baseWaveMult > 0) && !hitCenter) {
+          let nearest: Unit | null = null;
+          let bestD = 680;
+          for (const e of foes) {
+            if (e.dead || (e.stealthTimer && e.stealthTimer > 0 && distance(aim, e) > 120)) continue;
+            const d = distance(aim, e);
+            if (d < bestD) { bestD = d; nearest = e; }
+          }
+          if (nearest) {
+            art('thread', aim, nearest, 34, 0.45);
+            spawnEffect(world, { kind: 'constellation_slash', x1: aim.x, y1: aim.y - 18, x2: nearest.x, y2: nearest.y - 18, color: '#ffe49e', width: 22, dur: 0.44 });
+            const boltDmg = Math.max(Math.round(hero.atk * (isPvp ? 0.44 : 1.05)), counterBonus);
+            if (dealDamage(world, save, cb, hero, nearest, boltDmg, { noCrit: true, sparkColor: '#ffe49e', color: '#ffe899' }) > 0) {
+              mark(nearest, 'swallow');
             }
           }
         }
       };
 
-      // Wave 1 (0.58s): Grand Cosmic Detonation — consumes Yến Ấn + unleashes stored Đẩu Chuyển force!
+      // Wave 1 (0.58s): Grand Cosmic Detonation — consumes Yến Ấn + Shadow Resonance + unleashes stored Đẩu Chuyển force!
       later(0.58, () => {
         AudioFX.play('crit');
         const stored = hero.reflectDamageStored || 0;
         hero.reflectDamageStored = 0;
-        const counterBonus = Math.min(hero.isPvp ? 165 : 850, Math.round(stored * (hero.isPvp ? 0.75 : 1.4)));
-        addScreenJuice(world, 0.56, 0.05, '#ffe49e', 0.24);
-        triggerGpuShockwave(world, aim.x, aim.y, { dur: 0.65, amplitude: 24, wavelength: 145, speed: 640 });
-        spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 18, r1: radius * 1.18, color: '#ffe49e', width: 20, fill: true, dur: 0.44 });
-        spawnParticles(world, aim.x, aim.y, 44, { color: ['#ffffff', '#e6ceff', '#bd8aff', '#ffe49e'], speedMin: 95, speedMax: 350, shape: 'spark' });
+        const counterBonus = Math.min(isPvp ? 170 : 1200, Math.round(stored * (isPvp ? 0.75 : 1.55)));
+        addScreenJuice(world, 0.58, 0.05, '#ffe49e', 0.25);
+        triggerGpuShockwave(world, aim.x, aim.y, { dur: 0.68, amplitude: 26, wavelength: 150, speed: 660 });
+        spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 18, r1: radius * 1.2, color: '#ffe49e', width: 22, fill: true, dur: 0.46 });
+        spawnParticles(world, aim.x, aim.y, 48, { color: ['#ffffff', '#e6ceff', '#bd8aff', '#ffe49e'], speedMin: 100, speedMax: 370, shape: 'spark' });
         releaseCounterBolt(counterBonus, true);
+        if (nest && nest.until > world.time) {
+          art('mdb_q', nest, aim, 36, 0.44);
+          spawnEffect(world, { kind: 'constellation_slash', x1: nest.x, y1: nest.y - 20, x2: aim.x, y2: aim.y - 20, color: '#ffe49e', width: 18, dur: 0.4 });
+          for (const e of foes) {
+            if (!e.dead && onSegment(e, nest, aim, 40)) {
+              hit(e, isPvp ? 0.42 : 1.1, { noCrit: true, color: '#ffe49e' });
+            }
+          }
+        }
       });
 
-      // Wave 2 (1.04s): Final Star-Shifting Echo — returns any late-absorbed force before domain closes!
-      later(1.04, () => {
+      // Wave 2 (1.35s): Final Star-Mirror Echo — detonates domain & returns all late-absorbed force before barrier closes!
+      later(1.35, () => {
         const stored2 = hero.reflectDamageStored || 0;
         hero.reflectDamageStored = 0;
-        const counterBonus2 = Math.min(hero.isPvp ? 95 : 650, Math.round(stored2 * (hero.isPvp ? 0.6 : 1.3)));
-        if (counterBonus2 > 0) {
-          AudioFX.play('crit');
-          spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 16, r1: radius, color: '#d2a6ff', width: 14, dur: 0.36 });
-          releaseCounterBolt(counterBonus2, false);
-        }
+        const counterBonus2 = Math.min(isPvp ? 110 : 950, Math.round(stored2 * (isPvp ? 0.65 : 1.45)));
+        AudioFX.play('crit');
+        spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 16, r1: radius * 1.05, color: '#d2a6ff', width: 16, dur: 0.38 });
+        spawnParticles(world, aim.x, aim.y, 30, { color: ['#ffffff', '#ffe49e', '#bd8aff'], speedMin: 80, speedMax: 280, shape: 'spark' });
+        releaseCounterBolt(counterBonus2, false, isPvp ? 0.44 : 1.15);
       });
       break;
     }
@@ -378,73 +530,223 @@ export function castGallerySkill(
         hero.hp = Math.min(hero.maxHp, hero.hp + Math.min(6, total) * (hero.isPvp ? 30 : 40));
       });
       break;
+    /* ================= LÝ THU THỦY — REWORKED PRO MAX TIÊU DAO ASSASSIN KIT ================= */
     case 'ltt_q': {
+      // Bạch Hồng Chưởng • Khúc Chiết Nguyệt Luân: twin curving palm-crescents + full-power Mirror crossfire + healing/shielding return boomerang!
       AudioFX.play('sword');
-      const crescent = (from: Vec2, to: Vec2, power: number, vid?: string) => {
-        art(sk.kind, from, to, 38, 0.36);
-        flight(from, [to], 38, e => {
-          if(hit(e,power, vid ? {volleyId: vid} : {}) && from===end){
-            refund(1,1.45);
-            shield(122, 1.7);
+      const struckMain = new Set<Unit>();
+      const triggerShatter = (e: Unit) => {
+        shield(isPvp ? 65 : 100, 1.8);
+        spawnEffect(world, { kind: 'shockwave', x: e.x, y: e.y, r0: 12, r1: 96, color: '#75ffe1', width: 10, dur: 0.28 });
+        spawnParticles(world, e.x, e.y, 18, { color: ['#ffffff', '#75ffe1', '#ffd777'], speedMin: 70, speedMax: 230, shape: 'spark' });
+        spawnFloater(world, e.x, e.y - 34, '✦ VÔ TƯỚNG PHÁ KÍNH!', '#9effed', 15, true);
+        hit(e, isPvp ? 0.29 : 0.68, { noCrit: true, color: '#9effed' });
+      };
+
+      // Twin curving Bạch Hồng palm arcs bending left & right to converge at `end`!
+      const curvePaths = [-0.22, 0, 0.22].map((da) => offset(origin, aim.angle + da, sk.range * (da === 0 ? 1 : 0.94)));
+      art(sk.kind, origin, end, 44, 0.36);
+      art('mirror_cut', origin, end, 38, 0.34);
+      spawnParticles(world, origin.x + Math.cos(aim.angle) * 26, origin.y + Math.sin(aim.angle) * 26, 14, {
+        color: ['#ffffff', '#75ffe1', '#5dedd7', '#ffd777'],
+        speedMin: 60,
+        speedMax: 200,
+        shape: 'spark',
+      });
+      flight(origin, curvePaths, 44, (e) => {
+        if (hit(e, isPvp ? 0.88 : 1.72)) {
+          struckMain.add(e);
+          e.slowTimer = Math.max(e.slowTimer, 1.25);
+        }
+      });
+      hero.moonUntil = world.time + 0.85;
+
+      // Mirror fires an independent full-power Bạch Hồng crescent toward `aim` (no shared volleyId nerf!)
+      if (echo) {
+        const echoAngle = Math.atan2(aim.y - echo.y, aim.x - echo.x);
+        const echoEnd = offset(echo, echoAngle, sk.range);
+        art(sk.kind, echo, echoEnd, 44, 0.38);
+        spawnEffect(world, { kind: 'shockwave', x: echo.x, y: echo.y, r0: 10, r1: 68, color: '#75ffe1', width: 7, dur: 0.22 });
+        flight(echo, [echoEnd], 44, (e) => {
+          if (hit(e, isPvp ? 0.56 : 1.32, { color: '#9effed' }) && struckMain.has(e)) {
+            triggerShatter(e);
           }
         });
-      };
-      crescent(origin, end, 1.26, volleyId);
-      hero.moonUntil=world.time+0.72;
-      if(echo) crescent(echo,aim,1.1, volleyId);
-      later(0.34, () => crescent(end, {x: hero.x, y: hero.y}, 1.22));
+      }
+
+      // Return Bạch Hồng Nguyệt Luân curves back to Lý Thu Thủy's current position — shields, heals & refunds W!
+      later(0.32, () => {
+        AudioFX.play('sword');
+        const retTo = { x: hero.x, y: hero.y };
+        art(sk.kind, end, retTo, 48, 0.36);
+        flight(end, [retTo], 48, (e) => {
+          if (hit(e, isPvp ? 0.82 : 1.62, { color: '#dafffa' })) {
+            refund(1, isPvp ? 1.1 : 1.6);
+            shield(isPvp ? 98 : 145, 2.0);
+            const healAmt = Math.round(hero.maxHp * (isPvp ? 0.009 : 0.032));
+            hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
+            spawnEffect(world, { kind: 'shockwave', x: hero.x, y: hero.y, r0: 12, r1: 82, color: '#75ffe1', width: 8, dur: 0.24 });
+          }
+        });
+      });
       break;
     }
     case 'ltt_w': {
+      // Lăng Ba Lưu Ảnh • Đạp Nguyệt Vô Ảnh: cleanses CC, dashes 345px slicing enemies along path + leaves 5s Mirror + Q-in-flight bonus crescent!
       AudioFX.play('dd_w');
-      hero.mirror = {...origin, until: world.time + 3.5};
-      hero.perfectDodgeTimer=0.26;
-      shield(188, 2.4);
-      if ((hero.moonUntil??0)>world.time) {
-          art('ltt_q', origin, aim, 38, 0.36);
-          flight(origin,[aim],38,e=>hit(e,1.24));
-        refund(0,1.15);
+      hero.mirror = { ...origin, until: world.time + 5.0 };
+      hero.perfectDodgeTimer = 0.3;
+      hero.speedBoostTimer = Math.max(hero.speedBoostTimer, 1.8);
+      shield(isPvp ? 162 : 220, 2.5);
+      const dashDest = aim.dist < 90 ? offset(origin, aim.angle, 240) : aim;
+      const to = dash(dashDest, 0.15, 0.34);
+
+      spawnEffect(world, { kind: 'afterimage', x: origin.x, y: origin.y, charId: hero.def.id, facing: hero.facing, scale: hero.scale, color: '#5dedd7', dur: 0.5 });
+      art(sk.kind, origin, to, 46, 0.65);
+      spawnEffect(world, { kind: 'slash_arc', x: (origin.x + to.x) * 0.5, y: (origin.y + to.y) * 0.5, angle: aim.angle, radius: 115, sweep: 1.8, width: 16, color: '#75ffe1', dur: 0.28 });
+      spawnParticles(world, origin.x, origin.y, 18, { color: ['#ffffff', '#75ffe1', '#ffd777'], speedMin: 60, speedMax: 220, shape: 'spark' });
+
+      // Lăng Ba Kiếm Mang slices every foe along the dash path so W is always deadly on its own!
+      for (const e of foes) {
+        if (!e.dead && onSegment(e, origin, to, 58) && hit(e, isPvp ? 0.75 : 1.56)) {
+          e.slowTimer = Math.max(e.slowTimer, 1.35);
+          spawnEffect(world, { kind: 'shockwave', x: e.x, y: e.y, r0: 10, r1: 72, color: '#75ffe1', width: 8, dur: 0.22 });
+        }
       }
-      const to = dash(aim, 0.15, 0.28);
-      art(sk.kind, origin, to, 39, 0.65);
+
+      // Q-in-flight combo bonus: Mirror fires an extra curving Bạch Hồng blade & refunds Q!
+      if ((hero.moonUntil ?? 0) > world.time) {
+        const bonusTarget = offset(origin, Math.atan2(aim.y - origin.y, aim.x - origin.x), 460);
+        art('ltt_q', origin, bonusTarget, 42, 0.36);
+        flight(origin, [bonusTarget], 42, (e) => hit(e, isPvp ? 0.66 : 1.42, { color: '#9effed' }));
+        refund(0, isPvp ? 0.95 : 1.35);
+        spawnFloater(world, origin.x, origin.y - 34, '✦ LĂNG BA SONG NGUYỆT!', '#9effed', 15, true);
+      }
       break;
     }
     case 'ltt_e': {
+      // Hàn Ngọc Đoản Kiếm • Băng Nguyệt Giao Thoa: wide 410px frost-jade fan (slows & chills solo!) + Mirror cross-fan STUN & SHATTER!
       AudioFX.play('sword');
       const struck = new Set<Unit>();
-      const cut = (from: Vec2, angle: number, power: number) => {
-        art(sk.kind, from, offset(from, angle, sk.range), sk.range, 0.38);
-        area(from, sk.range, e => {
-          if ((e.x - from.x) * Math.cos(angle) + (e.y - from.y) * Math.sin(angle) < distance(from,e) * Math.cos(0.84)) return;
-          if (hit(e, power, {stun: struck.has(e) ? 0.71 : 0, volleyId})) struck.add(e);
+      const cut = (from: Vec2, angle: number, power: number, isEchoCut: boolean) => {
+        art(sk.kind, from, offset(from, angle, sk.range), sk.range, 0.42);
+        spawnEffect(world, { kind: 'slash_arc', x: from.x, y: from.y, angle, radius: sk.range * 0.72, sweep: 1.75, width: 18, color: isEchoCut ? '#ffd777' : '#75ffe1', dur: 0.3 });
+        area(from, sk.range, (e) => {
+          if ((e.x - from.x) * Math.cos(angle) + (e.y - from.y) * Math.sin(angle) < distance(from, e) * Math.cos(0.9)) return;
+          const crossHit = struck.has(e);
+          if (
+            hit(e, power + (crossHit ? (isPvp ? 0.26 : 0.65) : 0), {
+              stun: crossHit ? (isPvp ? 0.72 : 0.98) : 0,
+              freeze: !crossHit ? (isPvp ? 0.22 : 0.48) : 0,
+              color: crossHit ? '#ffe9a6' : '#75ffe1',
+            })
+          ) {
+            e.slowTimer = Math.max(e.slowTimer, 1.6);
+            if (crossHit) {
+              refund(1, isPvp ? 0.95 : 1.5);
+              shield(isPvp ? 75 : 115, 1.9);
+              spawnEffect(world, { kind: 'seal_stamp', x: e.x, y: e.y - 22, text: '寒玉', color: '#9effed', dur: 0.65 });
+              spawnEffect(world, { kind: 'shockwave', x: e.x, y: e.y, r0: 14, r1: 118, color: '#9effed', width: 14, dur: 0.32 });
+              spawnParticles(world, e.x, e.y, 24, { color: ['#ffffff', '#75ffe1', '#96b3ff', '#ffd777'], speedMin: 80, speedMax: 270, shape: 'spark' });
+              spawnFloater(world, e.x, e.y - 38, '❄ KÍNH PHÁ HÀN NGỌC! (CHOÁNG)', '#b5fff4', 16, true);
+            }
+            struck.add(e);
+          }
         });
       };
-      cut(origin, aim.angle, 1.76);
-      if (echo) cut(echo, Math.atan2(aim.y - echo.y, aim.x - echo.x), 1.26);
+      cut(origin, aim.angle, isPvp ? 1.15 : 2.1, false);
+      if (echo) cut(echo, Math.atan2(aim.y - echo.y, aim.x - echo.x), isPvp ? 0.64 : 1.45, true);
+      addScreenJuice(world, 0.22);
       break;
     }
-    case 'ltt_r':
+    case 'ltt_r': {
+      // [CHIÊU CUỐI PRO MAX] KÍNH HOA THỦY NGUYỆT • VÔ TƯỚNG CỬU KIẾM:
+      // Untargetable Moon-Blink + 3 crisp Moon-Mirror cross slashes (NO volleyId self-nerf!) + Missing-HP Moon-Glass Shatter execution + W reset!
       AudioFX.play('mdp_r');
+      const hadEcho = !!echo;
       hero.mirror = undefined;
-      hero.invulnTimer=Math.max(hero.invulnTimer,0.34);
-      shield(235, 2.4);
-      if (echo) {
-        refund(1,2.6);
-        const destination = offset(aim,aim.angle,90);
-        dash(destination,0.26,0.34);
-        art('mirror_cut',origin,destination,44,0.51);
-        art('mirror_cut',echo,aim,44,0.51);
+      const ultInvuln = isPvp ? 0.44 : 0.62;
+      hero.invulnTimer = Math.max(hero.invulnTimer, ultInvuln);
+      hero.speedBoostTimer = Math.max(hero.speedBoostTimer, 2.0);
+      shield(isPvp ? 178 : 265, 2.8);
+
+      const destination = offset(aim, aim.angle, 88);
+      const landed = dash(destination, 0.24, ultInvuln);
+      spawnEffect(world, { kind: 'afterimage', x: origin.x, y: origin.y, charId: hero.def.id, facing: hero.facing, scale: hero.scale, color: '#75ffe1', dur: 0.65 });
+      spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 20, r1: radius * 1.12, color: '#75ffe1', width: 16, dur: 0.48 });
+      spawnEffect(world, { kind: 'seal_stamp', x: aim.x, y: aim.y - 28, text: '水月', color: '#dafffa', dur: 1.05 });
+      spawnFloater(world, hero.x, hero.y - 38, hadEcho ? '🌙 SONG ẢNH KÍNH HOA THỦY NGUYỆT!' : '🌙 KÍNH HOA THỦY NGUYỆT!', '#a6fff2', 18, true);
+      triggerGpuShockwave(world, aim.x, aim.y, { dur: 0.65, amplitude: 22, wavelength: 135, speed: 600 });
+      addScreenJuice(world, 0.42, 0.035, '#5dedd7', 0.18);
+
+      if (hadEcho && echo) {
+        refund(1, isPvp ? 2.4 : 3.6);
+        art('mirror_cut', origin, landed, 52, 0.56);
+        art('mirror_cut', echo, aim, 52, 0.56);
+        spawnEffect(world, { kind: 'constellation_slash', x1: echo.x, y1: echo.y - 18, x2: aim.x, y2: aim.y - 18, color: '#ffd777', width: 18, dur: 0.44 });
+      } else {
+        // If cast without an existing Mirror, summon a fresh Lưu Ảnh at takeoff so passive & follow-up combos stay active!
+        hero.mirror = { ...origin, until: world.time + 4.5 };
+        art('mirror_cut', origin, landed, 48, 0.5);
       }
-      for (let i = 0; i < 3; i++) later(i * 0.17, () => {
+
+      // 3 Rapid Moonlit Mirror Cross-Slashes (independent damage — no self-crippling volleyId!)
+      for (let i = 0; i < 3; i++) later(i * 0.14, () => {
+        AudioFX.play('sword');
         const a = aim.angle + i * Math.PI / 3;
         const start = offset(aim, a, -radius), finish = offset(aim, a, radius);
-        art(sk.kind, start, finish, 56, 0.36);
-        for (const e of foes) if (onSegment(e, start, finish, 56)) hit(e, 1.5, {noCrit: true, volleyId});
+        art(sk.kind, start, finish, 66, 0.4);
+        spawnEffect(world, { kind: 'constellation_slash', x1: start.x, y1: start.y - 18, x2: finish.x, y2: finish.y - 18, color: i === 1 ? '#ffd777' : '#75ffe1', width: 16, dur: 0.34 });
+        for (const e of foes) {
+          if (!e.dead && onSegment(e, start, finish, 66) && hit(e, isPvp ? 0.54 : 1.2, { noCrit: true, color: '#9effed' })) {
+            e.slowTimer = Math.max(e.slowTimer, 1.05);
+            if (!e.unstoppableTimer && !e.dead && e.invulnTimer <= 0) {
+              const d = distance(e, aim);
+              if (d > 24) {
+                const pa = Math.atan2(aim.y - e.y, aim.x - e.x);
+                const pull = Math.min(22, d * 0.2);
+                e.x = clamp(e.x + Math.cos(pa) * pull, 95, world.arena.w - 95);
+                e.y = clamp(e.y + Math.sin(pa) * pull, 95, world.arena.h - 95);
+              }
+            }
+          }
+        }
       });
-      if (echo) later(0.52, () => {
-        art(sk.kind, echo, aim, 68, 0.41);
-        for (const e of foes) if (onSegment(e, echo, aim, 68)) hit(e, 1.5, {noCrit: true});
+
+      // Final Shatter (0.46s): Thủy Nguyệt Bạo Kính — AoE Missing-HP Execute + Stun + Self-Heal!
+      later(0.46, () => {
+        AudioFX.play('crit');
+        addScreenJuice(world, 0.55, 0.05, '#75ffe1', 0.24);
+        triggerGpuShockwave(world, aim.x, aim.y, { dur: 0.65, amplitude: 24, wavelength: 145, speed: 660 });
+        spawnEffect(world, { kind: 'shockwave', x: aim.x, y: aim.y, r0: 18, r1: radius * 1.18, color: '#75ffe1', width: 22, fill: true, dur: 0.44 });
+        spawnParticles(world, aim.x, aim.y, 46, { color: ['#ffffff', '#75ffe1', '#96b3ff', '#ffd777'], speedMin: 100, speedMax: 360, shape: 'spark' });
+        if (hadEcho && echo) {
+          art(sk.kind, echo, aim, 76, 0.44);
+        }
+        let struckAny = false;
+        area(aim, radius, (e) => {
+          const missingHp = Math.max(0, e.maxHp - e.hp);
+          const execBonus = Math.min(isPvp ? 148 : 950, Math.round(missingHp * (isPvp ? 0.065 : 0.14)));
+          const echoMult = hadEcho ? (isPvp ? 0.39 : 1.05) : 0;
+          const totalRaw = ((isPvp ? 0.95 : 2.05) + echoMult) * hero.atk + execBonus;
+          if (
+            dealDamage(world, save, cb, hero, e, totalRaw, {
+              noCrit: true,
+              stun: isPvp ? 0.4 : 0.68,
+              sparkColor: '#ffd777',
+              color: '#ffe9a6',
+            }) > 0
+          ) {
+            struckAny = true;
+          }
+        });
+        if (struckAny) {
+          const healAmt = Math.round(hero.maxHp * (isPvp ? 0.018 : 0.06));
+          hero.hp = Math.min(hero.maxHp, hero.hp + healAmt);
+          spawnFloater(world, hero.x, hero.y - 34, `✦ THỦY NGUYỆT BẠO KÍNH (+${healAmt} HP)!`, '#b5fff4', 17, true);
+        }
       });
       break;
+    }
   }
 }

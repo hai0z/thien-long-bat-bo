@@ -47,8 +47,8 @@ for (const id of GALLERY_IDS) for(let i=0;i<4;i++){
     assert(world.effects.some(e=>e.kind==='art'),id+' '+i);
     tick(230);
     assert.equal(world.delayedActions.length,0);
-    if(id==='ly_thu_thuy' && i===1) assert(hero.mirror && hero.mirror.until<world.time);
-    else assert(foe.hp < foe.maxHp,id+' '+i);
+    assert(foe.hp < foe.maxHp,id+' '+i);
+    if(id==='ly_thu_thuy' && i===1) assert(hero.mirror && hero.mirror.until > world.time);
     const dodge=duel(id,flip);
     dodge.foe.invulnTimer=2;
     assert(dodge.cast(i));
@@ -64,7 +64,7 @@ for (const flip of [false,true]) {
   a.cast(2);a.tick(25);a.cast(0);
   assert.equal(a.foe.swallow.count,2);
   a.cast(3);a.tick(44);
-  assert(!a.foe.swallow);
+  assert(!a.foe.swallow && a.hero.cds[0] === 0);
   const b=duel('tieu_vien_son',flip);
   b.hero.x=b.world.arena.w-310;
   b.foe.x=b.world.arena.w-135;
@@ -83,7 +83,7 @@ for (const flip of [false,true]) {
   d.cast(2);
   assert(d.foe.stunTimer>0);
   d.cast(3);d.tick(40);
-  assert(!d.hero.mirror);
+  assert(!d.hero.mirror && d.hero.cds[1] < 3.5);
 }
 console.log('16 arts: damage, dodge, cooldown, P1/P2 symmetry and 4 combos passed.');
 
@@ -96,9 +96,10 @@ for(const flip of [false,true]){
     assert(!c.hero.freezeTimer && !c.hero.stunTimer && !c.hero.pullT)
     assert(!c.cast(1))
   }
-  const m=duel('mo_dung_bac',flip)
-  m.cast(1);m.tick(15);m.cast(0)
+  const m=duel('mo_dung_bac',flip,140)
+  m.cast(1,{x:m.hero.x-150,y:m.hero.y});m.tick(16);m.cast(0)
   assert.equal(m.world.effects.filter(e=>e.text==='mdb_q').length,2)
+  assert.equal(m.foe.swallow.count, 3)
   const t=duel('tieu_vien_son',flip)
   t.cast(2);t.tick(23)
   assert(t.foe.faultUntil>t.world.time)
@@ -117,7 +118,7 @@ for(const flip of [false,true]){
   // Mộ Dung Bác [R Ultimate] Đẩu Chuyển Tinh Di: reflects even enemy ULTIMATE projectiles off Star Field as homing bolts & applies Yến Ấn!
   const r=duel('mo_dung_bac',flip,320)
   r.cast(3, {x: r.hero.x + 120, y: r.hero.y})
-  assert(r.hero.reflectTimer >= 1.05 && r.hero.starField)
+  assert(r.hero.reflectTimer >= 1.7 && r.hero.starField)
   const ultProj = {
     kind:'dragon_ult', isUlt:true, team:r.foe.team, owner:r.foe,
     x:r.hero.starField.x+110, y:r.hero.starField.y,

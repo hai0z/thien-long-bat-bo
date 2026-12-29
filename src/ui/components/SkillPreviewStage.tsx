@@ -285,6 +285,9 @@ export const SkillPreviewStage = memo(function SkillPreviewStage({
       if (sk.kind === 'ltt_w') {
         aimX = dummy.x - 108;
         aimY = dummy.y - 96;
+      } else if (sk.kind === 'mdb_w') {
+        aimX = Math.max(120, hero.x - 95);
+        aimY = HERO_HOME_Y - 78;
       } else if (sk.kind === 'tvs_w' && sim.mode === 'single') {
         dummy.x = hero.x + 122;
         dummy.stunTimer = 1.15;

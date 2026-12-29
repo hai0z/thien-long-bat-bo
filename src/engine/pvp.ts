@@ -747,8 +747,8 @@ export class PvpManager {
           if (idx === 1 && p2.def.id === 'tieu_vien_son') reach = 350;
           if (d > reach + 18) continue;
           let aim = { x: p1.x, y: p1.y };
-          if (p2.def.id === 'doan_du' && idx === 1) {
-            aim = { x: p2.x - (dx / d) * 290, y: p2.y - (dy / d) * 290 };
+          if ((p2.def.id === 'doan_du' || p2.def.id === 'mo_dung_bac') && idx === 1) {
+            aim = { x: p2.x - (dx / d) * 270, y: p2.y - (dy / d) * 270 };
           } else if (p2.def.id === 'ly_thu_thuy' && idx === 1) {
             aim = { x: p1.x + (dx / d) * 78, y: p1.y + (dy / d) * 78 };
           }

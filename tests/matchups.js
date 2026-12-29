@@ -66,7 +66,7 @@ function fight(i,j,n) {
       if(idx===3&&id===8)reach=410
       if(d>reach+12)continue
       let aim=v
-      if(id===1&&idx===1)aim={x:u.x-dx/d*300,y:u.y-dy/d*300}
+      if((id===1||id===6)&&idx===1)aim={x:u.x-dx/d*275,y:u.y-dy/d*275}
       if(id===9&&idx===1)aim={x:v.x+dx/d*78,y:v.y+dy/d*78}
       if(castSkill(c,u,idx,false,aim))return
     }

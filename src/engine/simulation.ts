@@ -639,14 +639,14 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
       const tgt = targets[j];
       if (tgt.dead || p.hitSet.has(tgt.uid)) continue;
       const hitBody = dist2D(p.x, p.y, tgt.x, tgt.y) <= p.radius + tgt.radius;
-      const mdbPvpReflectReady = !tgt.isPvp || (tgt.starField?.reflected || 0) < 2;
+      const mdbPvpReflectReady = !tgt.isPvp || (tgt.starField?.reflected || 0) < 3;
       const isMdbUltActive = tgt.def.id === 'mo_dung_bac' && tgt.reflectTimer > 0 && mdbPvpReflectReady;
       const hitMdbAura =
         !hitBody &&
         isMdbUltActive &&
         !p.reflected &&
-        dist2D(p.x, p.y, tgt.x, tgt.y) <= p.radius + 66;
-      const awayFromShooter = !p.owner || dist2D(p.x, p.y, p.owner.x, p.owner.y) >= 115;
+        dist2D(p.x, p.y, tgt.x, tgt.y) <= p.radius + 82;
+      const awayFromShooter = !p.owner || dist2D(p.x, p.y, p.owner.x, p.owner.y) >= 105;
       const hitMdbStarField =
         !hitBody &&
         !hitMdbAura &&
@@ -667,25 +667,25 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
           p.owner = tgt;
           const isMdb = tgt.def.id === 'mo_dung_bac';
           const isMdp = tgt.def.id === 'mo_dung_phuc';
-          const spdBoost = isMdb ? 1.32 : 1.24;
+          const spdBoost = isMdb ? 1.45 : 1.24;
           p.vx = -p.vx * spdBoost;
           p.vy = -p.vy * spdBoost;
           const refMult = isMdb
             ? tgt.isPvp
-              ? 0.85
+              ? 0.92
               : tgt.team === 'player'
-                ? 2.0
-                : 0.42
+                ? 2.35
+                : 0.45
             : tgt.isPvp
               ? 1.05
               : tgt.team === 'player'
                 ? 1.68
                 : 0.35;
           const rawRefDmg = Math.round(p.dmg * refMult);
-          p.dmg = isMdb ? Math.min(tgt.isPvp ? 175 : 950, rawRefDmg) : rawRefDmg;
+          p.dmg = isMdb ? Math.min(tgt.isPvp ? 195 : 1200, rawRefDmg) : rawRefDmg;
           p.color = isMdb ? '#e2b4ff' : isMdp ? '#a8c4ff' : tgt.team === 'player' ? '#6ef7cc' : '#a8c8ff';
           p.hitSet.clear();
-          p.life = p.t + (isMdb ? 1.15 : 0.9);
+          p.life = p.t + (isMdb ? 1.35 : 0.9);
           if (isMdp) {
             tgt.starStacks = Math.min(3, (tgt.starStacks || 0) + 1);
             tgt.cds[0] = Math.max(0, tgt.cds[0] - 0.8);
@@ -698,8 +698,8 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
             if (origOwner && !origOwner.dead && !(origOwner.stealthTimer && origOwner.stealthTimer > 0)) {
               p.homing = origOwner;
             }
-            const cap = tgt.isPvp ? 165 : 850;
-            tgt.reflectDamageStored = Math.min(cap, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.25));
+            const cap = tgt.isPvp ? 195 : 1400;
+            tgt.reflectDamageStored = Math.min(cap, (tgt.reflectDamageStored || 0) + Math.round(p.dmg * 0.28));
           }
           if (!tgt.lastReflectPop || world.time - tgt.lastReflectPop > 0.36) {
             tgt.lastReflectPop = world.time;

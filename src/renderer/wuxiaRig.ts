@@ -92,13 +92,40 @@ export function drawUnit(ctx: CanvasRenderingContext2D, u: Unit, world: WorldSta
     ctx.save();
     ctx.translate(u.mirror.x, u.mirror.y);
     ctx.scale(scale, scale);
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.52;
     drawWuxiaRig(ctx, u.def, {time: world.time, dir: Math.cos(u.facing) >= 0 ? 1 : -1});
-    ctx.strokeStyle = col.aura;
+    ctx.strokeStyle = '#75ffe1';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 36, 13, 0, 0, 2 * Math.PI);
+    ctx.ellipse(0, 0, 42, 15, 0, 0, 2 * Math.PI);
     ctx.stroke();
+    ctx.strokeStyle = '#ffd777';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 50, 18, 0, world.time * 3, world.time * 3 + 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  if (u.swallowNest && u.swallowNest.until > world.time && !hiddenOnlineEnemy) {
+    ctx.save();
+    ctx.translate(u.swallowNest.x, u.swallowNest.y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = 0.5;
+    drawWuxiaRig(ctx, u.def, {time: world.time, dir: Math.cos(u.facing) >= 0 ? 1 : -1});
+    ctx.strokeStyle = '#d2a6ff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 42, 15, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffdfa4';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 50, 18, 0, -world.time * 3.2, -world.time * 3.2 + 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
   }
   ctx.translate(u.x, u.y);

@@ -854,7 +854,7 @@ export class GameController {
     if (smartTap || !aim || Math.hypot(aim.dx, aim.dy) <= 0.1) {
       // Smart-Cast on quick tap: dash skills follow joystick if moving, otherwise target nearest visible foe
       const joy = this.world.touchJoy;
-      if (sk?.aim === 'dash' && sk.kind !== 'mdb_w' && joy.active && Math.hypot(joy.x, joy.y) > 0.18) {
+      if (sk?.aim === 'dash' && joy.active && Math.hypot(joy.x, joy.y) > 0.18) {
         const a = Math.atan2(joy.y, joy.x);
         targetPt = {
           x: clamp(hero.x + Math.cos(a) * sk.range, 95, this.world.arena.w - 95),
@@ -1446,14 +1446,16 @@ export class GameController {
         }
       }
       if (hero.def.id === 'mo_dung_bac' && hero.reflectTimer > 0) {
-        const absPct = hero.isPvp ? '26%' : '48%';
-        passiveText = `🪞 ĐẠI TRẬN ĐẨU CHUYỂN TINH DI (${hero.reflectTimer.toFixed(1)}s): Phản vạn đạn (kể cả Chiêu Cuối) tự truy đuổi & hấp thụ ${absPct} ST hoàn trả!`;
+        const absPct = hero.isPvp ? '38%' : '55%';
+        passiveText = `🪞 ĐẠI TRẬN ĐẨU CHUYỂN TINH DI (${hero.reflectTimer.toFixed(1)}s): Phản vạn đạn (kể cả Chiêu Cuối) & hấp thụ ${absPct} mọi ST giáng trả!`;
       } else if (hero.def.id === 'tieu_vien_son') {
         passiveText = 'Thiết quyền ' + (hero.ironHits ?? 0) + '/3 • E đặt dấu rạn, Q hoặc R phá dấu. R trúng tâm hồi Q.';
       } else if (hero.def.id === 'ly_thu_thuy' && (hero.moonUntil ?? 0) > w.time) {
-        passiveText = 'Nguyệt nhận đang bay • Dùng W ngay để phóng thêm một lưỡi.';
+        passiveText = '🌙 Bạch Hồng đang bay • Bấm [W] ngay để phóng thêm Nguyệt Luân & -1,35s hồi Q!';
+      } else if (hero.def.id === 'ly_thu_thuy' && hero.mirror && hero.mirror.until > w.time) {
+        passiveText = `✦ Lưu Ảnh còn ${(hero.mirror.until - w.time).toFixed(1)}s • Đánh thường +52% ST & hồi Máu • Q/E song kích • R kết liễu & -3,6s W!`;
       } else if (hero.swallowNest && hero.swallowNest.until > w.time) {
-        passiveText = 'Bóng yến còn ' + (hero.swallowNest.until - w.time).toFixed(1) + ' giây • Q song chỉ, E nối chỉ làm chậm.';
+        passiveText = `✦ Bóng Yến còn ${(hero.swallowNest.until - w.time).toFixed(1)}s • Q song chỉ nổ ×3 Ấn, E nối Tinh Tuyến, R cộng hưởng!`;
       } else if (hero.orchard && hero.orchard.until > w.time) {
         passiveText = 'Mai Hoa còn ' + (hero.orchard.until - w.time).toFixed(1) + ' giây • W xuyên hoa để chuyển trận.';
       }

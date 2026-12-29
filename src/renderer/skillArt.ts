@@ -146,25 +146,33 @@ export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number)
       break;
     case 'mdb_q':
       c.translate(0,-32); c.rotate(e.angle ?? 0);
-      trail([0,0,length,0],7*(1-p)+1);
-      for (let i=0;i<4;i++) at(length*(i+1)/5,0,p*2,0.68,star);
-      at(length*rise,0,0,0.85,swallow);
+      trail([0,0,length,0],10*(1-p)+2,'#e6ceff');
+      for (const side of [-1, 1]) {
+        const arc = [];
+        for (let i = 0; i <= 14; i++) {
+          const t = i / 14;
+          arc.push(length * t, side * 34 * Math.sin(t * Math.PI));
+        }
+        trail(arc, 3.2 * (1 - p) + 0.8, side > 0 ? '#ffdfa4' : '#bd8aff');
+      }
+      for (let i=0;i<5;i++) at(length*(i+1)/6,0,p*3+i,0.82,star);
+      at(length*rise,0,0,1.08,swallow);
       break;
     case 'mdb_w':
-      at(0,-40-44*p,0,1.2+0.9*p,swallow);
-      for (let i=0;i<6;i++) at(0,-15,tau*i/6+p,1,()=>at(r*rise,0,0,0.42,swallow));
+      at(0,-40-44*p,0,1.25+0.95*p,swallow);
+      for (let i=0;i<6;i++) at(0,-15,tau*i/6+p,1,()=>at(r*rise,0,0,0.48,swallow));
       break;
     case 'mdb_e':
     case 'mdb_r': {
-      const ult=e.text==='mdb_r', n=ult?7:4, t=Math.min(1,p/(ult?0.4:0.52));
-      ring(r, ult ? '#e6ceff' : col, ult ? 3.2 : 1.6, true);
+      const ult=e.text==='mdb_r', n=ult?7:4, t=Math.min(1,p/(ult?0.34:0.48));
+      ring(r, ult ? '#e6ceff' : col, ult ? 3.5 : 2.0, true);
       if (ult) {
         // PRO MAX Đẩu Chuyển Tinh Di Grandmaster Domain: twin counter-rotating cosmic mirror rings & golden 7-star aura!
-        ring(r * 0.82, '#ffdfa4', 2.0);
-        ring(r * (0.28 + 0.12 * Math.sin(p * 14)), '#d2a6ff', 2.4, true);
+        ring(r * 0.82, '#ffdfa4', 2.2);
+        ring(r * (0.28 + 0.12 * Math.sin(p * 16)), '#d2a6ff', 2.6, true);
         for (let m = 0; m < 7; m++) {
-          const ma = tau * m / 7 - p * 2.6;
-          at(Math.cos(ma) * r * 0.9, Math.sin(ma) * r * 0.9, ma + p * 3, 0.72, star);
+          const ma = tau * m / 7 - p * 3.2;
+          at(Math.cos(ma) * r * 0.9, Math.sin(ma) * r * 0.9, ma + p * 3, 0.82, star);
         }
       }
       const radius=r*(1-t**4);
@@ -173,10 +181,10 @@ export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number)
         const a=t*tau*0.45+tau*i*(ult?3:1)/n;
         points.push(Math.cos(a)*radius,Math.sin(a)*radius);
       }
-      trail(points, ult ? 3.6 : 2.8, ult ? '#ffdfa4' : col);
-      for(let i=0;i<n;i++) at(points[i*2],points[i*2+1],tau*i/n+p*2,ult?1.15:0.7,star);
-      if (ult) at(0,-16,p*1.4,1.95,swallow);
-      if(t===1 && p < 0.65) ring(r*(p-0.38)*3.2,light,ult?9:7);
+      trail(points, ult ? 3.8 : 3.0, ult ? '#ffdfa4' : col);
+      for(let i=0;i<n;i++) at(points[i*2],points[i*2+1],tau*i/n+p*2,ult?1.2:0.78,star);
+      if (ult) at(0,-16,p*1.6,2.05,swallow);
+      if(t===1 && p < 0.65) ring(r*(p-0.34)*3.2,light,ult?10:7);
       break;
     }
     case 'tvs_q':
@@ -250,40 +258,48 @@ export function drawArt(c: CanvasRenderingContext2D, e: VisualEffect, p: number)
     }
     case 'ltt_q':
       c.translate(0,-26); c.rotate(e.angle ?? 0);
-      at(length*p,0,0,1,()=>{
-        glyph('M-27 -47Q70 0 -27 47Q25 0 -27 -47Z','#75ffe1b0','#dfffee',3);
-        trail([-78,0,13,0],4);
+      for (const side of [-1, 1]) {
+        const arc = [];
+        for (let i = 0; i <= 14; i++) {
+          const u = i / 14;
+          arc.push(length * u, side * 48 * Math.sin(u * Math.PI));
+        }
+        trail(arc, 3.2 * (1 - p) + 0.8, side > 0 ? '#75ffe1' : '#ffd777');
+      }
+      at(length*p,0,0,1.22,()=>{
+        glyph('M-27 -47Q70 0 -27 47Q25 0 -27 -47Z','#75ffe1c8','#fff6d6',3.2);
+        trail([-86,0,16,0],5,'#75ffe1');
       });
       break;
     case 'ltt_w':
       c.rotate(e.angle ?? 0);
       for(let j=-1;j<=1;j++){
         const line=[];
-        for(let i=0;i<=20;i++)line.push(i*length/20,j*31*Math.sin(i*Math.PI/20)+12*Math.sin(i*0.5+6*p));
-        trail(line,3);
+        for(let i=0;i<=20;i++)line.push(i*length/20,j*36*Math.sin(i*Math.PI/20)+14*Math.sin(i*0.5+6*p));
+        trail(line,3.6,j===0?'#ffd777':'#75ffe1');
       }
       break;
     case 'ltt_e':
       c.rotate(e.angle ?? 0);
-      ribbon(r*rise,3,0.84);
-      for(let i=0;i<5;i++)at(0,0,(i-2)*0.42,1,()=>{
-        trail([0,0,r*rise,0],3);
-        at(r*rise,0,0,1,()=>sword(1));
+      ribbon(r*rise,3.6,0.9);
+      for(let i=0;i<7;i++)at(0,0,(i-3)*0.3,1,()=>{
+        trail([0,0,r*rise,0],3.2,i%2===0?'#75ffe1':'#ffd777');
+        at(r*rise,0,0,1.12,()=>sword(1.05));
       });
       break;
     case 'ltt_r':
       c.translate(0,-22); c.rotate(e.angle ?? 0);
-      trail([0,0,length,0],13*(1-p)+1);
+      trail([0,0,length,0],16*(1-p)+2,'#75ffe1');
       for (const side of [-1,1]){
         c.beginPath();
         c.moveTo(0,0);
-        c.quadraticCurveTo(length*0.5,side*115*p,length,0);
-        c.quadraticCurveTo(length*0.5,side*92*p,0,0);
-        c.fillStyle=side>0?'#8ef1e787':'#96b3ff92';
-        c.fill(); c.strokeStyle=light; c.lineWidth=1; c.stroke();
+        c.quadraticCurveTo(length*0.5,side*130*p,length,0);
+        c.quadraticCurveTo(length*0.5,side*100*p,0,0);
+        c.fillStyle=side>0?'#75ffe19a':'#96b3ff9e';
+        c.fill(); c.strokeStyle=light; c.lineWidth=1.4; c.stroke();
       }
-      for(let i=0;i<6;i++)at(length*i/5,(i%2?1:-1)*p*65,0,1-p,star);
-      at(length*rise,0,0,1,()=>sword(1.8));
+      for(let i=0;i<7;i++)at(length*i/6,(i%2?1:-1)*p*72,0,1.1-p*0.8,star);
+      at(length*rise,0,0,1,()=>sword(2.05));
       break;
   }
 }

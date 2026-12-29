@@ -32,17 +32,17 @@ export interface ChampionComboGuide {
 
 export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
   mo_dung_bac: {
-    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'Tích 2 Yến Ấn rồi khai mở CHIÊU CUỐI Đẩu Chuyển Tinh Di [R] phản vạn đạn (kể cả Ultimate!), hấp thụ 48% ST & giáng Hoàn Thi Bỉ Thân! Đánh thường lên Yến Ấn tăng 25% ST/ấn & -0,30s hồi Q.',
-    stats: { hp: 78, dmg: 90, range: 90, mobility: 64 },
+    id: 'mo_dung_bac', difficulty: 'Trung Bình', playstyle: 'Tam Chỉ Tham Hợp [Q] tích 3 Yến Ấn nổ Bạo Tinh hồi máu, lướt Di Hình [W] 360° tạo Bóng Yến 4,8s, Phong Huyệt [E] hút gom choáng & Đẩu Chuyển Tinh Di [R] phản vạn đạn + hấp thụ 55% ST!',
+    stats: { hp: 82, dmg: 95, range: 94, mobility: 80 },
     combos: [
-      { title: 'Song Chỉ Khóa Huyệt • Đẩu Chuyển Quy Nguyên', tag: 'Liên chiêu', steps: ['W','E','Q','R'], tip: 'Lùi tạo bóng [W] → nối chỉ khóa huyệt [E] → bắn song chỉ [Q] tích 2 Yến Ấn → mở Đẩu Chuyển Tinh Di [R] phản đạn địch, kéo gom & kích nổ Hoàn Thi Bỉ Thân!' },
-      { title: 'Dĩ Bỉ Chi Đạo • Phản Ngược Chiêu Cuối', tag: 'Tuyệt kỹ Tông Sư', steps: ['R','Q','W','E'], tip: 'Canh đúng khoảnh khắc Boss/địch xả đạn hoặc Chiêu Cuối → bật [R] Đẩu Chuyển Tinh Di phản ngược đạn tự truy đuổi & hoàn trả 100% kình lực!' },
+      { title: 'Di Hình Song Chỉ • Đẩu Chuyển Quy Nguyên', tag: 'Liên chiêu', steps: ['W','E','Q','R'], tip: 'Lướt Di Hình [W] tạo Bóng Yến → Phong Huyệt [E] hút gom & bắn Tinh Tuyến khóa choáng → Tham Hợp Tam Chỉ [Q] song chỉ tích 3 Ấn nổ Bạo Tinh → mở Đẩu Chuyển Tinh Di [R] kích nổ reset Q & Hoàn Thi Bỉ Thân!' },
+      { title: 'Dĩ Bỉ Chi Đạo • Phản Ngược Chiêu Cuối', tag: 'Tuyệt kỹ Tông Sư', steps: ['R','Q','W','E'], tip: 'Canh đúng khoảnh khắc Boss/địch xả đạn hoặc Chiêu Cuối → bật [R] Đẩu Chuyển Tinh Di (1,75s) phản ngược tối đa 5 đạn tự truy đuổi & hấp thụ 55% mọi sát thương giáng trả!' },
     ],
     previewSequence: [
-      { skillIdx: 1, delayAfter: 0.35, label: 'W • Yến Phản dựng bóng' },
-      { skillIdx: 2, delayAfter: 0.46, label: 'E • Phong Huyệt nối chỉ khóa choáng' },
-      { skillIdx: 0, delayAfter: 0.56, label: 'Q • Tham Hợp Song Chỉ tích 2 Ấn' },
-      { skillIdx: 3, delayAfter: 2.35, label: 'R • ĐẨU CHUYỂN TINH DI (Phản Vạn Đạn & Hoàn Thi Bỉ Thân!)', spawnIncomingOrb: true },
+      { skillIdx: 1, delayAfter: 0.38, label: 'W • Di Hình Hoán Ảnh lướt 360° & dựng Bóng Yến' },
+      { skillIdx: 2, delayAfter: 0.44, label: 'E • Phong Huyệt hút gom, Tinh Tuyến & khóa choáng' },
+      { skillIdx: 0, delayAfter: 0.56, label: 'Q • Tham Hợp Tam Chỉ song chỉ kích nổ Yến Ấn ×3!' },
+      { skillIdx: 3, delayAfter: 2.35, label: 'R • ĐẨU CHUYỂN TINH DI PRO MAX (Phản Vạn Đạn & Hoàn Thi Bỉ Thân!)', spawnIncomingOrb: true },
     ],
   },
   tieu_vien_son: {
@@ -76,17 +76,17 @@ export const CHAMPION_COMBOS: Record<PlayableHeroId, ChampionComboGuide> = {
     ],
   },
   ly_thu_thuy: {
-    id: 'ly_thu_thuy', difficulty: 'Kỹ Thuật Cao', playstyle: 'Bóng W tồn tại 3,5 giây. Đánh thường khi địch gần bóng gây thêm 53% sát thương và giảm 0,27s hồi Q. Giữ bóng để đánh lâu hoặc tiêu bóng bằng R.',
-    stats: { hp: 72, dmg: 92, range: 68, mobility: 96 },
+    id: 'ly_thu_thuy', difficulty: 'Trung Bình', playstyle: 'Bạch Hồng Chưởng [Q] uốn cong 2 chiều hồi máu, lướt chém Lăng Ba [W] để Lưu Ảnh 5s (+52% ST đánh thường & hồi máu), Hàn Ngọc [E] giao thoa choáng & Kính Hoa Thủy Nguyệt [R] vô địch kết liễu!',
+    stats: { hp: 80, dmg: 96, range: 78, mobility: 98 },
     combos: [
-      { title: 'Song ảnh hợp kích', tag: 'Liên chiêu', steps: ["Q","W","E","R"], tip: 'Phóng nguyệt nhận, lướt lệch góc để đón đường về. Dùng E và R trước khi bóng tan.' },
-      { title: 'Kiếm chéo', tag: 'Biến chiêu', steps: ["W","E","Q"], tip: 'Lướt qua đối thủ và hướng E ngược về bóng để hai đường kiếm giao nhau.' },
+      { title: 'Song Ảnh Khúc Xạ • Thủy Nguyệt Kết Liễu', tag: 'Liên chiêu', steps: ['Q','W','E','R'], tip: 'Tung Bạch Hồng [Q] uốn cong → Lướt chém [W] ngay khi Q đang bay (phóng thêm 1 Nguyệt Luân & dựng Lưu Ảnh 5s) → Hàn Ngọc [E] giao thoa CHOÁNG + nổ kính → Kính Hoa Thủy Nguyệt [R] vô địch kết liễu & hồi ngay W!' },
+      { title: 'Đạp Nguyệt Ám Sát & Hồi Phục', tag: 'Biến chiêu', steps: ['W','E','Q','AA'], tip: 'Lướt xuyên [W] chém làm chậm & đặt Lưu Ảnh sau lưng địch → Quét [E] choáng giao thoa → Phóng [Q] kép nổ Vô Tướng Phá Kính rồi đánh thường song kích hồi Máu liên tục!' },
     ],
     previewSequence: [
-      { skillIdx: 0, delayAfter: 0.18, label: 'Q • Bạch Hồng Chưởng' },
-      { skillIdx: 1, delayAfter: 0.58, label: 'W • Lăng Ba Lưu Ảnh' },
-      { skillIdx: 2, delayAfter: 0.56, label: 'E • Hàn Ngọc Đoản Kiếm' },
-      { skillIdx: 3, delayAfter: 2.1, label: 'R • Kính Hoa Thủy Nguyệt' },
+      { skillIdx: 0, delayAfter: 0.18, label: 'Q • Bạch Hồng Chưởng khúc xạ 2 chiều' },
+      { skillIdx: 1, delayAfter: 0.56, label: 'W • Lăng Ba Lưu Ảnh chém lướt & phóng thêm Nguyệt Luân!' },
+      { skillIdx: 2, delayAfter: 0.56, label: 'E • Hàn Ngọc Đoản Kiếm giao thoa CHOÁNG & Phá Kính!' },
+      { skillIdx: 3, delayAfter: 2.1, label: 'R • Kính Hoa Thủy Nguyệt vô địch kết liễu % Máu Đã Mất!' },
     ],
   },
   tieu_phong: {

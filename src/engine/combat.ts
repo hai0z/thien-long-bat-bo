@@ -182,8 +182,9 @@ export function dealDamage(
       mult *= 1 + 0.045 * Math.min(5, target.iceStacks);
     }
     if (id === 'mo_dung_bac' && target.swallow && target.swallow.until > world.time) {
-      mult *= 1 + 0.25 * target.swallow.count;
-      reduce(0, 0.3);
+      mult *= 1 + (isPvpHit ? 0.1 : 0.18) * target.swallow.count;
+      attacker.qi = Math.min(attacker.maxQi, attacker.qi + 6);
+      reduce(0, isPvpHit ? 0.21 : 0.35);
     }
     if (id === 'tieu_vien_son') {
       attacker.ironHits = ((attacker.ironHits ?? 0) + 1) % 3;
@@ -202,11 +203,15 @@ export function dealDamage(
     }
     if (id === 'ly_thu_thuy') {
       const echo = attacker.mirror;
-      if (echo && echo.until > world.time && dist2D(echo.x,echo.y,target.x,target.y) < 480) {
-        mult *= 1.53;
-        reduce(0, 0.27);
+      if (echo && echo.until > world.time && dist2D(echo.x,echo.y,target.x,target.y) < 540) {
+        mult *= isPvpHit ? 1.24 : 1.52;
+        attacker.qi = Math.min(attacker.maxQi, attacker.qi + 6);
+        reduce(0, isPvpHit ? 0.19 : 0.32);
+        reduce(2, isPvpHit ? 0.13 : 0.22);
+        const healAmt = Math.round(attacker.maxHp * (isPvpHit ? 0.005 : 0.024));
+        attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
         spawnEffect(world, {kind:'art', text:'mirror_cut', x:echo.x,y:echo.y,x2:target.x,y2:target.y,
-          angle: angleTo(echo.x,echo.y,target.x,target.y), radius:22, color:'#68dccc',dur:0.22});
+          angle: angleTo(echo.x,echo.y,target.x,target.y), radius:24, color:'#68dccc',dur:0.24});
       }
     }
   }
@@ -233,10 +238,10 @@ export function dealDamage(
   // Mộ Dung Phục [E] / Mộ Dung Bác [R Ultimate] Đẩu Chuyển Tinh Di Counter-Stance: absorbs incoming dmg to unleash back!
   if ((target.def.id === 'mo_dung_phuc' || target.def.id === 'mo_dung_bac') && target.reflectTimer > 0 && !opts.ignoreInvuln) {
     const isMdb = target.def.id === 'mo_dung_bac';
-    const absorbRatio = isMdb ? (target.isPvp ? 0.26 : 0.48) : 0.41;
+    const absorbRatio = isMdb ? (target.isPvp ? 0.26 : 0.55) : 0.41;
     const absorbed = Math.round(dmg * absorbRatio);
     dmg = Math.max(1, dmg - absorbed);
-    const storeCap = target.isPvp ? (isMdb ? 165 : 400) : isMdb ? 850 : 920;
+    const storeCap = target.isPvp ? (isMdb ? 170 : 400) : isMdb ? 1400 : 920;
     target.reflectDamageStored = Math.min(storeCap, (target.reflectDamageStored || 0) + absorbed);
     spawnEffect(world, {
       kind: 'shockwave',
@@ -323,9 +328,9 @@ export function dealDamage(
     // Mộ Dung Bác Đẩu Chuyển Tinh Di Reflected Mark (Yến Ấn)
     if (attacker.def.id === 'mo_dung_bac' && opts.applySwallow && !target.dead) {
       const prev = target.swallow && target.swallow.until > world.time ? target.swallow.count : 0;
-      const count = Math.min(2, prev + 1);
-      target.swallow = { count, until: world.time + 5 };
-      spawnFloater(world, target.x, target.y - 40, `Yến Ấn ×${count}`, '#bd8aff', 14);
+      const count = Math.min(3, prev + 1);
+      target.swallow = { count, until: world.time + 6 };
+      spawnFloater(world, target.x, target.y - 40, `✦ Yến Ấn ×${count}`, '#bd8aff', 14);
     }
 
     // Mộ Dung Phục Tinh Di Kiếm Ý (3-stack Starlight Armor-Pierce + 18 Qi + Speed Burst; 1.3s PvP ICD)
