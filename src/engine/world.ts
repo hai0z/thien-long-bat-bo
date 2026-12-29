@@ -60,6 +60,9 @@ export function createInitialWorld(): WorldState {
     delayedActions: [],
     movePing: null,
     mouse: { sx: 640, sy: 400, wx: 920, wy: 560, rightDown: false, hoverTarget: null },
+    touchJoy: { x: 0, y: 0, active: false },
+    touchAim: null,
+    touchAttackHeld: false,
     keys: {},
     hoverSkillIdx: -1,
     autoAttackOn: true, // Default ON for smooth effortless play in PvE & PvP

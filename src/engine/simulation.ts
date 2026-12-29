@@ -2,6 +2,7 @@ import { AudioFX } from '../audio/AudioFX';
 import type { SaveData, Unit, WorldState } from '../types/game';
 import { type CombatCallbacks, dealDamage, performBasicAttack } from './combat';
 import { angleTo, clamp, dist2D, lerp } from './math';
+import { triggerHaptic } from './nativeBridge';
 import { getMeridianStats } from './save';
 import { spawnDecal, spawnEffect, spawnFloater, spawnParticles } from './world';
 
@@ -37,7 +38,20 @@ export function updatePlayerControl(world: WorldState, save: SaveData, cb: Comba
     if (world.keys['ArrowRight']) kx += 1;
   }
 
-  if (kx !== 0 || ky !== 0) {
+  const joy = world.touchJoy;
+  if (joy && joy.active && Math.hypot(joy.x, joy.y) > 0.08) {
+    const jLen = Math.min(1, Math.hypot(joy.x, joy.y));
+    const nx = joy.x / Math.max(0.001, Math.hypot(joy.x, joy.y));
+    const ny = joy.y / Math.max(0.001, Math.hypot(joy.x, joy.y));
+    // Smooth analog throttle (0.45..1.0) for crisp Wild Rift micro-spacing
+    const throttle = 0.42 + 0.58 * jLen;
+    hero.vx = nx * spd * throttle;
+    hero.vy = ny * spd * throttle;
+    hero.facing = Math.atan2(ny, nx);
+    hero.moving = true;
+    hero.moveTarget = null;
+    hero.attackTarget = null;
+  } else if (kx !== 0 || ky !== 0) {
     const len = Math.hypot(kx, ky);
     hero.vx = (kx / len) * spd;
     hero.vy = (ky / len) * spd;
@@ -80,10 +94,11 @@ export function updatePlayerControl(world: WorldState, save: SaveData, cb: Comba
     hero.moving = false;
   }
 
-  // Smart Auto-Attack (ON by default — pauses while Stealthed so it never breaks Đoàn Dự's invisibility!)
-  if (world.autoAttackOn && hero.aaTimer <= 0 && !(hero.stealthTimer && hero.stealthTimer > 0)) {
+  // Smart Auto-Attack + Explicit Wild Rift Basic Attack Button (pressing Attack intentionally breaks stealth & steps into range!)
+  const explicitAttack = !!world.touchAttackHeld;
+  if ((world.autoAttackOn || explicitAttack) && hero.aaTimer <= 0 && (explicitAttack || !(hero.stealthTimer && hero.stealthTimer > 0))) {
     let nearest: Unit | null = null;
-    let bestD = hero.range + 46;
+    let bestD = explicitAttack ? hero.range + 150 : hero.range + 46;
     for (let i = 0; i < world.enemies.length; i++) {
       const e = world.enemies[i];
       if (e.dead) continue;
@@ -94,7 +109,18 @@ export function updatePlayerControl(world: WorldState, save: SaveData, cb: Comba
         nearest = e;
       }
     }
-    if (nearest) performBasicAttack(world, save, cb, hero, nearest);
+    if (nearest) {
+      const gap = dist2D(hero.x, hero.y, nearest.x, nearest.y) - nearest.radius;
+      if (gap <= hero.range + 46) {
+        performBasicAttack(world, save, cb, hero, nearest);
+      } else if (explicitAttack && !(joy && joy.active)) {
+        const a = angleTo(hero.x, hero.y, nearest.x, nearest.y);
+        hero.vx = Math.cos(a) * spd;
+        hero.vy = Math.sin(a) * spd;
+        hero.facing = a;
+        hero.moving = true;
+      }
+    }
   }
 }
 
@@ -679,6 +705,7 @@ export function updateProjectiles(world: WorldState, save: SaveData, cb: CombatC
             tgt.lastReflectPop = world.time;
             if (isMdb) tgt.cds[0] = Math.max(0, tgt.cds[0] - 0.5);
             AudioFX.play('mdp_e');
+            if (tgt === world.player && world.mode === 'play') triggerHaptic('reflect');
             const rx = hitMdbStarField ? p.x : tgt.x;
             const ry = hitMdbStarField ? p.y : tgt.y;
             spawnEffect(world, { kind: 'shockwave', x: rx, y: ry, r0: 14, r1: isMdb ? 115 : 95, color: p.color, width: isMdb ? 12 : 8, dur: 0.34 });

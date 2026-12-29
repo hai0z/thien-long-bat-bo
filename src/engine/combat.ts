@@ -2,6 +2,7 @@ import { AudioFX } from '../audio/AudioFX';
 import { SHAOLIN_72 } from '../data/champions';
 import type { SaveData, Unit, WorldState } from '../types/game';
 import { angleTo, dist2D } from './math';
+import { triggerHaptic } from './nativeBridge';
 import { getMeridianStats } from './save';
 import { addScreenJuice, spawnEffect, spawnFloater, spawnParticles, triggerGpuShockwave } from './world';
 
@@ -280,7 +281,10 @@ export function dealDamage(
   const pvpHealMult = isPvpHit ? 0.72 : 1.0;
 
   if (attacker && (attacker.team === 'player' || attacker.isPvp)) {
-    if (attacker === world.player) world.dmgDealt += dmg;
+    if (attacker === world.player) {
+      world.dmgDealt += dmg;
+      if (world.mode === 'play') triggerHaptic(crit ? 'crit' : 'hit');
+    }
     const baseVamp = attacker.isPvp ? 0.03 : getMeridianStats(save).omnivamp;
     const vampRate = baseVamp + tpMissingRatio * (isPvpHit ? 0.09 : 0.15);
     const vamp = Math.round(dmg * vampRate);

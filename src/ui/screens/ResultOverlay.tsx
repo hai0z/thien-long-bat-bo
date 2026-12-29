@@ -60,7 +60,9 @@ export function ResultOverlay({ result }: ResultOverlayProps) {
                 type="button"
                 onClick={() => {
                   gameController.leaveMatchToMenu();
-                  gameController.openPvpModal(result.pvpMode === 'local' ? 'local' : 'host');
+                  gameController.openPvpModal(
+                    result.pvpMode === 'local' ? 'local' : result.pvpMode === 'ai' ? 'ai' : 'host'
+                  );
                 }}
                 className="wx-btn wx-btn-gold text-xs sm:text-sm"
               >

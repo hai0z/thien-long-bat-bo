@@ -1,5 +1,6 @@
 import { DIFFICULTIES } from '../data/champions';
 import type { DifficultyDef, PerfMode, SaveData } from '../types/game';
+import { persistNativeSave, readNativeInjectedSave } from './nativeBridge';
 
 const SAVE_KEY = 'tlbb_moba_v3_save';
 
@@ -23,18 +24,29 @@ export interface MeridianStats {
 
 const meridianStatsCache = new WeakMap<SaveData, MeridianStats>();
 
+function normalizeSaveObj(raw: Record<string, unknown>): SaveData {
+  const perfMode: PerfMode = raw.perfMode === 'smooth' ? 'smooth' : 'high';
+  return {
+    qi: typeof raw.qi === 'number' ? raw.qi : 150,
+    cleared: Array.isArray(raw.cleared) ? (raw.cleared as number[]) : [],
+    meridians: { nham: 0, doc: 0, xung: 0, ky: 0, ...((raw.meridians as Record<string, number>) || {}) },
+    difficulty:
+      typeof raw.difficulty === 'string' && DIFFICULTIES[raw.difficulty as keyof typeof DIFFICULTIES]
+        ? (raw.difficulty as SaveData['difficulty'])
+        : 'cao_thu',
+    perfMode,
+  };
+}
+
 export function loadSave(): SaveData {
+  const nativeRaw = readNativeInjectedSave();
+  if (nativeRaw && typeof nativeRaw === 'object') {
+    return normalizeSaveObj(nativeRaw as Record<string, unknown>);
+  }
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (raw && typeof raw === 'object') {
-      const perfMode: PerfMode = raw.perfMode === 'smooth' ? 'smooth' : 'high';
-      return {
-        qi: typeof raw.qi === 'number' ? raw.qi : 150,
-        cleared: Array.isArray(raw.cleared) ? raw.cleared : [],
-        meridians: { nham: 0, doc: 0, xung: 0, ky: 0, ...(raw.meridians || {}) },
-        difficulty: raw.difficulty && DIFFICULTIES[raw.difficulty as keyof typeof DIFFICULTIES] ? raw.difficulty : 'cao_thu',
-        perfMode,
-      };
+      return normalizeSaveObj(raw as Record<string, unknown>);
     }
   } catch {
     // ignore storage errors
@@ -47,8 +59,10 @@ export function loadSave(): SaveData {
 }
 
 export function persistSave(save: SaveData): void {
+  const json = JSON.stringify(save);
+  persistNativeSave(json);
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    localStorage.setItem(SAVE_KEY, json);
   } catch {
     // ignore storage quota errors
   }

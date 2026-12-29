@@ -1,5 +1,6 @@
 import { PortraitGallery } from '../components/PortraitGallery';
 import { gameController } from '../../engine/GameController';
+import { isMobileTouchDevice } from '../../engine/nativeBridge';
 import type { UiSnapshot } from '../../types/game';
 
 interface TitleScreenProps {
@@ -7,16 +8,20 @@ interface TitleScreenProps {
 }
 
 export function TitleScreen({ snap }: TitleScreenProps) {
+  const isTouch = isMobileTouchDevice();
+
   return (
     <div
-      className="absolute inset-0 z-20 flex flex-col justify-between p-5 sm:p-9 pointer-events-auto cursor-default"
+      className="absolute inset-0 z-20 flex flex-col justify-between p-5 sm:p-8 pointer-events-auto cursor-default"
       style={{
         background: 'radial-gradient(circle at 72% 48%, rgba(10,12,18,0.22), rgba(7,9,13,0.9) 72%)',
+        paddingLeft: 'max(20px, calc(env(safe-area-inset-left) + 16px))',
+        paddingRight: 'max(20px, calc(env(safe-area-inset-right) + 16px))',
       }}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="seal px-2.5 py-1 text-xs">天龍八部 v6.1 PRO</span>
+          <span className="seal px-2.5 py-1 text-xs">天龍八部 v6.2 PRO</span>
           <span className="text-xs tracking-[0.2em] text-[#f0c766] uppercase hidden sm:inline">
             Cân Bằng Đồng Bộ 10 Đại Cao Thủ • Solo 1v1 &amp; Boss
           </span>
@@ -47,7 +52,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
       <div className="max-w-2xl space-y-4 my-auto">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="seal px-2 py-0.5 text-xs">MỚI • 4 CAO THỦ VÀ 16 TUYỆT KỸ</span>
+            <span className="seal px-2 py-0.5 text-xs">10 ĐẠI CAO THỦ • ĐẨU CHUYỂN TINH DI PRO MAX</span>
             <span className="text-xs text-[#7ce3ff] tracking-widest font-bold">
               CHUẨN MÁU &amp; SÁT THƯƠNG • KHÁNG CHUỖI CHOÁNG • P1=P2 CÔNG BẰNG
             </span>
@@ -79,11 +84,11 @@ export function TitleScreen({ snap }: TitleScreenProps) {
           </button>
           <button
             type="button"
-            onClick={() => gameController.openPvpModal('host')}
+            onClick={() => gameController.openPvpModal(isTouch ? 'ai' : 'host')}
             className="wx-btn !border-[#6be8ff] !bg-gradient-to-b !from-[#164b7a] !to-[#0c2642] !text-[#e8f8ff] text-sm sm:text-base !px-5 !py-2.5"
             style={{ boxShadow: '0 8px 24px rgba(32,140,220,0.38)' }}
           >
-            ⚔ SOLO PVP (Tạo Phòng Với Bạn)
+            ⚔ SOLO 1v1 (Online &amp; Đấu Máy)
           </button>
           <button
             type="button"
@@ -102,26 +107,49 @@ export function TitleScreen({ snap }: TitleScreenProps) {
           <PortraitGallery />
         </div>
 
-        <div className="moba-panel p-3 text-xs text-[#dfd3bc] grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 max-w-xl">
-          <div>
-            <strong className="text-[#7ee8ff]">Chuột Phải / Mũi Tên</strong> Di chuyển
+        {isTouch ? (
+          <div className="moba-panel p-3 text-xs text-[#dfd3bc] grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 max-w-xl">
+            <div>
+              <strong className="text-[#7ee8ff]">Joystick Trái 360°</strong> Di chuyển mượt
+            </div>
+            <div>
+              <strong className="text-[#6cf5bd]">Nút Công Kích</strong> Khoá &amp; đánh thường
+            </div>
+            <div>
+              <strong className="text-[#ffe28a]">Q • W • E • R</strong> Chạm hoặc Kéo ngắm
+            </div>
+            <div>
+              <strong className="text-[#ff8f8f]">Kéo lên ✕ HỦY</strong> Huỷ tung chiêu
+            </div>
+            <div>
+              <strong className="text-[#ffe28a]">⚡ Tốc Biến</strong> Lướt né sát đòn (+40% ST)
+            </div>
+            <div>
+              <strong className="text-[#7cf5c4]">✦ Hồi Máu</strong> Hồi phục &amp; Tăng tốc
+            </div>
           </div>
-          <div>
-            <strong className="text-[#6cf5bd]">Tự Đánh Thường</strong> Bật sẵn (cực nhàn!)
+        ) : (
+          <div className="moba-panel p-3 text-xs text-[#dfd3bc] grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 max-w-xl">
+            <div>
+              <strong className="text-[#7ee8ff]">Chuột Phải / Mũi Tên</strong> Di chuyển
+            </div>
+            <div>
+              <strong className="text-[#6cf5bd]">Tự Đánh Thường</strong> Bật sẵn (cực nhàn!)
+            </div>
+            <div>
+              <strong className="text-[#ffe28a]">Q • W • E • R</strong> Tuyệt học (0ms trễ)
+            </div>
+            <div>
+              <strong className="text-[#ffe28a]">D / Space</strong> Tốc Biến Hoàn Hảo
+            </div>
+            <div>
+              <strong className="text-[#7cf5c4]">F</strong> Hồi Máu &amp; Tăng Tốc
+            </div>
+            <div>
+              <strong className="text-[#ffbe85]">1 / 2 / 3</strong> Đổi Tướng Tam Huynh Đệ
+            </div>
           </div>
-          <div>
-            <strong className="text-[#ffe28a]">Q • W • E • R</strong> Tuyệt học (0ms trễ)
-          </div>
-          <div>
-            <strong className="text-[#ffe28a]">D / Space</strong> Tốc Biến Hoàn Hảo
-          </div>
-          <div>
-            <strong className="text-[#7cf5c4]">F</strong> Hồi Máu &amp; Tăng Tốc
-          </div>
-          <div>
-            <strong className="text-[#ffbe85]">1 / 2 / 3</strong> Đổi Tướng Tam Huynh Đệ
-          </div>
-        </div>
+        )}
       </div>
 
       <div className="flex items-center justify-between text-xs text-[#cfc2aa]/85">
@@ -130,7 +158,7 @@ export function TitleScreen({ snap }: TitleScreenProps) {
           <strong>Cưu Ma Trí (72 Tuyệt Kỹ Thiếu Lâm)</strong>
         </span>
         <span className="hidden sm:inline">
-          Bí kíp: Canh đúng khoảnh khắc Boss tụ khí để bấm D / Space Tốc Biến Hoàn Hảo (+40% ST)!
+          Bí kíp: Canh đúng khoảnh khắc Boss tụ khí để bấm ⚡ Tốc Biến Hoàn Hảo (+40% ST)!
         </span>
       </div>
     </div>

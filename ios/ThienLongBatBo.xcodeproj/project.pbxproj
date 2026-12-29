@@ -8,40 +8,24 @@
 
 /* Begin PBXBuildFile section */
 		B10000010000000000000001 /* ThienLongBatBoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* ThienLongBatBoApp.swift */; };
-		B10000010000000000000002 /* GameTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000002 /* GameTypes.swift */; };
-		B10000010000000000000003 /* ChampionCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000003 /* ChampionCatalog.swift */; };
-		B10000010000000000000004 /* StoryCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000004 /* StoryCatalog.swift */; };
 		B10000010000000000000005 /* HapticEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000005 /* HapticEngine.swift */; };
-		B10000010000000000000006 /* WuxiaAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000006 /* WuxiaAudioEngine.swift */; };
-		B10000010000000000000007 /* BattleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000007 /* BattleEngine.swift */; };
-		B10000010000000000000008 /* BattleSkillDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000008 /* BattleSkillDispatcher.swift */; };
-		B10000010000000000000009 /* WuxiaArenaScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000009 /* WuxiaArenaScene.swift */; };
-		B1000001000000000000000A /* HeroPortraitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000A /* HeroPortraitView.swift */; };
-		B1000001000000000000000B /* WildRiftControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000B /* WildRiftControlsView.swift */; };
-		B1000001000000000000000C /* BattleScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000C /* BattleScreenView.swift */; };
-		B1000001000000000000000D /* MenuScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000D /* MenuScreens.swift */; };
 		B1000001000000000000000E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000E /* ContentView.swift */; };
 		B1000001000000000000000F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1000001000000000000000F /* Assets.xcassets */; };
+		B10000010000000000000011 /* LocalBundleSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000011 /* LocalBundleSchemeHandler.swift */; };
+		B10000010000000000000012 /* WuxiaWebEngineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000012 /* WuxiaWebEngineView.swift */; };
+		B10000010000000000000013 /* WebBundle in Resources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000013 /* WebBundle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		F10000000000000000000001 /* ThienLongBatBo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ThienLongBatBo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F10000010000000000000001 /* ThienLongBatBoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThienLongBatBoApp.swift; sourceTree = "<group>"; };
-		F10000010000000000000002 /* GameTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameTypes.swift; sourceTree = "<group>"; };
-		F10000010000000000000003 /* ChampionCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChampionCatalog.swift; sourceTree = "<group>"; };
-		F10000010000000000000004 /* StoryCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCatalog.swift; sourceTree = "<group>"; };
 		F10000010000000000000005 /* HapticEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticEngine.swift; sourceTree = "<group>"; };
-		F10000010000000000000006 /* WuxiaAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WuxiaAudioEngine.swift; sourceTree = "<group>"; };
-		F10000010000000000000007 /* BattleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleEngine.swift; sourceTree = "<group>"; };
-		F10000010000000000000008 /* BattleSkillDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleSkillDispatcher.swift; sourceTree = "<group>"; };
-		F10000010000000000000009 /* WuxiaArenaScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WuxiaArenaScene.swift; sourceTree = "<group>"; };
-		F1000001000000000000000A /* HeroPortraitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroPortraitView.swift; sourceTree = "<group>"; };
-		F1000001000000000000000B /* WildRiftControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WildRiftControlsView.swift; sourceTree = "<group>"; };
-		F1000001000000000000000C /* BattleScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattleScreenView.swift; sourceTree = "<group>"; };
-		F1000001000000000000000D /* MenuScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuScreens.swift; sourceTree = "<group>"; };
 		F1000001000000000000000E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		F1000001000000000000000F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F10000010000000000000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F10000010000000000000011 /* LocalBundleSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalBundleSchemeHandler.swift; sourceTree = "<group>"; };
+		F10000010000000000000012 /* WuxiaWebEngineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WuxiaWebEngineView.swift; sourceTree = "<group>"; };
+		F10000010000000000000013 /* WebBundle */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WebBundle; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,11 +59,10 @@
 			isa = PBXGroup;
 			children = (
 				C10000020000000000000001 /* App */,
-				C10000020000000000000002 /* Models */,
 				C10000020000000000000003 /* Audio */,
-				C10000020000000000000004 /* Engine */,
-				C10000020000000000000005 /* Renderer */,
+				C10000020000000000000007 /* Bridge */,
 				C10000020000000000000006 /* Views */,
+				F10000010000000000000013 /* WebBundle */,
 				F1000001000000000000000F /* Assets.xcassets */,
 				F10000010000000000000010 /* Info.plist */,
 			);
@@ -94,49 +77,26 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		C10000020000000000000002 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				F10000010000000000000002 /* GameTypes.swift */,
-				F10000010000000000000003 /* ChampionCatalog.swift */,
-				F10000010000000000000004 /* StoryCatalog.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
 		C10000020000000000000003 /* Audio */ = {
 			isa = PBXGroup;
 			children = (
 				F10000010000000000000005 /* HapticEngine.swift */,
-				F10000010000000000000006 /* WuxiaAudioEngine.swift */,
 			);
 			path = Audio;
 			sourceTree = "<group>";
 		};
-		C10000020000000000000004 /* Engine */ = {
+		C10000020000000000000007 /* Bridge */ = {
 			isa = PBXGroup;
 			children = (
-				F10000010000000000000007 /* BattleEngine.swift */,
-				F10000010000000000000008 /* BattleSkillDispatcher.swift */,
+				F10000010000000000000011 /* LocalBundleSchemeHandler.swift */,
 			);
-			path = Engine;
-			sourceTree = "<group>";
-		};
-		C10000020000000000000005 /* Renderer */ = {
-			isa = PBXGroup;
-			children = (
-				F10000010000000000000009 /* WuxiaArenaScene.swift */,
-				F1000001000000000000000A /* HeroPortraitView.swift */,
-			);
-			path = Renderer;
+			path = Bridge;
 			sourceTree = "<group>";
 		};
 		C10000020000000000000006 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				F1000001000000000000000B /* WildRiftControlsView.swift */,
-				F1000001000000000000000C /* BattleScreenView.swift */,
-				F1000001000000000000000D /* MenuScreens.swift */,
+				F10000010000000000000012 /* WuxiaWebEngineView.swift */,
 				F1000001000000000000000E /* ContentView.swift */,
 			);
 			path = Views;
@@ -202,6 +162,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B1000001000000000000000F /* Assets.xcassets in Resources */,
+				B10000010000000000000013 /* WebBundle in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -213,18 +174,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				B10000010000000000000001 /* ThienLongBatBoApp.swift in Sources */,
-				B10000010000000000000002 /* GameTypes.swift in Sources */,
-				B10000010000000000000003 /* ChampionCatalog.swift in Sources */,
-				B10000010000000000000004 /* StoryCatalog.swift in Sources */,
 				B10000010000000000000005 /* HapticEngine.swift in Sources */,
-				B10000010000000000000006 /* WuxiaAudioEngine.swift in Sources */,
-				B10000010000000000000007 /* BattleEngine.swift in Sources */,
-				B10000010000000000000008 /* BattleSkillDispatcher.swift in Sources */,
-				B10000010000000000000009 /* WuxiaArenaScene.swift in Sources */,
-				B1000001000000000000000A /* HeroPortraitView.swift in Sources */,
-				B1000001000000000000000B /* WildRiftControlsView.swift in Sources */,
-				B1000001000000000000000C /* BattleScreenView.swift in Sources */,
-				B1000001000000000000000D /* MenuScreens.swift in Sources */,
+				B10000010000000000000011 /* LocalBundleSchemeHandler.swift in Sources */,
+				B10000010000000000000012 /* WuxiaWebEngineView.swift in Sources */,
 				B1000001000000000000000E /* ContentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -238,12 +190,12 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -258,11 +210,11 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 2.0;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";

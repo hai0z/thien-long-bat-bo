@@ -1,101 +1,73 @@
 import SwiftUI
 
-enum AppRoute {
-    case title
-    case storyMap
-    case cutscene(StoryChapter)
-    case soloSelect
-    case bossSelect
-    case meridians
-    case battle(mode: BattleMode, bonus: CutsceneBonus, instanceId: UUID)
-}
-
 struct ContentView: View {
-    @State private var save: SaveData = SaveData.load()
-    @State private var route: AppRoute = .title
+    @State private var engineReady = false
 
     var body: some View {
         ZStack {
-            switch route {
-            case .title:
-                TitleScreenView(
-                    save: $save,
-                    onOpenStory: { route = .storyMap },
-                    onOpenArena: { route = .bossSelect },
-                    onOpenDuel: { route = .soloSelect },
-                    onOpenMeridians: { route = .meridians }
-                )
+            Color(red: 0.027, green: 0.035, blue: 0.051)
+                .ignoresSafeArea()
 
-            case .storyMap:
-                StoryMapView(
-                    save: $save,
-                    onSelectChapter: { ch in
-                        route = .cutscene(ch)
-                    },
-                    onBack: { route = .title }
-                )
+            WuxiaWebEngineView {
+                withAnimation(.easeOut(duration: 0.32)) {
+                    engineReady = true
+                }
+            }
+            .ignoresSafeArea()
 
-            case .cutscene(let ch):
-                CutsceneView(
-                    chapter: ch,
-                    onStartBattle: { bonus in
-                        route = .battle(mode: .story(chapterId: ch.id), bonus: bonus, instanceId: UUID())
-                    },
-                    onSkip: {
-                        route = .battle(mode: .story(chapterId: ch.id), bonus: CutsceneBonus(), instanceId: UUID())
+            if !engineReady {
+                ZStack {
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.03, green: 0.04, blue: 0.06),
+                            Color(red: 0.09, green: 0.05, blue: 0.04),
+                            Color(red: 0.03, green: 0.04, blue: 0.06),
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    .ignoresSafeArea()
+
+                    VStack(spacing: 12) {
+                        Text("天 龍 八 部")
+                            .font(.system(size: 16, weight: .bold, design: .serif))
+                            .tracking(6)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 5)
+                            .background(Color(red: 0.65, green: 0.14, blue: 0.10))
+                            .overlay(
+                                Rectangle()
+                                    .stroke(Color(red: 0.96, green: 0.78, blue: 0.42), lineWidth: 1.5)
+                            )
+                            .foregroundColor(Color(red: 1.0, green: 0.95, blue: 0.85))
+
+                        Text("THIÊN LONG BÁT BỘ")
+                            .font(.system(size: 36, weight: .heavy, design: .serif))
+                            .tracking(4)
+                            .foregroundColor(Color(red: 1.0, green: 0.95, blue: 0.85))
+                            .shadow(color: Color(red: 0.94, green: 0.72, blue: 0.28).opacity(0.45), radius: 14)
+
+                        Text("VÕ LÂM HUYỀN THOẠI • ĐANG KHỞI ĐỘNG ĐẤU TRƯỜNG WEBGL")
+                            .font(.system(size: 12, weight: .semibold))
+                            .tracking(2)
+                            .foregroundColor(Color(red: 0.94, green: 0.78, blue: 0.42))
                     }
-                )
-
-            case .soloSelect:
-                RosterSelectView(
-                    isSoloDuel: true,
-                    save: $save,
-                    onLaunch: { hero, opp, arena in
-                        route = .battle(mode: .soloDuel(hero: hero, opponent: opp, arena: arena), bonus: CutsceneBonus(), instanceId: UUID())
-                    },
-                    onBack: { route = .title }
-                )
-
-            case .bossSelect:
-                RosterSelectView(
-                    isSoloDuel: false,
-                    save: $save,
-                    onLaunch: { hero, boss, arena in
-                        route = .battle(mode: .freeBoss(hero: hero, boss: boss, arena: arena), bonus: CutsceneBonus(), instanceId: UUID())
-                    },
-                    onBack: { route = .title }
-                )
-
-            case .meridians:
-                MeridianUpgradeView(save: $save, onBack: { route = .title })
-
-            case .battle(let mode, let bonus, let instanceId):
-                BattleScreenView(
-                    mode: mode,
-                    save: save,
-                    storyBonus: bonus,
-                    onComplete: { won, reward in
-                        if won {
-                            save.qi += reward
-                            if case .story(let chId) = mode, !save.clearedChapters.contains(chId) {
-                                save.clearedChapters.append(chId)
-                            }
-                            save.persist()
-                        }
-                    },
-                    onExit: {
-                        route = .title
-                    },
-                    onRetry: {
-                        route = .battle(mode: mode, bonus: bonus, instanceId: UUID())
-                    }
-                )
-                .id(instanceId)
+                }
+                .transition(.opacity)
+                .allowsHitTesting(false)
             }
         }
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
         .onAppear {
-            WuxiaAudioEngine.shared.enabled = save.soundEnabled
-            HapticEngine.shared.enabled = save.hapticsEnabled
+            // Safety fallback so splash always dismisses even if navigation callback fires early
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                if !engineReady {
+                    withAnimation(.easeOut(duration: 0.3)) {
+                        engineReady = true
+                    }
+                }
+            }
         }
     }
 }

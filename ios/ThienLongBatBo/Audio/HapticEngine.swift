@@ -22,6 +22,37 @@ final class HapticEngine {
         notifGen.prepare()
     }
 
+    func trigger(style: String) {
+        if !Thread.isMainThread {
+            DispatchQueue.main.async { [weak self] in
+                self?.trigger(style: style)
+            }
+            return
+        }
+        switch style {
+        case "tap":
+            tap()
+        case "hit":
+            hit(crit: false)
+        case "crit":
+            hit(crit: true)
+        case "cast":
+            skillCast(isUlt: false)
+        case "ult":
+            skillCast(isUlt: true)
+        case "reflect":
+            reflect()
+        case "cancel":
+            cancel()
+        case "victory":
+            victory(true)
+        case "defeat":
+            victory(false)
+        default:
+            tap()
+        }
+    }
+
     func tap() {
         guard enabled else { return }
         lightGen.impactOccurred(intensity: 0.65)
@@ -32,7 +63,7 @@ final class HapticEngine {
         if crit {
             heavyGen.impactOccurred(intensity: 1.0)
         } else {
-            lightGen.impactOccurred(intensity: 0.5)
+            lightGen.impactOccurred(intensity: 0.52)
         }
     }
 
@@ -41,7 +72,7 @@ final class HapticEngine {
         if isUlt {
             heavyGen.impactOccurred(intensity: 1.0)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) { [weak self] in
-                self?.rigidGen.impactOccurred(intensity: 0.9)
+                self?.rigidGen.impactOccurred(intensity: 0.92)
             }
         } else {
             mediumGen.impactOccurred(intensity: 0.78)

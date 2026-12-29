@@ -73,6 +73,7 @@ class WuxiaAudioEngine {
         'pointerdown',
         'mousedown',
         'touchstart',
+        'touchend',
         'keydown',
         'click',
       ];

@@ -888,7 +888,38 @@ export function drawGroundUI(ctx: CanvasRenderingContext2D, world: WorldState) {
     ctx.restore();
   }
 
-  if (world.hoverSkillIdx >= 0 && hero.def.skills && hero.def.skills[world.hoverSkillIdx]) {
+  const cancelling = !!world.touchAim?.cancelling;
+  if (world.hoverSkillIdx === -2) {
+    // Wild Rift Drag-to-Aim Flash (Tốc Biến) ground reticle!
+    const dx = world.mouse.wx - hero.x;
+    const dy = world.mouse.wy - hero.y;
+    const ang = Math.atan2(dy, dx);
+    const maxR = 295;
+    const tx = hero.x + Math.cos(ang) * maxR;
+    const ty = hero.y + Math.sin(ang) * maxR;
+    ctx.save();
+    ctx.strokeStyle = cancelling ? 'rgba(255, 76, 76, 0.65)' : 'rgba(255, 232, 130, 0.5)';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.arc(hero.x, hero.y, maxR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.strokeStyle = cancelling ? '#ff4c4c' : '#ffe882';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(hero.x, hero.y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    ctx.fillStyle = cancelling ? 'rgba(255, 64, 64, 0.25)' : 'rgba(255, 232, 130, 0.24)';
+    ctx.beginPath();
+    ctx.arc(tx, ty, 28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (world.hoverSkillIdx >= 0 && hero.def.skills && hero.def.skills[world.hoverSkillIdx]) {
     const sk = hero.def.skills[world.hoverSkillIdx];
     const dx = world.mouse.wx - hero.x;
     const dy = world.mouse.wy - hero.y;
@@ -896,7 +927,7 @@ export function drawGroundUI(ctx: CanvasRenderingContext2D, world: WorldState) {
     const dist = Math.min(sk.range, Math.hypot(dx, dy));
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(110, 224, 255, 0.45)';
+    ctx.strokeStyle = cancelling ? 'rgba(255, 76, 76, 0.6)' : 'rgba(110, 224, 255, 0.45)';
     ctx.lineWidth = 1.8;
     ctx.setLineDash([10, 8]);
     ctx.beginPath();
@@ -908,8 +939,8 @@ export function drawGroundUI(ctx: CanvasRenderingContext2D, world: WorldState) {
       ctx.translate(hero.x, hero.y);
       ctx.rotate(ang);
       const w = sk.aim === 'dash' ? 44 : 62;
-      ctx.fillStyle = 'rgba(110, 224, 255, 0.16)';
-      ctx.strokeStyle = '#7ce8ff';
+      ctx.fillStyle = cancelling ? 'rgba(255, 64, 64, 0.2)' : 'rgba(110, 224, 255, 0.16)';
+      ctx.strokeStyle = cancelling ? '#ff5252' : '#7ce8ff';
       ctx.lineWidth = 2.2;
       ctx.fillRect(0, -w * 0.5, sk.range, w);
       ctx.strokeRect(0, -w * 0.5, sk.range, w);
@@ -918,14 +949,14 @@ export function drawGroundUI(ctx: CanvasRenderingContext2D, world: WorldState) {
       ctx.lineTo(sk.range + 16, 0);
       ctx.lineTo(sk.range - 22, w * 0.65);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(124, 232, 255, 0.35)';
+      ctx.fillStyle = cancelling ? 'rgba(255, 82, 82, 0.38)' : 'rgba(124, 232, 255, 0.35)';
       ctx.fill();
       ctx.stroke();
     } else if (sk.aim === 'cone') {
       ctx.translate(hero.x, hero.y);
       const half = sk.key === 'R' ? 0.58 : 0.46;
-      ctx.fillStyle = 'rgba(255, 206, 92, 0.17)';
-      ctx.strokeStyle = '#ffe082';
+      ctx.fillStyle = cancelling ? 'rgba(255, 64, 64, 0.2)' : 'rgba(255, 206, 92, 0.17)';
+      ctx.strokeStyle = cancelling ? '#ff5252' : '#ffe082';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -937,8 +968,8 @@ export function drawGroundUI(ctx: CanvasRenderingContext2D, world: WorldState) {
       const tx = hero.x + Math.cos(ang) * dist;
       const ty = hero.y + Math.sin(ang) * dist;
       const rad = sk.radius || 160;
-      ctx.fillStyle = 'rgba(120, 232, 255, 0.17)';
-      ctx.strokeStyle = '#7ee8ff';
+      ctx.fillStyle = cancelling ? 'rgba(255, 64, 64, 0.22)' : 'rgba(120, 232, 255, 0.17)';
+      ctx.strokeStyle = cancelling ? '#ff5252' : '#7ee8ff';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(tx, ty, rad, 0, Math.PI * 2);
@@ -946,8 +977,8 @@ export function drawGroundUI(ctx: CanvasRenderingContext2D, world: WorldState) {
       ctx.stroke();
     } else if (sk.aim === 'self') {
       const rad = sk.radius || 200;
-      ctx.fillStyle = 'rgba(100, 240, 195, 0.16)';
-      ctx.strokeStyle = '#6cf2c6';
+      ctx.fillStyle = cancelling ? 'rgba(255, 64, 64, 0.2)' : 'rgba(100, 240, 195, 0.16)';
+      ctx.strokeStyle = cancelling ? '#ff5252' : '#6cf2c6';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(hero.x, hero.y, rad, 0, Math.PI * 2);

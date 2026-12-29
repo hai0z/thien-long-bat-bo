@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { gameController } from '../../engine/GameController';
+import { isMobileTouchDevice } from '../../engine/nativeBridge';
 import type { SkillDef, UiSnapshot } from '../../types/game';
 import { BanterToast } from '../components/AnnouncerBanner';
 import { PortraitCanvas } from '../components/PortraitCanvas';
 import { SkillIcon } from '../components/SkillIcon';
+import { WildRiftTouchHud } from './WildRiftTouchHud';
 
 interface CombatHudProps {
   snap: UiSnapshot;
@@ -11,6 +13,15 @@ interface CombatHudProps {
 }
 
 export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
+  const isTouch = isMobileTouchDevice();
+  if (isTouch) {
+    return <WildRiftTouchHud snap={snap} onBindMinimap={onBindMinimap} />;
+  }
+
+  return <DesktopCombatHud snap={snap} onBindMinimap={onBindMinimap} />;
+}
+
+function DesktopCombatHud({ snap, onBindMinimap }: CombatHudProps) {
   const minimapRef = useRef<HTMLCanvasElement | null>(null);
   const [hoveredSkill, setHoveredSkill] = useState<SkillDef | null>(null);
 
@@ -92,7 +103,8 @@ export function CombatHud({ snap, onBindMinimap }: CombatHudProps) {
                   {pvp.p1Score} - {pvp.p2Score}
                 </span>
                 <span className="text-[10px] font-mono text-[#c8bba4]">
-                  HIỆP {pvp.round} / BO{pvp.bestOf} • {pvp.mode === 'local' ? 'CHUNG MÁY' : `${pvp.pingMs}ms`}
+                  HIỆP {pvp.round} / BO{pvp.bestOf} •{' '}
+                  {pvp.mode === 'local' ? 'CHUNG MÁY' : pvp.mode === 'ai' ? 'ĐẤU MÁY' : `${pvp.pingMs}ms`}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 min-w-0">

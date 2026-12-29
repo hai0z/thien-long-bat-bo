@@ -17,6 +17,7 @@ import type {
   ResultSnapshot,
   SaveData,
   StoryChapter,
+  TouchAimState,
   UiSnapshot,
   Vec2,
   WaveEntry,
@@ -25,6 +26,7 @@ import type {
 import { type BossAiCallbacks, updateBossAI, updateDemoAI, updateMobAI } from './bossAI';
 import { performBasicAttack } from './combat';
 import { clamp, dist2D } from './math';
+import { triggerHaptic } from './nativeBridge';
 import { PvpManager, normalizeRoomCode } from './pvp';
 import { getDiff, loadSave, persistSave } from './save';
 import {
@@ -668,6 +670,7 @@ export class GameController {
     this.skillCtx.save = this.save;
     persistSave(this.save);
     AudioFX.play(victory ? 'heal' : 'bell');
+    triggerHaptic(victory ? 'victory' : 'defeat');
 
     const nextChap = this.world.chapter
       ? STORY_CHAPTERS.find((c) => c.id === this.world.chapter!.id + 1) || null
@@ -686,7 +689,7 @@ export class GameController {
         ? this.world.chapter
           ? this.world.chapter.outro
           : 'Tuyệt kỹ thượng thừa! Bạn đã áp đảo toàn bộ quần hùng trên võ đài.'
-        : 'Đừng nản chí! Hãy vào Kinh Mạch nâng cấp Nhâm/Đốc/Xung Mạch, quan sát đòn tụ khí Boss và căn Tốc Biến [D] né sát đòn (+40% ST)!',
+        : 'Đừng nản chí! Hãy vào Kinh Mạch nâng cấp Nhâm/Đốc/Xung Mạch, quan sát đòn tụ khí Boss và căn Tốc Biến né sát đòn (+40% ST)!',
       kills: this.world.kills,
       dmgDealt: this.world.dmgDealt,
       matchTime: Math.round(this.world.matchTime),
@@ -713,6 +716,7 @@ export class GameController {
     this.skillCtx.save = this.save;
     persistSave(this.save);
     AudioFX.play(iWon ? 'heal' : 'bell');
+    triggerHaptic(iWon ? 'victory' : 'defeat');
 
     this.result = {
       isPvp: true,
@@ -741,8 +745,8 @@ export class GameController {
   requestPvpRematch() {
     AudioFX.play('ui');
     const isGuest = this.world.pvp.mode === 'online' && this.world.pvp.role === 'guest';
-    if (this.world.pvp.mode === 'local') {
-      this.pvp.startMatch('local', true, {
+    if (this.world.pvp.mode === 'local' || this.world.pvp.mode === 'ai') {
+      this.pvp.startMatch(this.world.pvp.mode, true, {
         arena: this.world.arena.id,
         bestOf: this.world.pvp.bestOf,
         p1Name: this.world.pvp.p1Name,
@@ -766,13 +770,176 @@ export class GameController {
     }
   }
 
-  /* ---- PLAYER INPUT & ZERO-DELAY BUFFER ---- */
+  /* ---- PLAYER INPUT, WILD RIFT TOUCH CONTROLS & ZERO-DELAY BUFFER ---- */
   setHoverSkill(idx: number) {
     this.world.hoverSkillIdx = idx;
   }
 
+  setTouchJoystick(x: number, y: number, active: boolean) {
+    this.world.touchJoy.x = x;
+    this.world.touchJoy.y = y;
+    this.world.touchJoy.active = active;
+  }
+
+  setTouchAttackHeld(held: boolean) {
+    this.world.touchAttackHeld = held;
+    if (held) triggerHaptic('tap');
+  }
+
+  private computeTouchAimWorldPoint(aim: TouchAimState): Vec2 {
+    const hero = this.world.player;
+    if (!hero) return { x: this.world.mouse.wx, y: this.world.mouse.wy };
+    const sk = aim.isFlash ? null : hero.def.skills?.[aim.skillIdx] || null;
+    const maxR = aim.isFlash ? 290 : sk?.range || 450;
+
+    if (Math.hypot(aim.dx, aim.dy) > 0.08) {
+      const ang = Math.atan2(aim.dy, aim.dx);
+      const distFactor = !aim.isFlash && sk?.aim === 'aoe' ? Math.max(0.18, Math.min(1, aim.mag)) : 1;
+      const dist = maxR * distFactor;
+      return {
+        x: clamp(hero.x + Math.cos(ang) * dist, 95, this.world.arena.w - 95),
+        y: clamp(hero.y + Math.sin(ang) * dist, 95, this.world.arena.h - 95),
+      };
+    }
+
+    // Initial hold (before dragging): snap reticle onto nearest visible enemy or movement/facing direction!
+    if (!aim.isFlash) {
+      let best: Vec2 | null = null;
+      let bestD = Infinity;
+      for (const e of this.world.enemies) {
+        if (e.dead || (e.stealthTimer && e.stealthTimer > 0 && dist2D(hero.x, hero.y, e.x, e.y) > 120)) continue;
+        const d = dist2D(hero.x, hero.y, e.x, e.y);
+        if (d < bestD) {
+          bestD = d;
+          best = { x: e.x, y: e.y };
+        }
+      }
+      if (best) return best;
+    }
+
+    const joy = this.world.touchJoy;
+    const fallbackAng =
+      joy.active && Math.hypot(joy.x, joy.y) > 0.12 ? Math.atan2(joy.y, joy.x) : hero.facing;
+    return {
+      x: clamp(hero.x + Math.cos(fallbackAng) * maxR, 95, this.world.arena.w - 95),
+      y: clamp(hero.y + Math.sin(fallbackAng) * maxR, 95, this.world.arena.h - 95),
+    };
+  }
+
+  updateTouchAim(aim: TouchAimState | null) {
+    this.world.touchAim = aim;
+    if (!aim || !aim.active) {
+      this.world.hoverSkillIdx = -1;
+      return;
+    }
+    this.world.hoverSkillIdx = aim.isFlash ? -2 : aim.skillIdx;
+    const pt = this.computeTouchAimWorldPoint(aim);
+    this.world.mouse.wx = pt.x;
+    this.world.mouse.wy = pt.y;
+  }
+
+  releaseTouchSkill(idx: number, aim: TouchAimState | null, smartTap: boolean) {
+    this.world.touchAim = null;
+    this.world.hoverSkillIdx = -1;
+    if (!this.world.player || this.world.player.dead || this.world.mode !== 'play') return;
+    if (aim?.cancelling) {
+      triggerHaptic('cancel');
+      spawnFloater(this.world, this.world.player.x, this.world.player.y - 34, '✕ ĐÃ HỦY CHIÊU', '#ff8080', 14);
+      return;
+    }
+
+    const hero = this.world.player;
+    const sk = hero.def.skills?.[idx];
+    let targetPt: Vec2;
+    if (smartTap || !aim || Math.hypot(aim.dx, aim.dy) <= 0.1) {
+      // Smart-Cast on quick tap: dash skills follow joystick if moving, otherwise target nearest visible foe
+      const joy = this.world.touchJoy;
+      if (sk?.aim === 'dash' && sk.kind !== 'mdb_w' && joy.active && Math.hypot(joy.x, joy.y) > 0.18) {
+        const a = Math.atan2(joy.y, joy.x);
+        targetPt = {
+          x: clamp(hero.x + Math.cos(a) * sk.range, 95, this.world.arena.w - 95),
+          y: clamp(hero.y + Math.sin(a) * sk.range, 95, this.world.arena.h - 95),
+        };
+      } else {
+        targetPt = this.computeTouchAimWorldPoint({ active: true, skillIdx: idx, dx: 0, dy: 0, mag: 0 });
+      }
+    } else {
+      targetPt = this.computeTouchAimWorldPoint(aim);
+    }
+
+    this.world.mouse.wx = targetPt.x;
+    this.world.mouse.wy = targetPt.y;
+
+    if (this.world.pvp.active && this.world.pvp.mode === 'online' && this.world.pvp.role === 'guest') {
+      this.pvp.sendGuestAction('skill', idx, targetPt.x, targetPt.y);
+      triggerHaptic(idx === 3 ? 'ult' : 'cast');
+      return;
+    }
+
+    const ok = castSkill(this.skillCtx, hero, idx, false, targetPt);
+    if (ok) {
+      this.world.inputBuffer = null;
+      triggerHaptic(idx === 3 ? 'ult' : 'cast');
+    } else {
+      this.world.inputBuffer = { action: 'skill', idx, ts: performance.now(), aimX: targetPt.x, aimY: targetPt.y };
+    }
+  }
+
+  releaseTouchFlash(aim: TouchAimState | null, smartTap: boolean) {
+    this.world.touchAim = null;
+    this.world.hoverSkillIdx = -1;
+    if (!this.world.player || this.world.player.dead || this.world.mode !== 'play') return;
+    if (aim?.cancelling) {
+      triggerHaptic('cancel');
+      spawnFloater(this.world, this.world.player.x, this.world.player.y - 34, '✕ ĐÃ HỦY TỐC BIẾN', '#ff8080', 14);
+      return;
+    }
+
+    const hero = this.world.player;
+    let targetPt: Vec2;
+    if (smartTap || !aim || Math.hypot(aim.dx, aim.dy) <= 0.1) {
+      const joy = this.world.touchJoy;
+      const ang = joy.active && Math.hypot(joy.x, joy.y) > 0.15 ? Math.atan2(joy.y, joy.x) : hero.facing;
+      targetPt = {
+        x: clamp(hero.x + Math.cos(ang) * 295, 95, this.world.arena.w - 95),
+        y: clamp(hero.y + Math.sin(ang) * 295, 95, this.world.arena.h - 95),
+      };
+    } else {
+      targetPt = this.computeTouchAimWorldPoint({ ...aim, isFlash: true });
+    }
+
+    this.world.mouse.wx = targetPt.x;
+    this.world.mouse.wy = targetPt.y;
+
+    if (this.world.pvp.active && this.world.pvp.mode === 'online' && this.world.pvp.role === 'guest') {
+      this.pvp.sendGuestAction('flash', 0, targetPt.x, targetPt.y);
+      triggerHaptic('cast');
+      return;
+    }
+
+    if (castFlash(this.skillCtx, hero, targetPt)) {
+      this.world.inputBuffer = null;
+      triggerHaptic('cast');
+    } else {
+      this.world.inputBuffer = { action: 'flash', idx: 0, ts: performance.now(), aimX: targetPt.x, aimY: targetPt.y };
+    }
+  }
+
+  triggerTouchHeal() {
+    if (!this.world.player || this.world.player.dead || this.world.mode !== 'play') return;
+    if (this.world.pvp.active && this.world.pvp.mode === 'online' && this.world.pvp.role === 'guest') {
+      this.pvp.sendGuestAction('heal', 0, this.world.player.x, this.world.player.y);
+      triggerHaptic('cast');
+      return;
+    }
+    if (castHeal(this.skillCtx, this.world.player)) {
+      triggerHaptic('cast');
+    }
+  }
+
   switchHero(idx: number, forced = false) {
     if (switchPartyHero(this.world, idx, forced)) {
+      triggerHaptic('tap');
       this.emitSnapshot();
     }
   }
@@ -782,7 +949,9 @@ export class GameController {
     if (this.world.pvp.active && this.world.pvp.mode === 'online' && this.world.pvp.role === 'guest') {
       this.queuePlayerAction('skill', idx);
     } else {
-      castSkill(this.skillCtx, this.world.player, idx, true);
+      if (castSkill(this.skillCtx, this.world.player, idx, true)) {
+        triggerHaptic(idx === 3 ? 'ult' : 'cast');
+      }
     }
   }
 
@@ -821,11 +990,15 @@ export class GameController {
       return;
     }
     let ok = false;
-    if (buf.action === 'skill') ok = castSkill(this.skillCtx, this.world.player, buf.idx, false);
+    const overridePt = { x: buf.aimX, y: buf.aimY };
+    if (buf.action === 'skill') ok = castSkill(this.skillCtx, this.world.player, buf.idx, false, overridePt);
     else if (buf.action === 'parry') ok = castParry(this.skillCtx, this.world.player);
-    else if (buf.action === 'flash') ok = castFlash(this.skillCtx, this.world.player);
+    else if (buf.action === 'flash') ok = castFlash(this.skillCtx, this.world.player, overridePt);
     else if (buf.action === 'heal') ok = castHeal(this.skillCtx, this.world.player);
-    if (ok) this.world.inputBuffer = null;
+    if (ok) {
+      this.world.inputBuffer = null;
+      triggerHaptic(buf.action === 'skill' && buf.idx === 3 ? 'ult' : 'cast');
+    }
   }
 
   handleMouseMove(sx: number, sy: number) {
@@ -1057,6 +1230,11 @@ export class GameController {
 
     if (w.pvp.active && w.pvp.mode === 'online' && w.pvp.role === 'guest') {
       this.pvp.updateGuestClient(rawDt);
+      if (w.touchAim && w.touchAim.active) {
+        const aimPt = this.computeTouchAimWorldPoint(w.touchAim);
+        w.mouse.wx = aimPt.x;
+        w.mouse.wy = aimPt.y;
+      }
       updateCamera(w, vs.w, vs.h, rawDt);
       this.tickHudSync(rawDt);
       return;
@@ -1093,10 +1271,16 @@ export class GameController {
       }
     }
 
-    const mw = this.screenToWorld(w.mouse.sx, w.mouse.sy);
-    w.mouse.wx = mw.x;
-    w.mouse.wy = mw.y;
-    w.mouse.hoverTarget = findEnemyAt(w, mw.x, mw.y, 44);
+    if (w.touchAim && w.touchAim.active) {
+      const aimPt = this.computeTouchAimWorldPoint(w.touchAim);
+      w.mouse.wx = aimPt.x;
+      w.mouse.wy = aimPt.y;
+    } else {
+      const mw = this.screenToWorld(w.mouse.sx, w.mouse.sy);
+      w.mouse.wx = mw.x;
+      w.mouse.wy = mw.y;
+    }
+    w.mouse.hoverTarget = findEnemyAt(w, w.mouse.wx, w.mouse.wy, 44);
 
     if (
       w.mode === 'play' &&
@@ -1106,7 +1290,7 @@ export class GameController {
       w.player.dashT <= 0 &&
       w.player.jumpT <= 0
     ) {
-      w.player.moveTarget = { x: clamp(mw.x, 95, w.arena.w - 95), y: clamp(mw.y, 95, w.arena.h - 95) };
+      w.player.moveTarget = { x: clamp(w.mouse.wx, 95, w.arena.w - 95), y: clamp(w.mouse.wy, 95, w.arena.h - 95) };
     }
 
     if (w.movePing) {

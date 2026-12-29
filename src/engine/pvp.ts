@@ -506,14 +506,14 @@ export class PvpManager {
     }
   }
 
-  startMatch(mode: 'online' | 'local', isHost: boolean, cfg: PvpMatchConfig) {
+  startMatch(mode: 'online' | 'local' | 'ai', isHost: boolean, cfg: PvpMatchConfig) {
     const { world } = this.hooks;
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     world.pvp.active = true;
     world.pvp.mode = mode;
     world.pvp.role = isHost ? 'host' : 'guest';
     world.pvp.p1Name = cfg.p1Name || 'Kỳ Sĩ 1';
-    world.pvp.p2Name = cfg.p2Name || 'Kỳ Sĩ 2';
+    world.pvp.p2Name = cfg.p2Name || (mode === 'ai' ? 'AI Cao Thủ' : 'Kỳ Sĩ 2');
     world.pvp.p1Hero = CHAMPIONS[cfg.p1Hero]?.playable ? cfg.p1Hero : 'tieu_phong';
     world.pvp.p2Hero = CHAMPIONS[cfg.p2Hero]?.playable ? cfg.p2Hero : 'cuu_ma_tri';
     world.pvp.bestOf = cfg.bestOf || 3;
@@ -595,7 +595,9 @@ export class PvpManager {
       `${world.pvp.p1Name.toUpperCase()} VS ${world.pvp.p2Name.toUpperCase()}`,
       world.pvp.mode === 'local'
         ? 'P1: Chuột + QWER / D / F  •  P2: Mũi Tên + JKLU / I / P (Tự Đánh Bật sẵn)'
-        : 'So trình thực chiến — canh [D / Space] Tốc Biến Hoàn Hảo & [F] Hồi Máu!',
+        : world.pvp.mode === 'ai'
+          ? 'Solo 1v1 Đấu Máy Cao Thủ (Cân bằng 10 tướng v6.2 PRO) — Tập combo thực chiến!'
+          : 'So trình thực chiến — canh [Tốc Biến] Hoàn Hảo & [Hồi Máu]!',
       2.1
     );
     this.hooks.onUiChange();
@@ -652,7 +654,30 @@ export class PvpManager {
   }
 
   updateOpponentControl(p2: Unit) {
-    const { world, save, combatCb } = this.hooks;
+    const { world, save, combatCb, skillCtx } = this.hooks;
+    const p1 = world.pvp.p1Unit;
+
+    if (world.pvp.mode === 'ai') {
+      if (p2.dead || !p1 || p1.dead || p2.jumpT > 0 || p2.dashT > 0) {
+        p2.vx = 0;
+        p2.vy = 0;
+        p2.moving = false;
+        return;
+      }
+      if (p2.pullT > 0 || p2.stunTimer > 0 || p2.freezeTimer > 0) {
+        // Gallery / Du Thản Chi cleanse reaction
+        if (p2.cds[1] <= 0 && ['mo_dung_bac', 'tieu_vien_son', 'thien_son_dong_lao', 'ly_thu_thuy'].includes(p2.def.id)) {
+          castSkill(skillCtx, p2, 1, false, { x: p1.x, y: p1.y });
+        } else if (p2.cds[2] <= 0 && p2.def.id === 'du_than_chi') {
+          castSkill(skillCtx, p2, 2, false, { x: p1.x, y: p1.y });
+        }
+        p2.vx = 0;
+        p2.vy = 0;
+        p2.moving = false;
+        return;
+      }
+    }
+
     if (p2.stunTimer > 0 || p2.freezeTimer > 0 || p2.jumpT > 0 || p2.dashT > 0 || p2.pullT > 0) {
       p2.vx = 0;
       p2.vy = 0;
@@ -665,7 +690,73 @@ export class PvpManager {
       (p2.dharmaFormTimer && p2.dharmaFormTimer > 0 ? 1.28 : 1) *
       (p2.dragonRageTimer && p2.dragonRageTimer > 0 ? 1.25 : 1) *
       (p2.slowTimer > 0 && !(p2.unstoppableTimer && p2.unstoppableTimer > 0) ? 0.72 : 1);
-    const p1 = world.pvp.p1Unit;
+
+    if (world.pvp.mode === 'ai' && p1 && !p1.dead) {
+      const dx = p1.x - p2.x;
+      const dy = p1.y - p2.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const blind = !!(p1.stealthTimer && p1.stealthTimer > 0 && d > 120);
+      const ideal = p2.range * 0.92;
+      const walk = blind ? 0 : d > ideal + 16 ? 1 : d < ideal - 28 ? -0.8 : 0;
+      const strafe = Math.sin(world.time * 2.3 + p2.seed) * 0.76;
+      const scale = spd / d / Math.max(1, Math.hypot(walk, strafe));
+      p2.vx = (dx * walk - dy * strafe) * scale;
+      p2.vy = (dy * walk + dx * strafe) * scale;
+      p2.facing = blind ? p2.facing : Math.atan2(dy, dx);
+      p2.moving = Math.hypot(p2.vx, p2.vy) > 5;
+
+      if (!blind && !(p2.stealthTimer && p2.stealthTimer > 0) && p2.aaTimer <= 0 && d <= p2.range + p1.radius + 22) {
+        performBasicAttack(world, save, combatCb, p2, p1);
+      }
+
+      // Tactical AI decision cadence (~3.5 decisions/sec)
+      if (Math.floor(world.time * 60) % 16 === 0) {
+        if (p2.hp < p2.maxHp * 0.48 && p2.healCd <= 0) {
+          castHeal(skillCtx, p2);
+          return;
+        }
+        if (p1.castSkill === 'R' && p1.castPose > 0.16 && p2.flashCd <= 0) {
+          castFlash(skillCtx, p2, { x: p2.x - (dy / d) * 265, y: p2.y + (dx / d) * 265 });
+          return;
+        }
+        if (blind) return;
+        if (p2.range > 220 && d < 145 && p2.flashCd <= 0) {
+          castFlash(skillCtx, p2, { x: p2.x - (dx / d) * 285, y: p2.y - (dy / d) * 285 });
+          return;
+        }
+        const planByHero: Record<string, number[]> = {
+          tieu_phong: [2, 1, 3, 0],
+          doan_du: [2, 3, 0, 1],
+          hu_truc: [2, 1, 0, 3],
+          cuu_ma_tri: [3, 2, 0, 1],
+          mo_dung_phuc: [2, 3, 1, 0],
+          du_than_chi: [2, 1, 3, 0],
+          mo_dung_bac: [2, 0, 3, 1],
+          tieu_vien_son: [1, 2, 0, 3],
+          thien_son_dong_lao: [2, 0, 1, 3],
+          ly_thu_thuy: [0, 1, 2, 3],
+        };
+        const order = planByHero[p2.def.id] || [3, 2, 0, 1];
+        for (const idx of order) {
+          if (p2.cds[idx] > 0) continue;
+          const sk = p2.def.skills?.[idx];
+          if (!sk) continue;
+          let reach = sk.range || 300;
+          if (sk.aim === 'self') reach = Math.max(reach, 310);
+          if (idx === 1 && (p2.def.id === 'doan_du' || p2.def.id === 'mo_dung_bac')) reach = 185;
+          if (idx === 1 && p2.def.id === 'tieu_vien_son') reach = 350;
+          if (d > reach + 18) continue;
+          let aim = { x: p1.x, y: p1.y };
+          if (p2.def.id === 'doan_du' && idx === 1) {
+            aim = { x: p2.x - (dx / d) * 290, y: p2.y - (dy / d) * 290 };
+          } else if (p2.def.id === 'ly_thu_thuy' && idx === 1) {
+            aim = { x: p1.x + (dx / d) * 78, y: p1.y + (dy / d) * 78 };
+          }
+          if (castSkill(skillCtx, p2, idx, false, aim)) return;
+        }
+      }
+      return;
+    }
 
     if (world.pvp.mode === 'local') {
       let kx = 0;
@@ -1058,10 +1149,15 @@ export class PvpManager {
       this.inTimer = 0;
       let kx = 0;
       let ky = 0;
-      if (world.keys['ArrowUp']) ky -= 1;
-      if (world.keys['ArrowDown']) ky += 1;
-      if (world.keys['ArrowLeft']) kx -= 1;
-      if (world.keys['ArrowRight']) kx += 1;
+      if (world.touchJoy && world.touchJoy.active && Math.hypot(world.touchJoy.x, world.touchJoy.y) > 0.08) {
+        kx = +world.touchJoy.x.toFixed(3);
+        ky = +world.touchJoy.y.toFixed(3);
+      } else {
+        if (world.keys['ArrowUp']) ky -= 1;
+        if (world.keys['ArrowDown']) ky += 1;
+        if (world.keys['ArrowLeft']) kx -= 1;
+        if (world.keys['ArrowRight']) kx += 1;
+      }
       this.send({ type: 'in', kx, ky, mx: Math.round(mw.x), my: Math.round(mw.y), rd: world.mouse.rightDown ? 1 : 0 });
     }
 

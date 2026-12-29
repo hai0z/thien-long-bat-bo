@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <script>
+      (function () {
+        function syncMobileViewport() {
+          var isTouch =
+            !!window.__TLBB_IOS__ ||
+            /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '') ||
+            (navigator.maxTouchPoints > 1 && Math.min(screen.width || 9999, screen.height || 9999) <= 900);
+          if (!isTouch) return;
+          var sw = Math.max(screen.width || 0, screen.height || 0);
+          var sh = Math.min(screen.width || 9999, screen.height || 9999);
+          if (sw <= 0 || sh <= 0) return;
+          var scale = Math.min(1, Math.max(0.45, Math.min(sh / 565, sw / 1200)));
+          if (scale < 0.99) {
+            var vw = Math.round(sw / scale);
+            var vp = document.querySelector('meta[name="viewport"]');
+            if (vp) {
+              vp.setAttribute(
+                'content',
+                'width=' +
+                  vw +
+                  ', initial-scale=' +
+                  scale.toFixed(4) +
+                  ', minimum-scale=' +
+                  scale.toFixed(4) +
+                  ', maximum-scale=' +
+                  scale.toFixed(4) +
+                  ', user-scalable=no, viewport-fit=cover'
+              );
+            }
+          }
+        }
+        syncMobileViewport();
+        window.addEventListener('orientationchange', function () {
+          setTimeout(syncMobileViewport, 80);
+        });
+      })();
+    </script>
+    <title>Thiên Long Bát Bộ — Võ Lâm Huyền Thoại | PixiJS WebGL MOBA-Action</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23b3241a' stroke='%23f5d07a' stroke-width='2'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23fff6e0' font-size='18' font-family='serif' font-weight='bold'%3E%E9%BE%8D%3C/text%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-7YyVsqoU.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/react-BpaniaUk.js">
+    <link rel="modulepreload" crossorigin href="./assets/net-a0_5iFT8.js">
+    <link rel="modulepreload" crossorigin href="./assets/pixi-DBQw8IBN.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D_-_sM84.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

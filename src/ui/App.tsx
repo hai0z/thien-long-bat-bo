@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioFX } from '../audio/AudioFX';
 import { gameController } from '../engine/GameController';
+import { isMobileTouchDevice } from '../engine/nativeBridge';
 import { PixiRenderer } from '../renderer/PixiRenderer';
 import type { UiSnapshot } from '../types/game';
 import { AnnouncerBanner } from './components/AnnouncerBanner';
@@ -70,14 +71,17 @@ export function App() {
         ref={pixiHostRef}
         className="pixi-host"
         onMouseMove={(e) => {
+          if (isMobileTouchDevice()) return;
           const { sx, sy } = getLocalMousePos(e);
           gameController.handleMouseMove(sx, sy);
         }}
         onMouseDown={(e) => {
+          if (isMobileTouchDevice()) return;
           const { sx, sy } = getLocalMousePos(e);
           gameController.handleMouseDown(e.button, sx, sy);
         }}
         onMouseUp={(e) => {
+          if (isMobileTouchDevice()) return;
           gameController.handleMouseUp(e.button);
         }}
       />

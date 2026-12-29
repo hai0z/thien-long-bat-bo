@@ -90,20 +90,22 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
   const tabs: Array<{ id: PvpTab; label: string }> = [
     { id: 'host', label: '🏯 Tạo Phòng Online' },
     { id: 'join', label: '🔗 Vào Phòng Bạn' },
+    { id: 'ai', label: '🤖 Solo Đấu Máy' },
     { id: 'local', label: '⌨ Đấu 2P Chung Máy' },
   ];
 
-  const p1Hero = lobby.tab === 'local' ? lobby.localP1Hero : lobby.tab === 'host' ? lobby.myHero : lobby.peerHero;
-  const p2Hero = lobby.tab === 'local' ? lobby.localP2Hero : lobby.tab === 'host' ? lobby.peerHero : lobby.myHero;
-  const p1Label = lobby.tab === 'local' ? 'Kỳ Sĩ 1 (P1)' : lobby.tab === 'host' ? lobby.myName : lobby.peerName;
-  const p2Label = lobby.tab === 'local' ? 'Kỳ Sĩ 2 (P2)' : lobby.tab === 'host' ? lobby.peerName : lobby.myName;
+  const isLocalPick = lobby.tab === 'local' || lobby.tab === 'ai';
+  const p1Hero = isLocalPick ? lobby.localP1Hero : lobby.tab === 'host' ? lobby.myHero : lobby.peerHero;
+  const p2Hero = isLocalPick ? lobby.localP2Hero : lobby.tab === 'host' ? lobby.peerHero : lobby.myHero;
+  const p1Label = lobby.tab === 'ai' ? 'Đại Hiệp (Bạn)' : lobby.tab === 'local' ? 'Kỳ Sĩ 1 (P1)' : lobby.tab === 'host' ? lobby.myName : lobby.peerName;
+  const p2Label = lobby.tab === 'ai' ? 'AI Cao Thủ' : lobby.tab === 'local' ? 'Kỳ Sĩ 2 (P2)' : lobby.tab === 'host' ? lobby.peerName : lobby.myName;
   const previewHeroId: PlayableHeroId =
-    lobby.tab === 'local' ? (localPreviewSlot === 1 ? lobby.localP1Hero : lobby.localP2Hero) : lobby.myHero;
+    isLocalPick ? (localPreviewSlot === 1 ? lobby.localP1Hero : lobby.localP2Hero) : lobby.myHero;
 
   return (
-    <ModalShell seal="SOLO PVP 1V1" title="Luận Kiếm So Trình — Cân Bằng 10 Cao Thủ v6.1" qi={qi}>
+    <ModalShell seal="SOLO PVP 1V1" title="Luận Kiếm So Trình — Cân Bằng 10 Cao Thủ v6.2 PRO" qi={qi}>
       {/* Tabs */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -357,17 +359,28 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
         </div>
       )}
 
-      {/* TAB 3: LOCAL 2P SAME KEYBOARD */}
-      {lobby.tab === 'local' && (
+      {/* TAB 3 & 4: SOLO AI DUEL OR LOCAL 2P SAME KEYBOARD */}
+      {isLocalPick && (
         <div className="space-y-3">
           <div className="px-3 py-2 text-xs border border-[#7ce3ff]/40 bg-[#0d1c2b]/60 text-[#d4f4ff]">
-            <strong>Chế Độ 2 Người Chung Máy (Không Cần Mạng):</strong> P1 điều khiển bằng{' '}
-            <strong>Chuột Phải + Q/W/E/R + D/F</strong> • P2 điều khiển bằng{' '}
-            <strong>Mũi Tên + J/K/L/U + I/P + Tự Đánh Thường</strong>!
+            {lobby.tab === 'ai' ? (
+              <>
+                <strong>Solo 1v1 Đấu Máy Cao Thủ (Offline • Cân Bằng v6.2 PRO):</strong> Đấu tay đôi công bằng chỉ số
+                Solo chuẩn với AI thông minh (biết né Chiêu Cuối bằng Tốc Biến, giải khống chế &amp; nối combo 10 tướng)!
+              </>
+            ) : (
+              <>
+                <strong>Chế Độ 2 Người Chung Máy (Không Cần Mạng):</strong> P1 điều khiển bằng{' '}
+                <strong>Chuột Phải + Q/W/E/R + D/F</strong> • P2 điều khiển bằng{' '}
+                <strong>Mũi Tên + J/K/L/U + I/P + Tự Đánh Thường</strong>!
+              </>
+            )}
           </div>
 
           <div className="space-y-1.5">
-            <div className="text-xs font-bold text-[#7ce3ff] uppercase">1. Tướng Kỳ Sĩ 1 (P1)</div>
+            <div className="text-xs font-bold text-[#7ce3ff] uppercase">
+              {lobby.tab === 'ai' ? '1. Chọn Cao Thủ Của Bạn' : '1. Tướng Kỳ Sĩ 1 (P1)'}
+            </div>
             <HeroThumbRow
               selected={lobby.localP1Hero}
               onPick={(id) => {
@@ -378,7 +391,9 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
           </div>
 
           <div className="space-y-1.5">
-            <div className="text-xs font-bold text-[#ff9d80] uppercase">2. Tướng Kỳ Sĩ 2 (P2)</div>
+            <div className="text-xs font-bold text-[#ff9d80] uppercase">
+              {lobby.tab === 'ai' ? '2. Chọn Đối Thủ AI Cao Thủ' : '2. Tướng Kỳ Sĩ 2 (P2)'}
+            </div>
             <HeroThumbRow
               selected={lobby.localP2Hero}
               onPick={(id) => {
@@ -433,18 +448,18 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
             <button
               type="button"
               onClick={() =>
-                pvp.startMatch('local', true, {
+                pvp.startMatch(lobby.tab === 'ai' ? 'ai' : 'local', true, {
                   arena: lobby.arena,
                   bestOf: lobby.bestOf,
-                  p1Name: 'Kỳ Sĩ 1',
-                  p2Name: 'Kỳ Sĩ 2',
+                  p1Name: lobby.tab === 'ai' ? lobby.myName || 'Đại Hiệp' : 'Kỳ Sĩ 1',
+                  p2Name: lobby.tab === 'ai' ? `${CHAMPIONS[lobby.localP2Hero].name} (AI)` : 'Kỳ Sĩ 2',
                   p1Hero: lobby.localP1Hero,
                   p2Hero: lobby.localP2Hero,
                 })
               }
               className="wx-btn wx-btn-primary text-sm !px-7 !py-2"
             >
-              ⚔ KHAI CHIẾN 2P NGAY!
+              {lobby.tab === 'ai' ? '⚔ KHAI CHIẾN SOLO AI!' : '⚔ KHAI CHIẾN 2P NGAY!'}
             </button>
           </div>
         </div>
@@ -452,7 +467,7 @@ export function PvpModal({ lobby, qi }: PvpModalProps) {
 
       {/* LIVE COMPACT SKILL & COMBO PREVIEW FOR PVP CHAMPION PICK */}
       <div className="space-y-1.5 pt-1 border-t border-white/10">
-        {lobby.tab === 'local' && (
+        {isLocalPick && (
           <div className="flex items-center gap-2 text-xs">
             <span className="text-[#cfc2aa]">Đang xem thử chiêu của:</span>
             <button

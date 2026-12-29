@@ -530,9 +530,19 @@ export interface GuestInputState {
   attackTarget: boolean;
 }
 
+export interface TouchAimState {
+  active: boolean;
+  skillIdx: number; // 0..3 for Q..R, or -2 for Flash
+  isFlash?: boolean;
+  cancelling?: boolean;
+  dx: number;
+  dy: number;
+  mag: number; // 0..1
+}
+
 export interface PvpState {
   active: boolean;
-  mode: 'online' | 'local';
+  mode: 'online' | 'local' | 'ai';
   role: 'host' | 'guest';
   p1Name: string;
   p2Name: string;
@@ -584,6 +594,9 @@ export interface WorldState {
   delayedActions: DelayedAction[];
   movePing: { x: number; y: number; t: number; maxT: number; kind: 'move' | 'attack' } | null;
   mouse: { sx: number; sy: number; wx: number; wy: number; rightDown: boolean; hoverTarget: Unit | null };
+  touchJoy: { x: number; y: number; active: boolean };
+  touchAim: TouchAimState | null;
+  touchAttackHeld: boolean;
   keys: Record<string, boolean>;
   hoverSkillIdx: number;
   autoAttackOn: boolean;
@@ -612,7 +625,7 @@ export interface WorldState {
 
 export type ActiveLayer = 'title' | 'cutscene' | 'hud' | 'result';
 export type ActiveModal = 'none' | 'story' | 'arena' | 'meridian' | 'pvp';
-export type PvpTab = 'host' | 'join' | 'local';
+export type PvpTab = 'host' | 'join' | 'ai' | 'local';
 
 export interface AnnouncerState {
   visible: boolean;
@@ -646,7 +659,7 @@ export interface ResultSnapshot {
   nextChapterId: number | null;
   chapterId: number | null;
   pvpRole: 'host' | 'guest';
-  pvpMode: 'online' | 'local';
+  pvpMode: 'online' | 'local' | 'ai';
   pvpConnected: boolean;
 }
 
@@ -732,7 +745,7 @@ export interface UiSnapshot {
   } | null;
   pvpHud: {
     active: boolean;
-    mode: 'online' | 'local';
+    mode: 'online' | 'local' | 'ai';
     pingMs: number;
     p1Name: string;
     p2Name: string;

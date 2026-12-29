@@ -5,6 +5,10 @@ on:
     branches:
       - main
     paths:
+      - "src/**"
+      - "index.html"
+      - "package.json"
+      - "vite.config.ts"
       - "ios/**"
       - ".github/workflows/ios-build.yml"
   workflow_dispatch:
@@ -18,6 +22,20 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Build Full PixiJS v8 WebGL Engine Bundle
+        run: |
+          npm ci
+          npm run build
+          rm -rf ios/ThienLongBatBo/WebBundle
+          cp -R dist ios/ThienLongBatBo/WebBundle
+          ls -la ios/ThienLongBatBo/WebBundle
 
       - name: Show Xcode version
         run: xcodebuild -version
@@ -42,6 +60,7 @@ jobs:
         run: |
           APP_PATH="build/ios/Build/Products/Release-iphoneos/ThienLongBatBo.app"
           test -d "$APP_PATH"
+          test -f "$APP_PATH/WebBundle/index.html"
           mkdir -p build/ipa/Payload
           cp -R "$APP_PATH" build/ipa/Payload/
           (cd build/ipa && zip -r -y -q ../../ThienLongBatBo.ipa Payload)
@@ -59,10 +78,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ios-latest"
-          NOTES="Bản cài đặt iPhone (Unsigned ARM64 IPA — SwiftUI + SpriteKit, điều khiển chuẩn Tốc Chiến, 10 Cao Thủ, đã bỏ nút bổ trợ Đỡ Đòn). Tải trực tiếp file ThienLongBatBo.ipa và cài lên iPhone bằng Sideloadly / AltStore / SideStore / TrollStore."
+          NOTES="Bản cài đặt iPhone v2.0 PRO MAX (Unsigned ARM64 IPA — SwiftUI + Full Engine PixiJS v8 WebGL gốc 100% giống bản Web: đầy đủ đồ họa sprite, hiệu ứng rồng vàng/shader/âm nhạc cổ tranh-sáo trúc, Phòng Thử Chiêu, Cốt Truyện 6 Hồi, Solo 1v1 Đấu Máy & Tạo Phòng Online, điều khiển đa điểm chuẩn Tốc Chiến, rung phản hồi CoreHaptics, chỉ giữ 2 bổ trợ Tốc Biến & Hồi Máu — đã bỏ Đỡ Đòn). Tải trực tiếp ThienLongBatBo.ipa và cài lên iPhone bằng Sideloadly / AltStore / SideStore / TrollStore."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" ThienLongBatBo.ipa --clobber
-            gh release edit "$TAG" --title "Thiên Long Bát Bộ iOS (Latest IPA)" --notes "$NOTES" --latest
+            gh release edit "$TAG" --title "Thiên Long Bát Bộ iOS v2.0 PRO (Full WebGL + Tốc Chiến IPA)" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" ThienLongBatBo.ipa --title "Thiên Long Bát Bộ iOS (Latest IPA)" --notes "$NOTES" --latest
+            gh release create "$TAG" ThienLongBatBo.ipa --title "Thiên Long Bát Bộ iOS v2.0 PRO (Full WebGL + Tốc Chiến IPA)" --notes "$NOTES" --latest
           fi
